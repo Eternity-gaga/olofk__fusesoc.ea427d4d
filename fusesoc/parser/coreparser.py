@@ -28,11 +28,6 @@ class CoreParser:
         if allow_additional_properties:
             self._set_additional_properties(self._schema_data, True)
 
-        try:
-            self._validate = fastjsonschema.compile(self._schema_data)
-        except fastjsonschema.JsonSchemaDefinitionException as e:
-            raise SyntaxError(f"\nError parsing JSON Schema: {e}")
-
     def _set_additional_properties(self, schema, val):
         if type(schema) == list:
             for i in schema:
