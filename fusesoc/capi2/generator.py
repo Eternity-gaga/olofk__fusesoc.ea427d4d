@@ -29,7 +29,6 @@ class Generator:
         if not fileset in self.filesets:
             self.filesets[fileset] = {"files": []}
         self.filesets[fileset]["files"] = files
-        self.filesets[fileset]["file_type"] = file_type
         self.filesets[fileset]["logical_name"] = logical_name
 
         for target in targets:
