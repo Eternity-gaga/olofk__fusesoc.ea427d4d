@@ -16,13 +16,6 @@ class Generator:
         if data is None:
             data = utils.yaml_fread(sys.argv[1], resolve_env_vars)
 
-        self.config = data.get("parameters")
-        self.files_root = data.get("files_root")
-        self.vlnv = data.get("vlnv")
-
-        # Edalize decide core_file dir. generator creates file
-        self.core_file = self.vlnv.split(":")[2] + ".core"
-
     def add_files(
         self, files, fileset="rtl", targets=["default"], file_type="", logical_name=""
     ):
