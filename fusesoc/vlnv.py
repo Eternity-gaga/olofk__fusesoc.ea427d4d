@@ -100,7 +100,6 @@ class Vlnv:
         self.sanitized_name = str(self).lstrip(":").replace(":", "_")
 
     def __str__(self):
-        revision = ""
         if self.revision > 0:
             revision = "-r" + str(self.revision)
 
