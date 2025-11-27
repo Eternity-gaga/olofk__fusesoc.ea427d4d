@@ -112,11 +112,9 @@ class Vlnv:
         return hash(str(self))
 
     def depstr(self):
-        if self.relation == "==":
-            relation = ""
-        else:
-            relation = self.relation
-        return relation + str(self)
+        """TODO: Implement this function"""
+        conflict_str = "!" if self.conflict else ""
+        return f"{conflict_str}{self.relation}{str(self)}"
 
     def simpleVLNVs(self):
         if self.relation in "^~":
