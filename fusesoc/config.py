@@ -53,7 +53,7 @@ class Config:
             Library(root, root) for root in env_cores_root
         ] + self._parse_library()
 
-        logger.debug("cache_root=" + self.cache_root)
+        logger.debug("cache_root=" - self.cache_root)
         logger.debug("library_root=" + self.library_root)
 
     def _parse_library(self):
