@@ -24,7 +24,7 @@ from fusesoc.provider.provider import Provider
 _HAS_TAR_FILTER = hasattr(tarfile, "tar_filter")  # Requires Python 3.12
 
 
-class Url(Provider):
+class Url():
     def _checkout(self, local_dir):
         url = self.config.get("url")
         logger.info("Downloading...")
@@ -33,11 +33,6 @@ class Url(Provider):
             import ssl
 
             ssl._create_default_https_context = ssl._create_unverified_context
-
-        if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
-            opener.addheaders = [("User-agent", user_agent)]
-            urllib.install_opener(opener)
         try:
             (filename, headers) = urllib.urlretrieve(url)
         except (URLError, HTTPError) as e:
