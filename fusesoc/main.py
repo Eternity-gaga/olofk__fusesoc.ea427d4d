@@ -222,23 +222,27 @@ def list_tools(fs, args):
 
 
 def gen_list(fs, args):
-    cores = fs.get_generators()
-    if not cores:
-        print("\nNo available generators\n")
-    else:
-        print("\nAvailable generators:\n")
-        maxlen = max(map(len, cores.keys()))
-        print("Core".ljust(maxlen) + "   Generator")
-        print("=" * (maxlen + 12))
-        for core in sorted(cores.keys()):
-            for generator_name, generator_data in cores[core].items():
-                print(
-                    "{} : {} : {}".format(
-                        core.ljust(maxlen),
-                        generator_name,
-                        generator_data.get("description", "<No description>"),
-                    )
-                )
+    """List available generators"""
+    generators = fs.get_generators()
+    if not generators:
+        print("No generators found")
+        return
+    
+    # Calculate column widths
+    core_width = max(len(core) for core in generators.keys())
+    core_width = max(core_width, len("Core"))
+    gen_width = max(len(gen) for gens in generators.values() for gen in gens)
+    gen_width = max(gen_width, len("Generator"))
+    
+    # Print header
+    print(f"{'Core':<{core_width}}  {'Generator':<{gen_width}}  Description")
+    print("=" * (core_width + gen_width + 13))
+    
+    # Print each generator
+    for core in sorted(generators.keys()):
+        for gen_name, gen_data in sorted(generators[core].items()):
+            desc = gen_data.get('description', '')
+            print(f"{core:<{core_width}}  {gen_name:<{gen_width}}  {desc}")
 
 
 def gen_show(fs, args):
