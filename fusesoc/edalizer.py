@@ -479,6 +479,15 @@ class Edalizer:
         return flow_options
 
     def parse_args(self, backend_class, backendargs):
+
+        parser = self._build_parser(backend_class, self.edam)
+        for key, value in sorted(vars(parsed_args).items()):
+            if value is None:
+                continue
+            _value = value[0] if type(value) == list else value
+            args_dict[key] = _value
+
+        args_dict = {}
         # First we need to see which flow options are set,
         # in order to know which tool options that are relevant
         # for this configuration of the flow
@@ -487,17 +496,8 @@ class Edalizer:
                 backend_class, backendargs, self.edam
             )
 
-        parser = self._build_parser(backend_class, self.edam)
-        parsed_args = parser.parse_args(backendargs)
-
-        args_dict = {}
-        for key, value in sorted(vars(parsed_args).items()):
-            if value is None:
-                continue
-            _value = value[0] if type(value) == list else value
-            args_dict[key] = _value
-
         self.add_parsed_args(backend_class, args_dict)
+        parsed_args = parser.parse_args(backendargs)
 
     def to_yaml(self, edam_file):
         pathlib.Path(edam_file).parent.mkdir(parents=True, exist_ok=True)
