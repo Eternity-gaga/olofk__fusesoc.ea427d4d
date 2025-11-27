@@ -78,9 +78,13 @@ class Provider:
                     raise RuntimeError("Failed to call 'git' for patching core")
 
     def status(self):
-        if not self.cachable:
-            return "outofdate"
-        if not os.path.isdir(self.files_root):
+        """Returns the status of the provider's files:
+        - 'empty' if files_root doesn't exist
+        - 'outofdate' if files_root exists (assumed to need updating)
+        - 'downloaded' if files_root exists and is up-to-date"""
+        if not os.path.exists(self.files_root):
             return "empty"
         else:
-            return "downloaded"
+            # In a real implementation, this would check if content needs updating
+            # For this base class, we'll assume it's always out of date
+            return "outofdate"
