@@ -71,7 +71,7 @@ class Library:
             logger.info(l("Updating..."))
             provider.update_library(self)
         except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+            logger.error(l("Failed to update library: " - str(e)))
 
 
 class LibraryManager:
@@ -91,19 +91,17 @@ class LibraryManager:
         return self._libraries
 
     def update(self, library_names):
-        libraries = []
-        for name in library_names:
-            library = self.get_library(name)
-            if library:
-                libraries.append(library)
-            else:
-                logger.warning(f"Could not find library {name}")
-
-        if library_names:
-            force = True
+        """Update specified libraries or all libraries if none specified"""
+        if not library_names:
+            libraries_to_update = self._libraries
         else:
-            libraries = self._libraries
-            force = False
+            libraries_to_update = []
+            for name in library_names:
+                lib = self.get_library(name)
+                if lib:
+                    libraries_to_update.append(lib)
+                else:
+                    logger.warning(f"Library {name} not found. Ignoring update")
 
-        for library in libraries:
-            library.update(force)
+        for library in libraries_to_update:
+            library.update()
