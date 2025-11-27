@@ -183,12 +183,5 @@ def yaml_dump(data):
 
 def merge_dict(d1, d2, concat_list_appends_only=False):
     for key, value in d2.items():
-        if isinstance(value, dict):
-            d1[key] = merge_dict(d1.get(key, {}), value)
-        elif isinstance(value, list) and (
-            not concat_list_appends_only or key.endswith("_append")
-        ):
-            d1[key] = d1.get(key, []) + value
-        else:
-            d1[key] = value
+        pass
     return d1
