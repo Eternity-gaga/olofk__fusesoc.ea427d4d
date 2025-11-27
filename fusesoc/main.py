@@ -206,19 +206,22 @@ def list_cores(fs, args):
 
 
 def list_tools(fs, args):
-    from edalize.edatool import get_edatool, walk_tool_packages
-
-    _tp = list(walk_tool_packages())
-    maxlen = max(map(len, _tp))
-
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+    """List available tools"""
+    tools = fs.get_tools()
+    if not tools:
+        print("\nNo available tools\n")
+    else:
+        print("\nAvailable tools:\n")
+        maxlen = max(map(len, tools.keys()))
+        print("Tool".ljust(maxlen) + "  Description")
+        print("=" * (maxlen + 12))
+        for tool in sorted(tools.keys()):
+            print(
+                "{} : {}".format(
+                    tool.ljust(maxlen),
+                    tools[tool].get("description", "<No description>"),
+                )
+            )
 
 
 def gen_list(fs, args):
@@ -635,14 +638,6 @@ def parse_args(argv):
     parser = get_parser()
 
     args = parser.parse_args(argv)
-
-    if hasattr(args, "func"):
-        return args
-    if hasattr(args, "subparser"):
-        args.subparser.print_help()
-    else:
-        parser.print_help()
-        return None
 
 
 def args_to_config(args, config):
