@@ -9,12 +9,10 @@ from fusesoc.capi2.exprs import Exprs
 
 class CoreData:
     def __init__(self, capi_data):
-
-        self._capi_data = capi_data or {}
-
-        # Append all "_append" lists to the original lists. This might modify
-        # _capi_data.
-        self._append_lists(self._capi_data)
+        """TODO: Implement this function"""
+        self._capi_data = copy.deepcopy(capi_data)
+        if self._capi_data:
+            self._append_lists(self._capi_data)
 
     def _expand_use(self, data, flags):
         if type(data) == dict:
