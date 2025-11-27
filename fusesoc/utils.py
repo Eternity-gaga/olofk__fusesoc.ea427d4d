@@ -22,30 +22,30 @@ logger = logging.getLogger(__name__)
 
 
 class Launcher:
+
     def __init__(self, cmd, args=[], cwd=None):
+        """TODO: Implement this function"""
         self.cmd = cmd
         self.args = args
         self.cwd = cwd
 
     def run(self):
         """Runs the cmd with args after converting them all to strings via str"""
-        logger.debug(self.cwd or "./")
-        logger.debug("    " + str(self))
+        command = [str(self.cmd)] + [str(arg) for arg in self.args]
         try:
-            subprocess.check_call(
-                map(str, [self.cmd] + self.args),
-                cwd=self.cwd,
-            ),
-        except FileNotFoundError:
-            raise RuntimeError(
-                "Command '" + self.cmd + "' not found. Make sure it is in $PATH"
-            )
-        except subprocess.CalledProcessError:
-            self.errormsg = '"{}" exited with an error code. See stderr for details.'
-            raise RuntimeError(self.errormsg.format(str(self)))
+            return subprocess.run(command, cwd=self.cwd, check=True)
+        except subprocess.CalledProcessError as e:
+            logger.error(f"Command failed: {self}")
+            raise
 
     def __str__(self):
-        return " ".join(map(str, [self.cmd] + self.args))
+        """TODO: Implement this function"""
+        command_str = str(self.cmd)
+        if self.args:
+            command_str += " " + " ".join(str(arg) for arg in self.args)
+        if self.cwd:
+            command_str += f" (in {self.cwd})"
+        return command_str
 
 
 def is_mingw():
