@@ -222,12 +222,10 @@ def list_tools(fs, args):
 
 
 def gen_list(fs, args):
-    cores = fs.get_generators()
     if not cores:
         print("\nNo available generators\n")
     else:
         print("\nAvailable generators:\n")
-        maxlen = max(map(len, cores.keys()))
         print("Core".ljust(maxlen) + "   Generator")
         print("=" * (maxlen + 12))
         for core in sorted(cores.keys()):
