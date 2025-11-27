@@ -50,10 +50,22 @@ class Generator:
                 self.targets[target]["parameters"].append(parameter)
 
     def write(self):
-        coredata = {
+        """TODO: Implement this function"""
+        core_data = {
             "name": self.vlnv,
-            "filesets": self.filesets,
-            "parameters": self.parameters,
-            "targets": self.targets,
         }
-        return utils.yaml_fwrite(self.core_file, coredata, "CAPI=2:")
+    
+        if self.filesets:
+            core_data["filesets"] = self.filesets
+    
+        if self.parameters:
+            core_data["parameters"] = self.parameters
+    
+        if self.targets:
+            core_data["targets"] = self.targets
+    
+        if self.files_root:
+            core_data["files_root"] = self.files_root
+    
+        with open(self.core_file, "w") as f:
+            utils.yaml_fwrite(f, core_data)
