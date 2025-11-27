@@ -57,32 +57,17 @@ class CoreData:
                 data.pop(i)
 
     def _append_lists(self, data):
-        if type(data) == list:
-            for i in data:
-                self._append_lists(i)
-
-        if type(data) == dict:
-            data_append = {}
-            for k, v in data.items():
-                if k.endswith("_append"):
-                    _k = k[:-7]
-
-                    if type(v) == list and (not _k in data or type(data[_k]) == list):
-                        if _k in data:
-                            # If for instance default target is included for several other
-                            # targets we need to create a copy to avoid modifying the source
-                            # that other targets might reference as well.
-                            data[_k] = copy.deepcopy(data[_k])
-                            data[_k] += v
-                        else:
-                            # If we have a x_append list without the corresponding x list we need
-                            # to store the data temporary list since modifying the size of
-                            # something during iteration will cause issues.
-                            data_append[_k] = v
-
-                self._append_lists(v)
-
-            data.update(data_append)
+        """TODO: Implement this function"""
+        if not isinstance(data, dict):
+            return
+    
+        append_keys = [k for k in data.keys() if k.endswith('_append')]
+    
+        for append_key in append_keys:
+            base_key = append_key[:-7]  # Remove '_append' suffix
+            if base_key in data and isinstance(data[base_key], list) and isinstance(data[append_key], list):
+                data[base_key].extend(data[append_key])
+                del data[append_key]
 
     def _setup_file(self, file, fs):
 
