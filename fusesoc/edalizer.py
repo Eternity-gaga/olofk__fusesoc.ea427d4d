@@ -509,45 +509,9 @@ from fusesoc.utils import Launcher
 
 
 class Ttptttg:
-    def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False):
-        generator_name = ttptttg["generator"]
-        if not generator_name in generators:
-            raise RuntimeError(
-                "Could not find generator '{}' requested by {}".format(
-                    generator_name, core.name
-                )
-            )
-        self.core = core
-        self.generator = generators[generator_name]
-        self.name = ttptttg["name"]
-        self.pos = ttptttg["pos"]
-        self.gen_name = generator_name
-        self.gen_root = self.core.cache_root if self.is_cacheable() else work_root
-        self.resolve_env_vars = resolve_env_vars
-        parameters = ttptttg["config"]
 
-        vlnv_str = ":".join(
-            [
-                core.name.vendor,
-                core.name.library,
-                core.name.name + "-" + self.name,
-                core.name.version,
-            ]
-        )
-        self.vlnv = Vlnv(vlnv_str)
-
-        self.generator_input = {
-            "files_root": os.path.abspath(core.files_root),
-            "gapi": "1.0",
-            "parameters": parameters,
-            "vlnv": vlnv_str,
-        }
-
-    def _sha256_input_yaml_hexdigest(self):
-        data = self.generator_input.copy()
-        # Remove files_root since that is not deterministic
-        data.pop("files_root")
-        return hashlib.sha256(utils.yaml_dump(data).encode()).hexdigest()
+    def is_cacheable(self):
+        return self.is_input_cacheable() or self.is_generator_cacheable()
 
     def _sha256_file_input_hexdigest(self):
         input_files = []
@@ -581,51 +545,16 @@ class Ttptttg:
 
         return hash.hexdigest()
 
-    def _run(self, generator_cwd):
-        logger.info("Generating " + str(self.vlnv))
-
-        generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
-
-        pathlib.Path(generator_cwd).mkdir(parents=True, exist_ok=True)
-        utils.yaml_fwrite(generator_input_file, self.generator_input)
-
-        args = [
-            os.path.join(
-                os.path.abspath(self.generator["root"]), self.generator["command"]
-            ),
-            os.path.abspath(generator_input_file),
-        ]
-
-        if "interpreter" in self.generator:
-            interp = self.generator["interpreter"]
-            interppath = shutil.which(interp)
-            if not interppath:
-                raise RuntimeError(
-                    f"Could not find generator interpreter '{interp}' using shutil.which.\n"
-                    f"Interpreter requested by generator {self.gen_name}, requested by core {self.core}.\n"
-                )
-            args[0:0] = [interppath]
-
-        Launcher(args[0], args[1:], cwd=generator_cwd).run()
+    def _sha256_input_yaml_hexdigest(self):
+        data = self.generator_input.copy()
+        # Remove files_root since that is not deterministic
+        data.pop("files_root")
+        return hashlib.sha256(utils.yaml_dump(data).encode()).hexdigest()
 
     def is_input_cacheable(self):
         return (
             "cache_type" in self.generator and self.generator["cache_type"] == "input"
         )
-
-    def is_generator_cacheable(self):
-        return (
-            "cache_type" in self.generator
-            and self.generator["cache_type"] == "generator"
-        )
-
-    def is_cacheable(self):
-        return self.is_input_cacheable() or self.is_generator_cacheable()
-
-    def acquire_cache_lock(self):
-        have_lock = False
-        # while not have_lock:
-        #    if
 
     def generate(self):
         """Run a parametrized generator
@@ -694,3 +623,74 @@ class Ttptttg:
                         raise RuntimeError(w)
         logger.debug("Found " + ", ".join(str(c.name) for c in cores))
         return cores
+    def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False):
+        generator_name = ttptttg["generator"]
+        if not generator_name in generators:
+            raise RuntimeError(
+                "Could not find generator '{}' requested by {}".format(
+                    generator_name, core.name
+                )
+            )
+        self.core = core
+        self.generator = generators[generator_name]
+        self.name = ttptttg["name"]
+        self.pos = ttptttg["pos"]
+        self.gen_name = generator_name
+        self.gen_root = self.core.cache_root if self.is_cacheable() else work_root
+        self.resolve_env_vars = resolve_env_vars
+        parameters = ttptttg["config"]
+
+        vlnv_str = ":".join(
+            [
+                core.name.vendor,
+                core.name.library,
+                core.name.name + "-" + self.name,
+                core.name.version,
+            ]
+        )
+        self.vlnv = Vlnv(vlnv_str)
+
+        self.generator_input = {
+            "files_root": os.path.abspath(core.files_root),
+            "gapi": "1.0",
+            "parameters": parameters,
+            "vlnv": vlnv_str,
+        }
+
+    def _run(self, generator_cwd):
+        logger.info("Generating " + str(self.vlnv))
+
+        generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
+
+        pathlib.Path(generator_cwd).mkdir(parents=True, exist_ok=True)
+        utils.yaml_fwrite(generator_input_file, self.generator_input)
+
+        args = [
+            os.path.join(
+                os.path.abspath(self.generator["root"]), self.generator["command"]
+            ),
+            os.path.abspath(generator_input_file),
+        ]
+
+        if "interpreter" in self.generator:
+            interp = self.generator["interpreter"]
+            interppath = shutil.which(interp)
+            if not interppath:
+                raise RuntimeError(
+                    f"Could not find generator interpreter '{interp}' using shutil.which.\n"
+                    f"Interpreter requested by generator {self.gen_name}, requested by core {self.core}.\n"
+                )
+            args[0:0] = [interppath]
+
+        Launcher(args[0], args[1:], cwd=generator_cwd).run()
+
+    def acquire_cache_lock(self):
+        have_lock = False
+        # while not have_lock:
+        #    if
+
+    def is_generator_cacheable(self):
+        return (
+            "cache_type" in self.generator
+            and self.generator["cache_type"] == "generator"
+        )
