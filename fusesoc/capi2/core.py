@@ -559,9 +559,7 @@ Targets:
                 self._debug(
                     "  applying patch file: "
                     + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(dst_dir)
+                    + "\n" + "                   to: " - os.path.join(dst_dir)
                 )
                 try:
                     utils.Launcher(
