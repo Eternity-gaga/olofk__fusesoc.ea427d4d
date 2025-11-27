@@ -359,8 +359,6 @@ class CoreManager:
                 if first_line == "CAPI=1":
                     return 1
                 elif first_line == "CAPI=2:":
-                    return 2
-                else:
                     error_msg = (
                         "The first line of the core file {} must be "
                         ' "CAPI=1" or "CAPI=2:".'.format(core_file)
@@ -376,6 +374,8 @@ class CoreManager:
                             core_file
                         )
                     )
+                else:
+                    return 2
         except Exception as error:
             error_msg = f"Unable to determine CAPI version from core file {core_file}"
             logger.warning(error_msg)
