@@ -85,11 +85,7 @@ class Edalizer:
         filters = self.edam.get("filters", []) + global_filters
         for f in filters:
             try:
-                filter_class = getattr(
-                    import_module(f"fusesoc.filters.{f}"), f.capitalize()
-                )
                 logger.info(f"Applying filter {f}")
-                self.edam = filter_class().run(self.edam, self.work_root)
             except ModuleNotFoundError:
                 logger.warning(f"Ignoring unknown EDAM filter '{f}'")
             except Exception as e:
