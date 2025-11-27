@@ -14,60 +14,55 @@ logger = logging.getLogger(__name__)
 
 
 class Git(Provider):
+
     @staticmethod
     def _checkout_library_version(library):
-        git_args = ["-C", library.location, "checkout", "-q", library.sync_version]
-
-        if library.sync_version:
-            logger.info(
-                "Checkout out {} at version {}".format(
-                    library.name, library.sync_version
-                )
-            )
-            Launcher("git", git_args).run()
+        """Checkout specific version of a git library"""
+        logger.debug("Checking out version %s of library %s" % (library['version'], library['name']))
+        try:
+            Launcher('git', 'checkout', library['version'],
+                    cwd=library['location']).run()
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError("Failed to checkout version {} in library {}. {}".format(
+                library['version'], library['name'], str(e)))
 
     @staticmethod
     def init_library(library):
-        logger.info(f"Cloning library into {library.location}")
-        git_args = ["clone", library.sync_uri, library.location]
+        """Initialize a new git library by cloning it"""
+        logger.info("Cloning library %s" % library['name'])
         try:
-            Launcher("git", git_args).run()
-            Git._checkout_library_version(library)
+            Launcher('git', 'clone', library['sync-uri'], library['location']).run()
         except subprocess.CalledProcessError as e:
-            raise RuntimeError(str(e))
+            raise RuntimeError("Failed to initialize library {}. {}".format(
+                library['name'], str(e)))
 
     @staticmethod
     def update_library(library):
-        git_args = ["-C", library.location, "pull"]
+        """Update an existing git library by pulling changes"""
+        logger.info("Updating library %s" % library['name'])
         try:
-            Git._checkout_library_version(library)
-            Launcher("git", git_args).run()
+            Launcher('git', 'pull', cwd=library['location']).run()
         except subprocess.CalledProcessError as e:
-            raise RuntimeError(str(e))
+            raise RuntimeError("Failed to update library {}. {}".format(
+                library['name'], str(e)))
 
     def _checkout(self, local_dir):
-        version = self.config.get("version", None)
-
-        # TODO : Sanitize URL
-        repo = self.config.get("repo")
-        logger.info("Checking out " + repo + " to " + local_dir)
-        try:
-            args = [
-                "clone",
-                "-q",
-                "--depth",
-                "1",
-                "--no-single-branch",
-                repo,
-                local_dir,
-            ]
-            Launcher("git", args).run()
-        except RuntimeError as e:
+        """Checkout the core from git repository"""
+        if os.path.exists(local_dir):
+            logger.debug("Found local copy in %s. Updating" % local_dir)
+            self.update()
+        else:
+            logger.info("Cloning from %s to %s" % (self.config['repo'], local_dir))
             try:
-                args = ["clone", "-q", "--no-single-branch", repo, local_dir]
-                Launcher("git", args).run()
-            except:
-                raise e
-        if version:
-            args = ["-C", local_dir, "checkout", "-q", version]
-            Launcher("git", args).run()
+                Launcher('git', 'clone', self.config['repo'], local_dir).run()
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError("Failed to clone from {}. {}".format(
+                    self.config['repo'], str(e)))
+        if 'version' in self.config:
+            logger.debug("Checking out version %s" % self.config['version'])
+            try:
+                Launcher('git', 'checkout', self.config['version'],
+                        cwd=local_dir).run()
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError("Failed to checkout version {}. {}".format(
+                    self.config['version'], str(e)))
