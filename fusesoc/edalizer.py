@@ -363,20 +363,7 @@ class Edalizer:
         backend_args = parser.add_argument_group("Backend arguments")
 
         if hasattr(backend_class, "get_flow_options"):
-            for k, v in backend_class.get_flow_options().items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
-            for k, v in backend_class.get_tool_options(
-                self.activated_flow_options
-            ).items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
+            pass
         else:
             _opts = backend_class.get_doc(0)
             for _opt in _opts.get("members", []) + _opts.get("lists", []):
