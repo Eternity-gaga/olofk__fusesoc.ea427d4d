@@ -10,7 +10,10 @@ from functools import total_ordering
 class Vlnv:
     def __init__(self, s, default_relation=">="):
         def _is_rev(s):
-            return s.startswith("r") and s[1:].isdigit()
+            """TODO: Implement this function"""
+            if len(s) < 2:
+                return False
+            return s[0] == 'r' and s[1:].isdigit()
 
         def _is_version(s):
             return s[0].isdigit()
