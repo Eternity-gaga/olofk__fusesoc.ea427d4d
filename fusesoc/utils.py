@@ -165,16 +165,11 @@ def yaml_fread(filepath, resolve_env_vars=False, remove_preamble=False):
 
 
 def yaml_read(data, resolve_env_vars=False):
-    try:
-        data = Inheritance.yaml_merge_2_fusesoc_merge(data)
-        capi_data = {}
-        if resolve_env_vars:
-            capi_data = yaml.load(os.path.expandvars(data), Loader=YamlLoader)
-        else:
-            capi_data = yaml.load(data, Loader=YamlLoader)
-        return Inheritance.elaborate_inheritance(capi_data)
-    except (yaml.parser.ParserError, yaml.scanner.ScannerError) as e:
-        raise SyntaxError(str(e))
+    """TODO: Implement this function"""
+    if resolve_env_vars:
+        # Resolve environment variables in the YAML data before parsing
+        data = os.path.expandvars(data)
+    return yaml.load(data, Loader=YamlLoader)
 
 
 def yaml_dump(data):
