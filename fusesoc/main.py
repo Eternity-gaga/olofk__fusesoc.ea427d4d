@@ -101,52 +101,40 @@ def list_paths(fs, args):
 
 
 def add_library(fs, args):
-    sync_uri = vars(args)["sync-uri"]
+    """Add new library to fusesoc.conf"""
+    # Get the library name - use last part of sync-uri if not specified
+    name = args.name
+    if not name:
+        name = os.path.basename(os.path.normpath(args.sync_uri))
+        if name.endswith('.git'):
+            name = name[:-4]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
-    # Check where to store the library
-    if args.location:
-        location = args.location
-    elif vars(args).get("global", False):
-        location = os.path.join(fs.config.library_root, name)
-    else:
-        location = os.path.join("fusesoc_libraries", name)
-
-    sync_type = vars(args).get("sync-type")
-    sync_version = vars(args).get("sync-version")
-
-    # Check if it's a dir. Otherwise fall back to git repo
-    if not sync_type:
-        if os.path.isdir(sync_uri):
-            sync_type = "local"
+    # Determine location
+    location = args.location
+    if not location:
+        if getattr(args, 'global'):
+            location = os.path.join(os.path.expanduser('~/.local/share'), name)
         else:
-            sync_type = "git"
+            location = os.path.join('fusesoc_libraries', name)
 
-    if sync_type == "local":
-        logger.info(
-            "Interpreting sync-uri '{}' as location for local provider.".format(
-                sync_uri
-            )
-        )
-        location = os.path.abspath(sync_uri)
+    # Create library object
+    library = Library(
+        name=name,
+        location=location,
+        sync_type=args.sync_type or 'git',
+        sync_uri=args.sync_uri,
+        sync_version=args.sync_version,
+        auto_sync=not args.no_auto_sync
+    )
 
-    auto_sync = not args.no_auto_sync
-    library = Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
-
-    if args.config:
-        config = Config(args.config)
-    elif vars(args)["global"]:
-        xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
-        config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
-
+    # Add to config
     try:
-        config.add_library(library)
+        fs.add_library(library, getattr(args, 'global'))
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e))
+        exit(1)
+    except SyntaxError as e:
+        logger.error(str(e))
         exit(1)
 
 
