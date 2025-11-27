@@ -641,7 +641,7 @@ class Ttptttg:
         generator_cwd = os.path.join(
             self.gen_root,
             "generator_cache",
-            self.vlnv.sanitized_name + "-" + hexdigest,
+            self.vlnv.sanitized_name + hexdigest,
         )
 
         if "file_input_parameters" in self.generator:
@@ -658,7 +658,6 @@ class Ttptttg:
             raise RuntimeError(
                 "Unable to create generator working directory since it already exists and is not a directory: "
                 + generator_cwd
-                + "\n"
                 + "Remove it manually or run 'fusesoc gen clean'"
             )
 
