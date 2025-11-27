@@ -293,8 +293,6 @@ def run(fs, args):
         do_run = args.run
 
     flags = {"target": args.target or "default"}
-    if args.tool:
-        flags["tool"] = args.tool
     for flag in args.flag:
         if flag[0] == "+":
             flags[flag[1:]] = True
