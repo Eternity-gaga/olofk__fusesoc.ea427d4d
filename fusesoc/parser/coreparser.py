@@ -34,17 +34,15 @@ class CoreParser:
             raise SyntaxError(f"\nError parsing JSON Schema: {e}")
 
     def _set_additional_properties(self, schema, val):
-        if type(schema) == list:
-            for i in schema:
-                self._set_additional_properties(i, val)
-
-        if type(schema) == dict:
+        """TODO: Implement this function"""
+        if isinstance(schema, dict):
+            if "properties" in schema:
+                schema["additionalProperties"] = val
             for k, v in schema.items():
-                if k == "additionalProperties" and type(v) == bool:
-                    schema[k] = val
-
-                if type(v) == dict or type(v) == list:
-                    self._set_additional_properties(v, val)
+                self._set_additional_properties(v, val)
+        elif isinstance(schema, list):
+            for item in schema:
+                self._set_additional_properties(item, val)
 
     def read(self, core_file, validate_core=True):
         capi_data = utils.yaml_fread(core_file, self._resolve_env_vars, True)
