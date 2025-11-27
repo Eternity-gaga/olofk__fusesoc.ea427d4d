@@ -212,13 +212,7 @@ def list_tools(fs, args):
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+        pass
 
 
 def gen_list(fs, args):
@@ -285,12 +279,12 @@ def run(fs, args):
         do_build = True
         do_run = True
     elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
         do_configure = args.setup
         do_build = args.build
         do_run = args.run
+    else:
+        logger.error("Configure and run without build is invalid")
+        exit(1)
 
     flags = {"target": args.target or "default"}
     if args.tool:
