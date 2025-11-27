@@ -258,28 +258,15 @@ class Core:
         return depends
 
     def get_files(self, flags):
-        src_files = []
-        for fs in self._get_filesets(flags):
-            src_files += fs["files"]
-
-        _src_files = []
-        for f in src_files:
-            for filename, attributes in f.items():
-                attributes["name"] = filename
-
-                # Remove all key-value-pairs with values that are either bool with
-                # value False or str of length 0
-                attributes = {
-                    k: v
-                    for k, v in attributes.items()
-                    if (type(v) == bool and v == True)
-                    or (type(v) == str and len(v)) > 0
-                    or (type(v) == list and len(v)) > 0
-                    or (type(v) == dict and len(v)) > 0
-                }
-
-                _src_files.append(attributes)
-        return _src_files
+        """TODO: Implement this function"""
+        files = []
+        for fileset in self._get_filesets(flags):
+            for file_dict in fileset.get("files", []):
+                for name, attributes in file_dict.items():
+                    file_info = {"name": name}
+                    file_info.update(attributes)
+                    files.append(file_info)
+        return files
 
     def get_generators(self, flags={}):
         cd_generators = self._coredata.get_generators(flags)
