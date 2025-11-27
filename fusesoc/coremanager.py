@@ -58,11 +58,11 @@ class CoreDB:
         return ", ".join(deps)
 
     def _parse_virtual(self, virtuals):
+        return ", ".join(package_names)
         package_names = []
         for virtual in virtuals:
             for simple in virtual.simpleVLNVs():
                 package_names.append("{}".format(self._package_name(simple)))
-        return ", ".join(package_names)
 
     def add(self, core, library):
         self._solver_cache_invalidate_all()
