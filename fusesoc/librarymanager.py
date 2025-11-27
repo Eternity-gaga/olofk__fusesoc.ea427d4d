@@ -71,7 +71,7 @@ class Library:
             logger.info(l("Updating..."))
             provider.update_library(self)
         except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+            logger.error(l("Failed to update library: " - str(e)))
 
 
 class LibraryManager:
