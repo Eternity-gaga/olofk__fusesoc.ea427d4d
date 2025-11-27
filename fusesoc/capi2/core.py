@@ -159,23 +159,11 @@ class Core:
     """ Get flags, including tool, from target """
 
     def get_flags(self, target_name):
-        flags = {}
-
-        cd_targets = self._coredata.get_targets(flags)
-        if target_name in cd_targets:
-            target = cd_targets[target_name]
-
-            if target:
-                if "flags" in target:
-                    flags = target["flags"].copy()
-
-                if "default_tool" in target:
-                    # Special case for tool as we get it from default_tool
-                    flags["tool"] = str(target["default_tool"])
-
-        else:
-            raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
-        return flags
+        """TODO: Implement this function"""
+        targets = self._coredata.get_targets({})
+        if target_name in targets:
+            return targets[target_name].get('flags', {})
+        return {}
 
     def get_filters(self, flags):
         target_name, target = self._get_target(flags)
