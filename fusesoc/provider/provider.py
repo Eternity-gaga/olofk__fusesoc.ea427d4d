@@ -64,18 +64,6 @@ class Provider:
     def _patch(self):
         for f in self.patches:
             patch_file = os.path.abspath(os.path.join(self.core_root, f))
-            if os.path.isfile(patch_file):
-                logger.debug(
-                    "  applying patch file: "
-                    + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(self.files_root)
-                )
-                try:
-                    Launcher("git", ["apply", patch_file], self.files_root).run()
-                except OSError:
-                    raise RuntimeError("Failed to call 'git' for patching core")
 
     def status(self):
         if not self.cachable:
