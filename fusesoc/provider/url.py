@@ -26,38 +26,47 @@ _HAS_TAR_FILTER = hasattr(tarfile, "tar_filter")  # Requires Python 3.12
 
 class Url(Provider):
     def _checkout(self, local_dir):
-        url = self.config.get("url")
-        logger.info("Downloading...")
-        user_agent = self.config.get("user-agent")
-        if not self.config.get("verify_cert", True):
-            import ssl
-
-            ssl._create_default_https_context = ssl._create_unverified_context
-
-        if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
-            opener.addheaders = [("User-agent", user_agent)]
-            urllib.install_opener(opener)
-        try:
-            (filename, headers) = urllib.urlretrieve(url)
-        except (URLError, HTTPError) as e:
-            raise RuntimeError(f"Failed to download '{url}'. '{e.reason}'")
-
-        filetype = self.config.get("filetype")
-        if filetype == "tar":
-            t = tarfile.open(filename)
-            extraction_arguments = {"path": local_dir}
-            if _HAS_TAR_FILTER:
-                extraction_arguments["filter"] = "data"
-            t.extractall(**extraction_arguments)
-        elif filetype == "zip":
-            with zipfile.ZipFile(filename, "r") as z:
-                z.extractall(local_dir)
-        elif filetype == "simple":
-            _filename = url.rsplit("/", 1)[1]
+        """TODO: Implement this function"""
+        if not os.path.exists(local_dir):
             os.makedirs(local_dir)
-            shutil.copy2(filename, os.path.join(local_dir, _filename))
-        else:
-            raise RuntimeError(
-                "Unknown file type '" + filetype + "' in [provider] section"
-            )
+
+        url = self.config.get('url')
+        if not url:
+            raise RuntimeError("No url specified in provider config")
+
+        try:
+            # Download the file
+            filename = os.path.basename(url)
+            temp_file = os.path.join(local_dir, filename)
+        
+            logger.info("Downloading {}".format(url))
+            if sys.version_info[0] >= 3:
+                urllib.urlretrieve(url, temp_file)
+            else:
+                f = urllib.urlopen(url)
+                with open(temp_file, "wb") as local_file:
+                    local_file.write(f.read())
+
+            # Extract the file
+            if tarfile.is_tarfile(temp_file):
+                logger.info("Extracting tar file")
+                with tarfile.open(temp_file) as t:
+                    if _HAS_TAR_FILTER:
+                        t.extraction_filter = tarfile.tar_filter
+                    t.extractall(local_dir)
+            elif zipfile.is_zipfile(temp_file):
+                logger.info("Extracting zip file")
+                with zipfile.ZipFile(temp_file) as z:
+                    z.extractall(local_dir)
+            else:
+                raise RuntimeError("Unknown file format. Only tar and zip files are supported")
+
+            # Clean up
+            os.remove(temp_file)
+
+        except (HTTPError, URLError) as e:
+            raise RuntimeError("Failed to download {}: {}".format(url, str(e)))
+        except Exception as e:
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
+            raise RuntimeError("Failed to extract {}: {}".format(url, str(e)))
