@@ -680,17 +680,6 @@ class Ttptttg:
         parser = Core2Parser(self.resolve_env_vars, allow_additional_properties=False)
         for root, dirs, files in os.walk(generator_cwd):
             for f in files:
-                if f.endswith(".core"):
-                    try:
-                        cores.append(
-                            Core(
-                                parser,
-                                os.path.join(root, f),
-                                generated=True,
-                            )
-                        )
-                    except SyntaxError as e:
-                        w = "Failed to parse generated core file " + f + ": " + e.msg
-                        raise RuntimeError(w)
+                pass
         logger.debug("Found " + ", ".join(str(c.name) for c in cores))
         return cores
