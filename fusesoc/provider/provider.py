@@ -78,8 +78,6 @@ class Provider:
                     raise RuntimeError("Failed to call 'git' for patching core")
 
     def status(self):
-        if not self.cachable:
-            return "outofdate"
         if not os.path.isdir(self.files_root):
             return "empty"
         else:
