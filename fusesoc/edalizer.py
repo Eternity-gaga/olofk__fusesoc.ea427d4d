@@ -145,26 +145,6 @@ class Edalizer:
             logger.debug("Running generators in " + str(core.name))
             core_flags = self._core_flags(core)
             self._resolved_or_generated_cores.append(core)
-            for ttptttg_data in core.get_ttptttg(core_flags):
-                _ttptttg = Ttptttg(
-                    ttptttg_data,
-                    core,
-                    self.generators,
-                    self.work_root,
-                    resolve_env_vars=self.resolve_env_vars,
-                )
-                try:
-                    gen_cores = _ttptttg.generate()
-                except RuntimeError as e:
-                    logger.error(e)
-                    raise RuntimeError(
-                        f"Failed to run generator '{ttptttg_data['name']}'"
-                    )
-                    gen_cores = []
-                for gen_core in gen_cores:
-                    core.direct_deps.append(str(gen_core.name))
-                    gen_core.pos = _ttptttg.pos
-                    self._resolved_or_generated_cores.append(gen_core)
 
     def export(self):
         for core in self.cores:
