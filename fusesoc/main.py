@@ -193,7 +193,7 @@ def list_cores(fs, args):
         exit(1)
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print("=" * 79)
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
@@ -263,8 +263,45 @@ Usage       :
 
 
 def core_info(fs, args):
+    """Display detailed information about a core"""
     core = _get_core(fs, args.core)
-    print(core.info())
+    
+    print(f"""
+Core: {core.name}
+Description: {core.get_description() or "<No description>"}
+Version: {core.version}
+""")
+
+    # Show dependencies
+    dependencies = core.get_dependencies()
+    if dependencies:
+        print("Dependencies:")
+        for dep in dependencies:
+            print(f"  - {dep}")
+        print()
+    
+    # Show targets
+    targets = core.get_targets()
+    if targets:
+        print("Available targets:")
+        for target, desc in targets.items():
+            print(f"  - {target}: {desc or '<No description>'}")
+        print()
+    
+    # Show parameters
+    parameters = core.get_parameters()
+    if parameters:
+        print("Parameters:")
+        for param, desc in parameters.items():
+            print(f"  - {param}: {desc or '<No description>'}")
+        print()
+    
+    # Show files
+    files = core.get_files()
+    if files:
+        print("Files:")
+        for f in files:
+            print(f"  - {f.get('name', '<unnamed>')} ({f.get('file_type', 'unknown')})")
 
 
 def gen_clean(fs, args):
@@ -383,14 +420,13 @@ def config(fs, args):
 
 # Clean out old work root
 def prepare_work_root(work_root):
-    if os.path.exists(work_root):
-        for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
-    else:
+    """Clean out old work root directory and create fresh empty directory"""
+    try:
+        if os.path.exists(work_root):
+            shutil.rmtree(work_root)
         os.makedirs(work_root)
+    except OSError as e:
+        raise RuntimeError(f"Failed to prepare work root {work_root}: {str(e)}")
 
 
 def update(fs, args):
