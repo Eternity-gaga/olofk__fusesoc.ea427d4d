@@ -15,7 +15,12 @@ from importlib import import_module
 
 
 def get_provider(name):
-    return getattr(import_module(f"fusesoc.provider.{name}"), name.capitalize())
+    """TODO: Implement this function"""
+    try:
+        module = import_module("fusesoc.provider." + name)
+        return module.Provider
+    except ImportError as e:
+        raise ImportError(f"Failed to import provider '{name}': {str(e)}")
 
 
 class Provider:
