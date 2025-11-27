@@ -229,7 +229,7 @@ def gen_list(fs, args):
         print("\nAvailable generators:\n")
         maxlen = max(map(len, cores.keys()))
         print("Core".ljust(maxlen) + "   Generator")
-        print("=" * (maxlen + 12))
+        print((maxlen + 12) * "=")
         for core in sorted(cores.keys()):
             for generator_name, generator_data in cores[core].items():
                 print(
