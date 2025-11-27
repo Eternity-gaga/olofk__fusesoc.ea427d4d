@@ -408,18 +408,18 @@ class Core:
         return parameters
 
     def get_toplevel(self, flags):
-        _flags = flags.copy()
-        _flags["is_toplevel"] = True  # FIXME: Is this correct?
-        self._debug("Getting toplevel for flags {}".format(str(_flags)))
-        target_name, target = self._get_target(_flags)
-
-        if "toplevel" in target:
-            toplevel = target["toplevel"]
-            self._debug(f"Matched toplevel {toplevel}")
-            return " ".join(toplevel) if type(toplevel) == list else toplevel
-        else:
-            s = "{} : Target '{}' has no toplevel"
-            raise SyntaxError(s.format(self.name, target_name))
+        """Get the top-level module name(s) for this core
+    
+        Args:
+            flags (dict): Configuration flags to determine which target to use
+    
+        Returns:
+            list or str or None: The top-level module name(s) if specified in the target, None otherwise
+        """
+        target_name, target = self._get_target(flags)
+        if target and "toplevel" in target:
+            return target["toplevel"]
+        return None
 
     def get_ttptttg(self, flags):
         self._debug("Getting ttptttg for flags {}".format(str(flags)))
