@@ -121,9 +121,6 @@ class CoreData:
             for file in fs.get("files", []):
                 files.append(self._setup_file(file, fs))
 
-            if not "depend" in fs:
-                fs["depend"] = []
-
             fs["files"] = files
             self._expand_use(fs, flags)
 
