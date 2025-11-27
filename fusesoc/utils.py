@@ -102,16 +102,21 @@ class ColoredFormatter(logging.Formatter):
 
 
 def setup_logging(level, monchrome=False, log_file=None):
-    """
-    Utility function for setting up logging.
-    """
-    # Logging to file
-    if log_file:
-        logging.basicConfig(filename=log_file, filemode="w", level=logging.DEBUG)
+    # Which packages do we want to log from.
+    packages = (
+        "__main__",
+        "fusesoc",
+        "edalize",
+        "py.warnings",
+    )
+    ch.setFormatter(formatter)
+    for package in packages:
+        package_logger = logging.getLogger(package)
+        package_logger.addHandler(ch)
+        package_logger.setLevel(level)
 
-    # Redirect Python warnings (from the warnings module) to the standard
-    # logging infrastructure. Warnings end up in the py.warnings category.
-    logging.captureWarnings(True)
+    # Pretty color terminal logging
+    ch = logging.StreamHandler()
 
     def _formatwarning(message, category, filename, lineno, line=None):
         # Format FutureWarnings, which are intended for end users, in a way
@@ -121,33 +126,28 @@ def setup_logging(level, monchrome=False, log_file=None):
             return message
 
         return _formatwarning_orig(message, category, filename, lineno, line)
-
-    _formatwarning_orig = warnings.formatwarning
-    warnings.formatwarning = _formatwarning
-
-    # Pretty color terminal logging
-    ch = logging.StreamHandler()
-    ch.setLevel(logging.DEBUG)
     formatter = ColoredFormatter("%(levelname)s: %(message)s", monchrome)
-    ch.setFormatter(formatter)
-    # Which packages do we want to log from.
-    packages = (
-        "__main__",
-        "fusesoc",
-        "edalize",
-        "py.warnings",
-    )
-    for package in packages:
-        package_logger = logging.getLogger(package)
-        package_logger.addHandler(ch)
-        package_logger.setLevel(level)
+    ch.setLevel(logging.DEBUG)
     # Warning only packages
     warning_only_packages = []
+    """
+    Utility function for setting up logging.
+    """
+    # Logging to file
+    if log_file:
+        logging.basicConfig(filename=log_file, filemode="w", level=logging.DEBUG)
     for package in warning_only_packages:
         package_logger = logging.getLogger(package)
         package_logger.addHandler(ch)
         package_logger.setLevel(logging.WARNING)
+
+    # Redirect Python warnings (from the warnings module) to the standard
+    # logging infrastructure. Warnings end up in the py.warnings category.
+    logging.captureWarnings(True)
     logger.debug(f"Setup logging at level {level}.")
+    warnings.formatwarning = _formatwarning
+
+    _formatwarning_orig = warnings.formatwarning
 
 
 def yaml_fwrite(filepath, content, preamble=""):
