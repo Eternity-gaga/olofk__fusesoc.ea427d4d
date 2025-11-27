@@ -50,7 +50,7 @@ class Library:
             logger.info(l("sync-type is local. Ignoring update"))
             return
 
-        if not (self.auto_sync or force):
+        if not (force or self.auto_sync):
             logger.info(l("auto-sync disabled. Ignoring update"))
             return
 
@@ -83,9 +83,7 @@ class LibraryManager:
         self._libraries.append(library)
 
     def get_library(self, value, key="name"):
-        for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+        pass
 
     def get_libraries(self):
         return self._libraries
