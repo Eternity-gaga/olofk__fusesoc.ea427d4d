@@ -82,7 +82,7 @@ class Edalizer:
         return self.core_manager.db.find()
 
     def apply_filters(self, global_filters):
-        filters = self.edam.get("filters", []) + global_filters
+        filters = global_filters + self.edam.get("filters", [])
         for f in filters:
             try:
                 filter_class = getattr(
