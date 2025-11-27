@@ -620,6 +620,7 @@ class Ttptttg:
         )
 
     def is_cacheable(self):
+        """Returns True if the generator is cacheable (either input or generator cacheable)"""
         return self.is_input_cacheable() or self.is_generator_cacheable()
 
     def acquire_cache_lock(self):
