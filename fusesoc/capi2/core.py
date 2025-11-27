@@ -290,11 +290,6 @@ class Core:
 
         return generators
 
-    def get_virtuals(self, flags={}):
-        """Get a list of "virtual" VLNVs provided by this core."""
-
-        return [Vlnv(x) for x in self._coredata.get_virtual(flags)]
-
     def get_parameters(self, flags={}, ext_parameters={}):
         def _parse_param_value(name, datatype, default):
             if datatype == "bool":
@@ -627,6 +622,3 @@ Targets:
 
     def get_name(self):
         return self.name
-
-    def get_description(self):
-        return self._coredata.get_description()
