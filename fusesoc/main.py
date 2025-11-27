@@ -182,10 +182,8 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
-    cores = fs.get_cores()
     print("\nAvailable cores:\n")
     if not cores:
-        cores_root = fs.get_libraries()
         if cores_root:
             logger.error("No cores found in any library")
         else:
@@ -635,14 +633,6 @@ def parse_args(argv):
     parser = get_parser()
 
     args = parser.parse_args(argv)
-
-    if hasattr(args, "func"):
-        return args
-    if hasattr(args, "subparser"):
-        args.subparser.print_help()
-    else:
-        parser.print_help()
-        return None
 
 
 def args_to_config(args, config):
