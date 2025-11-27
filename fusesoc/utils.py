@@ -182,13 +182,20 @@ def yaml_dump(data):
 
 
 def merge_dict(d1, d2, concat_list_appends_only=False):
+    """TODO: Implement this function"""
     for key, value in d2.items():
-        if isinstance(value, dict):
-            d1[key] = merge_dict(d1.get(key, {}), value)
-        elif isinstance(value, list) and (
-            not concat_list_appends_only or key.endswith("_append")
-        ):
-            d1[key] = d1.get(key, []) + value
+        if key in d1:
+            if isinstance(d1[key], dict) and isinstance(value, dict):
+                merge_dict(d1[key], value, concat_list_appends_only)
+            elif isinstance(d1[key], list) and isinstance(value, list):
+                if concat_list_appends_only:
+                    for item in value:
+                        if item not in d1[key]:
+                            d1[key].append(item)
+                else:
+                    d1[key].extend(value)
+            else:
+                d1[key] = value
         else:
             d1[key] = value
     return d1
