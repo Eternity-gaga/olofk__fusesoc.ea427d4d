@@ -10,5 +10,11 @@ logger = logging.getLogger(__name__)
 
 
 class Core:
+
     def __new__(cls, *args, **kwargs):
-        return Capi2Core(*args, **kwargs)
+        """TODO: Implement this function"""
+        try:
+            return Capi2Core(*args, **kwargs)
+        except Exception as e:
+            logger.debug(f"Failed to create CAPI2 core: {str(e)}")
+            return super().__new__(cls)
