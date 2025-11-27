@@ -663,8 +663,6 @@ class Ttptttg:
             )
 
         if self.is_input_cacheable() and os.path.isdir(generator_cwd):
-            logger.info("Found cached output for " + str(self.vlnv))
-        else:
             # TODO: Acquire a lock here to ensure that we are the only users
             if self.is_generator_cacheable():
                 logger.warning(
@@ -674,6 +672,8 @@ class Ttptttg:
                 shutil.rmtree(generator_cwd, ignore_errors=True)
             self._run(generator_cwd)
             # TODO: Release cache lock
+        else:
+            logger.info("Found cached output for " + str(self.vlnv))
 
         cores = []
         logger.debug("Looking for generated or cached cores in " + generator_cwd)
