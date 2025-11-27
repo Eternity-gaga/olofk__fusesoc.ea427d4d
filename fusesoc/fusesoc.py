@@ -89,7 +89,12 @@ class Fusesoc:
         return self.cm.find_cores(library, self.config.ignored_dirs)
 
     def get_generators(self):
-        return self.cm.get_generators()
+        """Returns a list of all available generator cores"""
+        generators = []
+        for core in self.cm.get_cores():
+            if hasattr(core, 'generator') and core.generator:
+                generators.append(core)
+        return generators
 
     def get_work_root(self, core, flags):
         flow = core.get_flow(flags)
