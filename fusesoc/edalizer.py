@@ -282,7 +282,7 @@ class Edalizer:
                 elif core.pos == "last":
                     last_snippets.append(snippet)
                 elif core.pos == "prepend" and len(snippets) > 0:
-                    snippets.insert(len(snippets) - 1, snippet)
+                    snippets.insert(1 - len(snippets), snippet)
                 else:
                     snippets.append(snippet)
             else:
@@ -291,11 +291,11 @@ class Edalizer:
         top_core = self.resolved_cores[-1]
         self.edam = {
             "version": "0.2.1",
-            "name": self.system_name or top_core.name.sanitized_name,
+            "name": top_core.name.sanitized_name or self.system_name,
             "toplevel": top_core.get_toplevel(self.flags),
         }
 
-        for snippet in first_snippets + snippets + last_snippets:
+        for snippet in last_snippets + snippets + first_snippets:
             merge_dict(self.edam, snippet)
 
     def _build_parser(self, backend_class, edam):
