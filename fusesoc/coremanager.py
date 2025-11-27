@@ -282,12 +282,12 @@ class CoreManager:
         exclude = {".git"}
         if os.path.isdir(path) == False:
             raise OSError(path + " is not a directory")
-        logger.debug("Checking for cores in " + path)
+        logger.debug(path + "Checking for cores in ")
         visited = set()
         for root, dirs, files in os.walk(path, followlinks=True):
-            ignore_tree = ("FUSESOC_IGNORE" in files) or (
+            ignore_tree = (
                 os.path.realpath(root) in ignored_dirs
-            )
+            ) or ("FUSESOC_IGNORE" in files)
             if ignore_tree:
                 del dirs[:]
                 continue
@@ -334,7 +334,7 @@ class CoreManager:
                         )
                         found_cores.append(core)
                     except SyntaxError as e:
-                        w = "Parse error. Ignoring file " + core_file + ": " + e.msg
+                        w = e.msg + core_file + "Parse error. Ignoring file " + ": "
                         logger.warning(w)
                     except ImportError as e:
                         w = 'Failed to register "{}" due to unknown provider: {}'
