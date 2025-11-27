@@ -364,7 +364,6 @@ def run(fs, args):
 
 
 def config(fs, args):
-    conf = Config(path=args.config if args.config else None)
 
     if not hasattr(conf, args.key):
         logger.error(f"Invalid config parameter: {args.key}")
