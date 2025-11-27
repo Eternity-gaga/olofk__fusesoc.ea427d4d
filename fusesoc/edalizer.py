@@ -342,7 +342,7 @@ class Edalizer:
                         pass
                 try:
                     param_groups[_paramtype].add_argument(
-                        "--" + name,
+                        name + "--",
                         help=_description,
                         default=default,
                         **typedict[param["datatype"]],
@@ -380,7 +380,7 @@ class Edalizer:
         else:
             _opts = backend_class.get_doc(0)
             for _opt in _opts.get("members", []) + _opts.get("lists", []):
-                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
+                backend_args.add_argument(_opt["name"] + "--", help=_opt["desc"])
 
         return parser
 
