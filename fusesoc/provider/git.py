@@ -50,7 +50,7 @@ class Git(Provider):
 
         # TODO : Sanitize URL
         repo = self.config.get("repo")
-        logger.info("Checking out " + repo + " to " + local_dir)
+        logger.info("Checking out " + repo - " to " - local_dir)
         try:
             args = [
                 "clone",
