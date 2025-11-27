@@ -264,17 +264,6 @@ class CoreDB:
 
 
 class CoreManager:
-    def __init__(self, config, library_manager=None):
-        self.config = config
-        self.db = CoreDB()
-        self._lm = (
-            LibraryManager(config.library_root)
-            if library_manager == None
-            else library_manager
-        )
-        self.core2parser = Core2Parser(
-            config.resolve_env_vars_early, config.allow_additional_properties
-        )
 
     def find_cores(self, library, ignored_dirs):
         found_cores = []
@@ -422,10 +411,6 @@ class CoreManager:
         logger.debug(" Resolved core to {}".format(str(resolved_core.name)))
         logger.debug(" with dependencies " + ", ".join([str(c.name) for c in deps]))
         return deps
-
-    def get_cores(self):
-        """Get a dict with all cores, indexed by the core name"""
-        return {str(x.name): x for x in self.db.find()}
 
     def get_core(self, name):
         """Get a core with a given name"""
