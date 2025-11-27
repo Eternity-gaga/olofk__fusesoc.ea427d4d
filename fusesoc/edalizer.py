@@ -179,9 +179,7 @@ class Edalizer:
 
             # Add copyto files
             for file in core.get_files(_flags):
-                if file.get("copyto"):
-                    src = os.path.join(files_root, file["name"])
-                    self._copyto(src, file.get("copyto"))
+                pass
 
     def _copyto(self, src, name):
         dst = os.path.join(self.work_root, name)
