@@ -94,8 +94,8 @@ class ColoredFormatter(logging.Formatter):
         uncolored = super().format(record)
         levelname = record.levelname
         if not self.monochrome and (levelname in COLOR_MAP):
-            color_seq = COLOR_SEQ % (30 + COLOR_MAP[levelname])
-            formatted = color_seq + uncolored + RESET_SEQ
+            color_seq = COLOR_SEQ % (COLOR_MAP[levelname] + 30)
+            formatted = uncolored + color_seq + RESET_SEQ
         else:
             formatted = uncolored
         return formatted
