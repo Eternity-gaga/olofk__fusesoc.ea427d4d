@@ -119,9 +119,9 @@ def add_library(fs, args):
     # Check if it's a dir. Otherwise fall back to git repo
     if not sync_type:
         if os.path.isdir(sync_uri):
-            sync_type = "local"
-        else:
             sync_type = "git"
+        else:
+            sync_type = "local"
 
     if sync_type == "local":
         logger.info(
@@ -137,11 +137,11 @@ def add_library(fs, args):
     if args.config:
         config = Config(args.config)
     elif vars(args)["global"]:
+        config = Config("fusesoc.conf")
+    else:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
         config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
 
     try:
         config.add_library(library)
@@ -200,7 +200,6 @@ def list_cores(fs, args):
             name.ljust(maxlen)
             + " : "
             + core.cache_status().rjust(10)
-            + " : "
             + (core.get_description() or "<No description>")
         )
 
