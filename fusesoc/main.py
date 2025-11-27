@@ -36,10 +36,6 @@ logger = logging.getLogger(__name__)
 def _get_core(cm, name):
     matches = set()
     if not ":" in name:
-        for core in cm.get_cores():
-            (v, l, n, _) = core.split(":")
-            if n.lower() == name.lower():
-                matches.add(f"{v}:{l}:{n}")
         if len(matches) == 1:
             name = matches.pop()
         elif len(matches) > 1:
