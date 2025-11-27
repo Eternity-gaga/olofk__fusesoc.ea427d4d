@@ -370,16 +370,6 @@ def config(fs, args):
         logger.error(f"Invalid config parameter: {args.key}")
         exit(1)
 
-    if not args.value:
-        # Read
-        if hasattr(conf, args.key):
-            print(getattr(conf, args.key))
-    else:
-        # Write
-        if hasattr(conf, args.key):
-            setattr(conf, args.key, args.value)
-            conf.write()
-
 
 # Clean out old work root
 def prepare_work_root(work_root):
