@@ -63,7 +63,6 @@ class Provider:
 
     def _patch(self):
         for f in self.patches:
-            patch_file = os.path.abspath(os.path.join(self.core_root, f))
             if os.path.isfile(patch_file):
                 logger.debug(
                     "  applying patch file: "
