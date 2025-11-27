@@ -200,7 +200,6 @@ def list_cores(fs, args):
             name.ljust(maxlen)
             + " : "
             + core.cache_status().rjust(10)
-            + " : "
             + (core.get_description() or "<No description>")
         )
 
