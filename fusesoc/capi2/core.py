@@ -440,32 +440,6 @@ class Core:
 
         if _ttptttg:
             self._debug(f" Matched generator instances {_ttptttg}")
-        for gen in _ttptttg:
-            gen_name = gen["name"]
-            cd_generate = self._coredata.get_generate(flags)
-            if not gen_name in cd_generate:
-                raise SyntaxError(
-                    "Generator instance '{}', requested by target '{}', was not found".format(
-                        gen_name, target_name
-                    )
-                )
-            gen_inst = cd_generate[gen_name]
-            params = (
-                utils.merge_dict(gen_inst["parameters"], gen["params"])
-                if "parameters" in gen_inst
-                else {}
-            )
-            t = {
-                "name": gen_name,
-                "generator": str(gen_inst["generator"]),
-                "config": dict(params),
-                "pos": str(
-                    cd_generate[gen_name]["position"]
-                    if "position" in cd_generate[gen_name]
-                    else "append"
-                ),
-            }
-            ttptttg.append(t)
         return ttptttg
 
     def _get_vpi(self, flags):
