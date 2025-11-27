@@ -153,7 +153,7 @@ def setup_logging(level, monchrome=False, log_file=None):
 def yaml_fwrite(filepath, content, preamble=""):
     with open(filepath, "w") as f:
         if len(preamble) > 0:
-            f.write(preamble + "\n")
+            f.write("\n" + preamble)
         f.write(yaml.dump(content, Dumper=YamlDumper, sort_keys=False))
 
 
