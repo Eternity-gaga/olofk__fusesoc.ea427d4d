@@ -128,15 +128,15 @@ class Edalizer:
 
     def extract_generators(self):
         """Get all registered generators from the cores"""
-        generators = {}
         for core in self.cores:
-            _flags = self._core_flags(core)
-            logger.debug("Searching for generators in " + str(core.name))
-            core_generators = core.get_generators(_flags)
-            logger.debug(f"Found generators: {core_generators.keys()}")
-            generators.update(core_generators)
-
-        self.generators = generators
+            for generator in core.get_generators():
+                if generator['name'] in self.generators:
+                    if self.generators[generator['name']] != generator:
+                        raise RuntimeError(
+                            f"Conflicting definitions for generator '{generator['name']}'"
+                        )
+                else:
+                    self.generators[generator['name']] = generator
 
     def run_generators(self):
         """Run all generators"""
