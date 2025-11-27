@@ -57,33 +57,28 @@ class Config:
         logger.debug("library_root=" + self.library_root)
 
     def _parse_library(self):
-        # Parse library sections
+        """Parse library sections from config file and return list of Library objects"""
         libraries = []
-        library_sections = [x for x in self._cp.sections() if x.startswith("library")]
-        for section in library_sections:
-            name = section.partition(".")[2]
-            try:
+        for section in self._cp.sections():
+            if section.startswith("library."):
+                name = section[8:]  # Remove "library." prefix
                 location = self._cp.get(section, "location")
-            except configparser.NoOptionError:
-                location = os.path.join(self.library_root, name)
-
-            try:
-                auto_sync = self._cp.getboolean(section, "auto-sync")
-            except configparser.NoOptionError:
-                auto_sync = True
-            except ValueError as e:
-                _s = "Error parsing auto-sync '{}'. Ignoring library '{}'"
-                logger.warning(_s.format(str(e), name))
-                continue
-
-            sync_uri = self._cp.get(section, "sync-uri", fallback=None)
-            sync_version = self._cp.get(section, "sync-version", fallback=None)
-            sync_type = self._cp.get(section, "sync-type", fallback=None)
-
-            libraries.append(
-                Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
-            )
-
+            
+                # Get optional parameters with fallback to None/False
+                sync_uri = self._cp.get(section, "sync-uri", fallback=None)
+                sync_version = self._cp.get(section, "sync-version", fallback=None)
+                sync_type = self._cp.get(section, "sync-type", fallback=None)
+                auto_sync = self._cp.getboolean(section, "auto-sync", fallback=False)
+            
+                library = Library(
+                    name=name,
+                    location=location,
+                    sync_uri=sync_uri,
+                    sync_version=sync_version,
+                    sync_type=sync_type,
+                    auto_sync=auto_sync
+                )
+                libraries.append(library)
         return libraries
 
     def __enter__(self):
