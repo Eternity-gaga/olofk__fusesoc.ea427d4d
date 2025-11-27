@@ -388,11 +388,6 @@ class Edalizer:
         if hasattr(backend_class, "get_flow_options"):
             backend_members = []
             backend_lists = []
-            for k, v in backend_class.get_flow_options().items():
-                if v.get("list"):
-                    backend_lists.append(k)
-                else:
-                    backend_members.append(k)
             for k, v in backend_class.get_tool_options(
                 self.activated_flow_options
             ).items():
