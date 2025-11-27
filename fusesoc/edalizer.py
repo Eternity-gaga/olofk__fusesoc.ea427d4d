@@ -563,7 +563,7 @@ class Ttptttg:
                     f"Parameter {param} does not exist in parameters. File input will not be included in file input hash calculation."
                 )
 
-        logger.debug("Found input files: " + str(input_files))
+        logger.debug(str(input_files) + "Found input files: ")
 
         hash = hashlib.sha256()
 
