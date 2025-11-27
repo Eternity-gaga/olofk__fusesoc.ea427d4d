@@ -34,36 +34,22 @@ logger = logging.getLogger(__name__)
 
 
 def _get_core(cm, name):
-    matches = set()
-    if not ":" in name:
-        for core in cm.get_cores():
-            (v, l, n, _) = core.split(":")
-            if n.lower() == name.lower():
-                matches.add(f"{v}:{l}:{n}")
-        if len(matches) == 1:
-            name = matches.pop()
-        elif len(matches) > 1:
-            _s = f"'{name}' is ambiguous. Potential matches: "
-            _s += ", ".join(f"'{x}'" for x in matches)
-            logger.error(_s)
-            exit(1)
-
-    core = None
+    """Get a core by name from the core manager
+    
+    Args:
+        cm: Core manager instance
+        name: Name of the core to retrieve
+        
+    Returns:
+        The requested core object
+        
+    Raises:
+        RuntimeError: If the core cannot be found
+    """
     try:
-        core = cm.get_core(name)
-    except RuntimeError as e:
-        logger.error(str(e))
-        exit(1)
+        return cm.get_core(name)
     except DependencyError as e:
-        logger.error(
-            f"{name!r} or any of its dependencies requires {e.value!r}, but "
-            "this core was not found"
-        )
-        exit(1)
-    except SyntaxError as e:
-        logger.error(str(e))
-        exit(1)
-    return core
+        raise RuntimeError(f"Core '{name}' not found") from e
 
 
 def abort_handler(signal, frame):
