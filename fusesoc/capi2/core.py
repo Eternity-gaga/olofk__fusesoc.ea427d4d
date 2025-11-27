@@ -68,10 +68,11 @@ class Core:
         return str(self.name)
 
     def cache_status(self):
-        if self.provider:
-            return self.provider.status()
-        else:
-            return "local"
+        """Returns the cache status of this core.
+        Possible return values are "cached" or "not cached"."""
+        if not self.provider:
+            return "cached"
+        return "cached" if os.path.exists(self.files_root) else "not cached"
 
     def export(self, dst_dir, flags={}):
         src_files = [f["name"] for f in self.get_files(flags)]
