@@ -122,8 +122,8 @@ class Edalizer:
 
     def setup_cores(self):
         """Setup cores: fetch resources, patch them, etc."""
-        for core in self.cores:
-            logger.info("Preparing " + str(core.name))
+        for core in self.resolved_cores:
+            logger.debug(f"Setting up core {core.name}")
             core.setup()
 
     def extract_generators(self):
