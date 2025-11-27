@@ -43,19 +43,13 @@ class CoreDB:
         return f"{vlnv.version}-{vlnv.revision}"
 
     def _parse_depend(self, depends):
-        # FIXME: Handle conflicts
-        deps = []
-        _s = "{} {} {}"
-        for d in depends:
-            for simple in d.simpleVLNVs():
-                deps.append(
-                    _s.format(
-                        self._package_name(simple),
-                        simple.relation,
-                        self._package_version(simple),
-                    )
-                )
-        return ", ".join(deps)
+        """Parse core dependencies into package dependency strings"""
+        package_deps = []
+        for depend in depends:
+            package_name = self._package_name(depend)
+            version_str = f"{depend.relation} {self._package_version(depend)}"
+            package_deps.append(f"{package_name} {version_str}")
+        return ", ".join(package_deps)
 
     def _parse_virtual(self, virtuals):
         package_names = []
