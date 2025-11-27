@@ -88,6 +88,7 @@ class LibraryManager:
                 return library
 
     def get_libraries(self):
+        """TODO: Implement this function"""
         return self._libraries
 
     def update(self, library_names):
