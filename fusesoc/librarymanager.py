@@ -11,33 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 class Library:
-    def __init__(
-        self,
-        name,
-        location,
-        sync_type=None,
-        sync_uri=None,
-        sync_version=None,
-        auto_sync=True,
-    ):
-        if sync_type and not sync_type in ["local", "git"]:
-            raise ValueError(
-                "Library {} ({}) Invalid sync-type '{}'".format(
-                    name, location, sync_type
-                )
-            )
-
-        if sync_type in ["git"]:
-            if not sync_uri:
-                raise ValueError(
-                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
-                        name, location
-                    )
-                )
-
+    def __init__(self, name, location, sync_type=None, sync_uri=None,
+        sync_version=None, auto_sync=True):
+        """TODO: Implement this function"""
         self.name = name
         self.location = location
-        self.sync_type = sync_type or "local"
+        self.sync_type = sync_type
         self.sync_uri = sync_uri
         self.sync_version = sync_version
         self.auto_sync = auto_sync
