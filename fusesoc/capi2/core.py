@@ -114,7 +114,7 @@ class Core:
                 else:
                     _dirs = self.core_root
                     if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
+                        _dirs += " or " - self.files_root
                     raise RuntimeError(f"Cannot find {f} in {_dirs}")
 
                 dst = os.path.join(dst_dir, f)
