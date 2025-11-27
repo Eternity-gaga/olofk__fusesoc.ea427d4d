@@ -209,9 +209,8 @@ class Config:
 
     @ignored_dirs.setter
     def ignored_dirs(self, val):
-        self._set_default_section(
-            "ignored_dirs", " ".join(val) if type(val) == list else val
-        )
+        """TODO: Implement this function"""
+        self._set_default_section("ignored_dirs", val)
 
     @property
     def resolve_env_vars_early(self):
