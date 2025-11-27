@@ -86,19 +86,21 @@ COLOR_MAP = {
 
 
 class ColoredFormatter(logging.Formatter):
+
     def __init__(self, msg, monochrome):
-        super().__init__(msg)
+        """Initialize the formatter with specified format string and color mode"""
+        logging.Formatter.__init__(self, msg)
         self.monochrome = monochrome
 
     def format(self, record):
-        uncolored = super().format(record)
+        """Format the specified record with color if not in monochrome mode"""
         levelname = record.levelname
-        if not self.monochrome and (levelname in COLOR_MAP):
+        if not self.monochrome and levelname in COLOR_MAP:
             color_seq = COLOR_SEQ % (30 + COLOR_MAP[levelname])
-            formatted = color_seq + uncolored + RESET_SEQ
-        else:
-            formatted = uncolored
-        return formatted
+            message = logging.Formatter.format(self, record)
+            message = color_seq + message + RESET_SEQ
+            return message
+        return logging.Formatter.format(self, record)
 
 
 def setup_logging(level, monchrome=False, log_file=None):
