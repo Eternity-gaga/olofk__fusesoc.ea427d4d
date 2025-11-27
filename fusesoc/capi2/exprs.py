@@ -166,22 +166,16 @@ class Exprs:
         Returns a (possibly empty) list of strings
 
         """
-        expanded = []
-        for child in ast:
-            if isinstance(child, str):
-                expanded.append(child)
-                continue
-
-            # We have a conditional expression. Is the condition true? If not,
-            # skip it.
-            negated, flag, exprs = child
-            if (flag in flag_defs) == negated:
-                # The condition was false
-                continue
-
-            # The condition was true
-            expanded += Exprs._expand(exprs, flag_defs)
-        return expanded
+        result = []
+        for expr in ast:
+            if isinstance(expr, str):
+                result.append(expr)
+            else:
+                negated, flag, sub_ast = expr
+                condition_met = (flag in flag_defs) != negated
+                if condition_met:
+                    result.extend(_expand(sub_ast, flag_defs))
+        return result
 
     @staticmethod
     def _flags_to_flag_defs(flags):
