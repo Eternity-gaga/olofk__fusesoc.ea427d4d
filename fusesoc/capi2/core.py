@@ -611,8 +611,6 @@ Targets:
             return []
         filesets = []
 
-        cd_filesets = self._coredata.get_filesets(flags)
-
         for fs in target.get("filesets", []):
             if not fs in cd_filesets:
                 raise SyntaxError(
