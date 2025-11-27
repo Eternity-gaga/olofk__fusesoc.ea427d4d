@@ -70,6 +70,7 @@ class CoreParser:
         return self._version
 
     def get_preamble(self):
+        """TODO: Implement this function"""
         return self._preamble
 
     def get_schema(self):
