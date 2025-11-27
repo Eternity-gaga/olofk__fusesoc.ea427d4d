@@ -76,13 +76,6 @@ class CoreDB:
             )
         self._cores[name] = {"core": core, "library": library}
 
-    def find(self, vlnv=None):
-        if vlnv:
-            found = self._solve(vlnv, only_matching_vlnv=True)[-1]
-        else:
-            found = list([core["core"] for core in self._cores.values()])
-        return found
-
     def _solver_cache_lookup(self, key):
         if key in self._solver_cache:
             return self._solver_cache[key]
