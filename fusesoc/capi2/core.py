@@ -204,17 +204,6 @@ class Core:
         hooks = {}
         for hook, scripts in self._get_script_names(flags).items():
             hooks[hook] = []
-            for script in scripts:
-                env = script.get("env", {})
-                env["FILES_ROOT"] = files_root
-                _script = {
-                    "name": script.get("name", ""),
-                    "cmd": [str(x) for x in script.get("cmd", [])],
-                    "env": env,
-                }
-                hooks[hook].append(_script)
-                _s = " Matched {} hook {}"
-                self._debug(_s.format(hook, str(_script)))
         return hooks
 
     def get_tool_options(self, flags):
