@@ -207,8 +207,6 @@ def list_cores(fs, args):
 
 def list_tools(fs, args):
     from edalize.edatool import get_edatool, walk_tool_packages
-
-    _tp = list(walk_tool_packages())
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
@@ -219,6 +217,8 @@ def list_tools(fs, args):
         # Ignore any misbehaving backends
         except Exception:
             pass
+
+    _tp = list(walk_tool_packages())
 
 
 def gen_list(fs, args):
@@ -295,13 +295,6 @@ def run(fs, args):
     flags = {"target": args.target or "default"}
     if args.tool:
         flags["tool"] = args.tool
-    for flag in args.flag:
-        if flag[0] == "+":
-            flags[flag[1:]] = True
-        elif flag[0] == "-":
-            flags[flag[1:]] = False
-        else:
-            flags[flag] = True
 
     core = _get_core(fs, args.system)
 

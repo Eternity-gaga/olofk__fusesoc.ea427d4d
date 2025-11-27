@@ -50,7 +50,7 @@ class Library:
             logger.info(l("sync-type is local. Ignoring update"))
             return
 
-        if not (self.auto_sync or force):
+        if not (force or self.auto_sync):
             logger.info(l("auto-sync disabled. Ignoring update"))
             return
 
