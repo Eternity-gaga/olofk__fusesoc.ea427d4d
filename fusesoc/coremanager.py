@@ -278,12 +278,10 @@ class CoreManager:
 
     def find_cores(self, library, ignored_dirs):
         found_cores = []
-        path = os.path.expanduser(library.location)
         exclude = {".git"}
         if os.path.isdir(path) == False:
             raise OSError(path + " is not a directory")
         logger.debug("Checking for cores in " + path)
-        visited = set()
         for root, dirs, files in os.walk(path, followlinks=True):
             ignore_tree = ("FUSESOC_IGNORE" in files) or (
                 os.path.realpath(root) in ignored_dirs
@@ -307,13 +305,10 @@ class CoreManager:
                 visited.add(dirkey)
                 keep_dirs.append(_d)
 
-            dirs[:] = keep_dirs
-
             for f in files:
                 if f.endswith(".core"):
                     core_file = os.path.join(root, f)
                     try:
-                        capi_version = self._detect_capi_version(core_file)
                         if capi_version == 1:
                             # Skip core files which are not in CAPI2 format.
                             logger.error(
@@ -326,12 +321,6 @@ class CoreManager:
                         elif capi_version == -1:
                             # Skip core files which are not FuseSoc format at all.
                             continue
-
-                        core = Core(
-                            parser=self.core2parser,
-                            core_file=core_file,
-                            cache_root=self.config.cache_root,
-                        )
                         found_cores.append(core)
                     except SyntaxError as e:
                         w = "Parse error. Ignoring file " + core_file + ": " + e.msg
