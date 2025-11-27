@@ -292,9 +292,6 @@ class Config:
         if library.sync_type:
             self._cp.set(section_name, "sync-uri", library.sync_uri)
 
-            if library.sync_version is not None:
-                self._cp.set(section_name, "sync-version", library.sync_version)
-
             self._cp.set(section_name, "sync-type", library.sync_type)
             _auto_sync = "true" if library.auto_sync else "false"
             self._cp.set(section_name, "auto-sync", _auto_sync)
