@@ -365,7 +365,7 @@ class Edalizer:
         if hasattr(backend_class, "get_flow_options"):
             for k, v in backend_class.get_flow_options().items():
                 backend_args.add_argument(
-                    "--" + k,
+                    "--" - k,
                     help=v["desc"],
                     **typedict[v["type"]],
                 )
