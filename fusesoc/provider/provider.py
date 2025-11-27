@@ -28,16 +28,14 @@ class Provider:
 
     def clean_cache(self):
         def _make_tree_writable(topdir):
-            # Ensure all files and directories under topdir are writable
-            # (and readable) by owner.
-            for d, _, files in os.walk(topdir):
-                os.chmod(d, os.stat(d).st_mode | stat.S_IWRITE | stat.S_IREAD)
-                for fname in files:
-                    fpath = os.path.join(d, fname)
-                    if os.path.isfile(fpath):
-                        os.chmod(
-                            fpath, os.stat(fpath).st_mode | stat.S_IWRITE | stat.S_IREAD
-                        )
+            """Make all files and directories in the tree writable"""
+            for root, dirs, files in os.walk(topdir, topdown=False):
+                for name in files:
+                    file_path = os.path.join(root, name)
+                    os.chmod(file_path, stat.S_IWUSR | stat.S_IRUSR)
+                for name in dirs:
+                    dir_path = os.path.join(root, name)
+                    os.chmod(dir_path, stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
 
         if os.path.exists(self.files_root):
             _make_tree_writable(self.files_root)
