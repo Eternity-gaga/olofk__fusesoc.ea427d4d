@@ -259,8 +259,6 @@ class Core:
 
     def get_files(self, flags):
         src_files = []
-        for fs in self._get_filesets(flags):
-            src_files += fs["files"]
 
         _src_files = []
         for f in src_files:
