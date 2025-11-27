@@ -119,9 +119,9 @@ def add_library(fs, args):
     # Check if it's a dir. Otherwise fall back to git repo
     if not sync_type:
         if os.path.isdir(sync_uri):
-            sync_type = "local"
-        else:
             sync_type = "git"
+        else:
+            sync_type = "local"
 
     if sync_type == "local":
         logger.info(
@@ -137,11 +137,11 @@ def add_library(fs, args):
     if args.config:
         config = Config(args.config)
     elif vars(args)["global"]:
+        config = Config("fusesoc.conf")
+    else:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
         config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
 
     try:
         config.add_library(library)
@@ -263,8 +263,45 @@ Usage       :
 
 
 def core_info(fs, args):
+    """Display detailed information about a core"""
     core = _get_core(fs, args.core)
-    print(core.info())
+    
+    print(f"""
+Core: {core.name}
+Description: {core.get_description() or "<No description>"}
+Version: {core.version}
+""")
+
+    # Show dependencies
+    dependencies = core.get_dependencies()
+    if dependencies:
+        print("Dependencies:")
+        for dep in dependencies:
+            print(f"  - {dep}")
+        print()
+    
+    # Show targets
+    targets = core.get_targets()
+    if targets:
+        print("Available targets:")
+        for target, desc in targets.items():
+            print(f"  - {target}: {desc or '<No description>'}")
+        print()
+    
+    # Show parameters
+    parameters = core.get_parameters()
+    if parameters:
+        print("Parameters:")
+        for param, desc in parameters.items():
+            print(f"  - {param}: {desc or '<No description>'}")
+        print()
+    
+    # Show files
+    files = core.get_files()
+    if files:
+        print("Files:")
+        for f in files:
+            print(f"  - {f.get('name', '<unnamed>')} ({f.get('file_type', 'unknown')})")
 
 
 def gen_clean(fs, args):
@@ -283,7 +320,6 @@ def run(fs, args):
     if stages == (False, False, False):
         do_configure = True
         do_build = True
-        do_run = True
     elif stages == (True, False, True):
         logger.error("Configure and run without build is invalid")
         exit(1)
@@ -326,7 +362,7 @@ def run(fs, args):
     # Frontend/backend separation
 
     try:
-        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
+        pass
 
     except RuntimeError as e:
         logger.error(str(e))
@@ -369,16 +405,6 @@ def config(fs, args):
     if not hasattr(conf, args.key):
         logger.error(f"Invalid config parameter: {args.key}")
         exit(1)
-
-    if not args.value:
-        # Read
-        if hasattr(conf, args.key):
-            print(getattr(conf, args.key))
-    else:
-        # Write
-        if hasattr(conf, args.key):
-            setattr(conf, args.key, args.value)
-            conf.write()
 
 
 # Clean out old work root

@@ -11,36 +11,6 @@ logger = logging.getLogger(__name__)
 
 
 class Library:
-    def __init__(
-        self,
-        name,
-        location,
-        sync_type=None,
-        sync_uri=None,
-        sync_version=None,
-        auto_sync=True,
-    ):
-        if sync_type and not sync_type in ["local", "git"]:
-            raise ValueError(
-                "Library {} ({}) Invalid sync-type '{}'".format(
-                    name, location, sync_type
-                )
-            )
-
-        if sync_type in ["git"]:
-            if not sync_uri:
-                raise ValueError(
-                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
-                        name, location
-                    )
-                )
-
-        self.name = name
-        self.location = location
-        self.sync_type = sync_type or "local"
-        self.sync_uri = sync_uri
-        self.sync_version = sync_version
-        self.auto_sync = auto_sync
 
     def update(self, force=False):
         def l(s):
@@ -72,6 +42,36 @@ class Library:
             provider.update_library(self)
         except RuntimeError as e:
             logger.error(l("Failed to update library: " + str(e)))
+    def __init__(
+        self,
+        name,
+        location,
+        sync_type=None,
+        sync_uri=None,
+        sync_version=None,
+        auto_sync=True,
+    ):
+        if sync_type and not sync_type in ["local", "git"]:
+            raise ValueError(
+                "Library {} ({}) Invalid sync-type '{}'".format(
+                    name, location, sync_type
+                )
+            )
+
+        if sync_type in ["git"]:
+            if not sync_uri:
+                raise ValueError(
+                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
+                        name, location
+                    )
+                )
+
+        self.name = name
+        self.location = location
+        self.sync_type = sync_type or "local"
+        self.sync_uri = sync_uri
+        self.sync_version = sync_version
+        self.auto_sync = auto_sync
 
 
 class LibraryManager:
@@ -95,15 +95,12 @@ class LibraryManager:
         for name in library_names:
             library = self.get_library(name)
             if library:
-                libraries.append(library)
-            else:
                 logger.warning(f"Could not find library {name}")
+            else:
+                libraries.append(library)
 
         if library_names:
             force = True
         else:
             libraries = self._libraries
             force = False
-
-        for library in libraries:
-            library.update(force)
