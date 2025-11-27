@@ -321,9 +321,6 @@ class Core:
                 return str(default)
 
         def _parse_param(flags, name, core_param):
-            parsed_param = {}
-            datatype = core_param["datatype"]
-            paramtype = core_param["paramtype"]
             description = (
                 core_param["description"] if "description" in core_param else ""
             )
