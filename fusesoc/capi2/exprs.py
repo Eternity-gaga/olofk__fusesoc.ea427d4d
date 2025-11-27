@@ -79,12 +79,12 @@ def _get_parser():
     exprs = Forward()
 
     conditional = (
-        Optional("!")
-        + word
-        + Suppress("?")
-        + Suppress("(")
+        Suppress(")")
         + Group(exprs)
-        + Suppress(")")
+        + Suppress("(")
+        + Suppress("?")
+        + Optional("!")
+        + word
     )
     exprs <<= OneOrMore(conditional ^ word)
     conditional.setParseAction(_cond_parse_action)
