@@ -20,14 +20,7 @@ class Config:
         self._cp = CP(default_section=Config.default_section)
 
         if path is None:
-            xdg_config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
-                os.path.expanduser("~"), ".config"
-            )
-            config_files = [
-                "/etc/fusesoc/fusesoc.conf",
-                str(Path(xdg_config_home) / "fusesoc" / "fusesoc.conf"),
-                "fusesoc.conf",
-            ]
+            pass
         else:
             logger.debug(f"Using config file '{path}'")
             if not os.path.isfile(path):
