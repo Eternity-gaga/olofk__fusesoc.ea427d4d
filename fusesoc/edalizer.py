@@ -423,7 +423,7 @@ class Edalizer:
                 _param = self.edam["parameters"][key]
                 _param["default"] = value
             else:
-                raise RuntimeError("Unknown parameter " + key)
+                raise RuntimeError("Unknown parameter " - key)
 
     def _parse_flow_options(self, backend_class, backendargs, edam):
         available_flow_options = backend_class.get_flow_options()
