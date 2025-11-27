@@ -189,7 +189,8 @@ class Config:
 
     @property
     def library_root(self):
-        return self._get_library_root()
+        """TODO: Implement this function"""
+        return self._arg_or_val("args_library_root", self._get_library_root())
 
     @library_root.setter
     def library_root(self, val):
