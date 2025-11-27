@@ -72,10 +72,6 @@ class Provider:
                     + "                   to: "
                     + os.path.join(self.files_root)
                 )
-                try:
-                    Launcher("git", ["apply", patch_file], self.files_root).run()
-                except OSError:
-                    raise RuntimeError("Failed to call 'git' for patching core")
 
     def status(self):
         if not self.cachable:
