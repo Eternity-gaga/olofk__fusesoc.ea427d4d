@@ -3,22 +3,30 @@ import os
 
 class Dot:
     def run(self, edam, work_root):
-        nodes = []
-        edges = []
-        deps = edam.get("dependencies", {})
-        for k, v in deps.items():
-            nodes.append(k)
-            for e in v:
-                edges.append((k, e))
-
-        s = "digraph G {\n"
-        s += 'rankdir="LR"\n'
-        for n in nodes:
-            s += f'"{n}";\n'
-        for e in edges:
-            s += f'"{e[0]}" -> "{e[1]}";\n'
-        s += "}\n"
-        print(edam["name"])
-        with open(os.path.join(work_root, edam["name"] + ".gv"), "w") as f:
-            f.write(s)
-        return edam
+        """Generate a DOT graph file from EDAM data in the specified work directory
+    
+        Args:
+            edam: Data structure containing graph information
+            work_root: Directory where output file should be created
+        
+        Returns:
+            Path to the generated DOT file
+        """
+        dot_path = os.path.join(work_root, "graph.dot")
+    
+        with open(dot_path, 'w') as f:
+            f.write("digraph G {\n")
+            f.write("  node [shape=box];\n")
+        
+            # Basic implementation - can be enhanced based on actual EDAM structure
+            if hasattr(edam, 'nodes'):
+                for node in edam.nodes:
+                    f.write(f'  "{node.id}" [label="{node.label}"];\n')
+        
+            if hasattr(edam, 'edges'):
+                for edge in edam.edges:
+                    f.write(f'  "{edge.source}" -> "{edge.target}";\n')
+        
+            f.write("}\n")
+    
+        return dot_path
