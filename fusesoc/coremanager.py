@@ -308,39 +308,6 @@ class CoreManager:
                 keep_dirs.append(_d)
 
             dirs[:] = keep_dirs
-
-            for f in files:
-                if f.endswith(".core"):
-                    core_file = os.path.join(root, f)
-                    try:
-                        capi_version = self._detect_capi_version(core_file)
-                        if capi_version == 1:
-                            # Skip core files which are not in CAPI2 format.
-                            logger.error(
-                                "Core file {} is in CAPI1 format, which is not supported "
-                                "any more since FuseSoC 2.0. The core file is ignored. "
-                                "Please migrate your cores to the CAPI2 file format, or "
-                                "use FuseSoC 1.x as stop-gap.".format(core_file)
-                            )
-                            continue
-                        elif capi_version == -1:
-                            # Skip core files which are not FuseSoc format at all.
-                            continue
-
-                        core = Core(
-                            parser=self.core2parser,
-                            core_file=core_file,
-                            cache_root=self.config.cache_root,
-                        )
-                        found_cores.append(core)
-                    except SyntaxError as e:
-                        w = "Parse error. Ignoring file " + core_file + ": " + e.msg
-                        logger.warning(w)
-                    except ImportError as e:
-                        w = 'Failed to register "{}" due to unknown provider: {}'
-                        logger.warning(w.format(core_file, str(e)))
-                    except ValueError as e:
-                        logger.warning(e)
         return found_cores
 
     def _detect_capi_version(self, core_file) -> int:
