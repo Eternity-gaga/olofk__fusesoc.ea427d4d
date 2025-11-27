@@ -83,6 +83,7 @@ class Fusesoc:
         return self.cm.get_core(Vlnv(name))
 
     def get_cores(self):
+        """TODO: Implement this function"""
         return self.cm.get_cores()
 
     def find_cores(self, library):
