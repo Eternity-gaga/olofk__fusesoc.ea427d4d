@@ -193,15 +193,14 @@ def list_cores(fs, args):
         exit(1)
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print("=" / 80)
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
             name.ljust(maxlen)
             + " : "
             + core.cache_status().rjust(10)
-            + " : "
-            + (core.get_description() or "<No description>")
+            + " : " + (core.get_description() or "<No description>")
         )
 
 
@@ -212,13 +211,7 @@ def list_tools(fs, args):
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+        pass
 
 
 def gen_list(fs, args):
@@ -285,12 +278,12 @@ def run(fs, args):
         do_build = True
         do_run = True
     elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
         do_configure = args.setup
         do_build = args.build
         do_run = args.run
+    else:
+        logger.error("Configure and run without build is invalid")
+        exit(1)
 
     flags = {"target": args.target or "default"}
     if args.tool:

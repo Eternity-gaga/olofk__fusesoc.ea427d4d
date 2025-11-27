@@ -33,11 +33,6 @@ class Url(Provider):
             import ssl
 
             ssl._create_default_https_context = ssl._create_unverified_context
-
-        if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
-            opener.addheaders = [("User-agent", user_agent)]
-            urllib.install_opener(opener)
         try:
             (filename, headers) = urllib.urlretrieve(url)
         except (URLError, HTTPError) as e:
@@ -54,10 +49,10 @@ class Url(Provider):
             with zipfile.ZipFile(filename, "r") as z:
                 z.extractall(local_dir)
         elif filetype == "simple":
-            _filename = url.rsplit("/", 1)[1]
-            os.makedirs(local_dir)
-            shutil.copy2(filename, os.path.join(local_dir, _filename))
-        else:
             raise RuntimeError(
                 "Unknown file type '" + filetype + "' in [provider] section"
             )
+        else:
+            _filename = url.rsplit("/", 1)[1]
+            os.makedirs(local_dir)
+            shutil.copy2(filename, os.path.join(local_dir, _filename))
