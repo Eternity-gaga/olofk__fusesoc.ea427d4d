@@ -31,6 +31,7 @@ class DependencyError(Exception):
 
 class CoreDB:
     def __init__(self):
+        """Initialize CoreDB with empty core storage and solver cache"""
         self._cores = {}
         self._solver_cache = {}
 
