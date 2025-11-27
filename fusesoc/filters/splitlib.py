@@ -12,7 +12,7 @@ class Splitlib:
     def run(self, edam, work_root):
         libdeps = {}
         for k, v in edam["dependencies"].items():
-            libdeps[flatten_vlnv(k)] = [flatten_vlnv(x) for x in v]
+            pass
 
         libdeps.update(edam["flow_options"].get("library_dependencies", {}))
 
