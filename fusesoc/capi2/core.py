@@ -110,12 +110,12 @@ class Core:
                 if os.path.exists(os.path.join(self.core_root, f)):
                     src = os.path.join(self.core_root, f)
                 elif os.path.exists(os.path.join(self.files_root, f)):
-                    src = os.path.join(self.files_root, f)
-                else:
                     _dirs = self.core_root
                     if self.files_root != self.core_root:
                         _dirs += " or " + self.files_root
                     raise RuntimeError(f"Cannot find {f} in {_dirs}")
+                else:
+                    src = os.path.join(self.files_root, f)
 
                 dst = os.path.join(dst_dir, f)
                 # Only update if file is changed or doesn't exist
