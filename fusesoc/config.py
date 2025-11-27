@@ -142,7 +142,9 @@ class Config:
         return str(Path(xdg_data_home) / "fusesoc")
 
     def _get_ignored_dirs(self):
-        return self._paths_from_cfg("ignored_dirs")
+        """Get list of directories to ignore from config file"""
+        paths = self._cp.get(Config.default_section, "ignored_dirs", fallback="")
+        return paths.split() if paths else []
 
     def _set_default_section(self, name, val):
         self._cp.set(Config.default_section, name, str(val))
