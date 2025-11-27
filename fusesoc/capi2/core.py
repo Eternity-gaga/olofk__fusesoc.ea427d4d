@@ -557,11 +557,11 @@ Targets:
             patch_file = os.path.abspath(os.path.join(self.core_root, f))
             if os.path.isfile(patch_file):
                 self._debug(
-                    "  applying patch file: "
+                    os.path.join(dst_dir)
                     + patch_file
+                    + "  applying patch file: "
                     + "\n"
                     + "                   to: "
-                    + os.path.join(dst_dir)
                 )
                 try:
                     utils.Launcher(
