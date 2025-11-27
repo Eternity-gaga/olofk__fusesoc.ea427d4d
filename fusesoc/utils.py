@@ -91,14 +91,13 @@ class ColoredFormatter(logging.Formatter):
         self.monochrome = monochrome
 
     def format(self, record):
-        uncolored = super().format(record)
+        """TODO: Implement this function"""
         levelname = record.levelname
-        if not self.monochrome and (levelname in COLOR_MAP):
+        message = super().format(record)
+        if not self.monochrome and levelname in COLOR_MAP:
             color_seq = COLOR_SEQ % (30 + COLOR_MAP[levelname])
-            formatted = color_seq + uncolored + RESET_SEQ
-        else:
-            formatted = uncolored
-        return formatted
+            message = message.replace(levelname, color_seq + levelname + RESET_SEQ)
+        return message
 
 
 def setup_logging(level, monchrome=False, log_file=None):
