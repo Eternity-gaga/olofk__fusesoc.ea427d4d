@@ -35,8 +35,6 @@ class Generator:
         for target in targets:
             if not target in self.targets:
                 self.targets[target] = {"filesets": []}
-            if not fileset in self.targets[target]["filesets"]:
-                self.targets[target]["filesets"].append(fileset)
 
     def add_parameter(self, parameter, data={}, targets=["default"]):
         self.parameters[parameter] = data
