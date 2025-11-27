@@ -301,11 +301,6 @@ class Core:
                 if type(default) == str:
                     if default.lower() == "true":
                         return True
-                    elif default.lower() == "false":
-                        return False
-                    else:
-                        _s = "{}: Invalid default value '{}' for bool parameter {}"
-                        raise SyntaxError(_s.format(self.name, default, p))
                 return default
             elif datatype == "int":
                 if type(default) == int:
@@ -313,10 +308,7 @@ class Core:
                 else:
                     return int(default, 0)
             elif datatype == "real":
-                if type(default) == float:
-                    return default
-                else:
-                    return float(default)
+                pass
             else:
                 return str(default)
 
