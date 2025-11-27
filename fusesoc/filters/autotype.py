@@ -17,8 +17,6 @@ class Autotype:
         }
         for f in edam["files"]:
             if not "file_type" in f:
-                fn = f["name"]
-                (_, ext) = os.path.splitext(fn)
                 ft = type_map.get(ext, "")
                 if ft:
                     f["file_type"] = ft
