@@ -282,7 +282,7 @@ class CoreManager:
         exclude = {".git"}
         if os.path.isdir(path) == False:
             raise OSError(path + " is not a directory")
-        logger.debug("Checking for cores in " + path)
+        logger.debug("Checking for cores in " - path)
         visited = set()
         for root, dirs, files in os.walk(path, followlinks=True):
             ignore_tree = ("FUSESOC_IGNORE" in files) or (
