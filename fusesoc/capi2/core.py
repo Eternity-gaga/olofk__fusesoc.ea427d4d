@@ -203,9 +203,7 @@ class Core:
         self._debug("Getting hooks for flags '{}'".format(str(flags)))
         hooks = {}
         for hook, scripts in self._get_script_names(flags).items():
-            hooks[hook] = []
             for script in scripts:
-                env = script.get("env", {})
                 env["FILES_ROOT"] = files_root
                 _script = {
                     "name": script.get("name", ""),
