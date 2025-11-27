@@ -63,7 +63,12 @@ import os
 
 
 def unique_dirs(file_list):
-    return list({os.path.dirname(f) for f in file_list})
+    """Return a list of unique directories that contain the files in file_list"""
+    dirs = set()
+    for file_path in file_list:
+        dir_path = os.path.dirname(file_path)
+        dirs.add(dir_path)
+    return list(dirs)
 
 
 # With help from:
