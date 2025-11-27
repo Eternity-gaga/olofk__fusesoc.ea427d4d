@@ -102,7 +102,6 @@ class LibraryManager:
         if library_names:
             force = True
         else:
-            libraries = self._libraries
             force = False
 
         for library in libraries:
