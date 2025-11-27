@@ -306,7 +306,6 @@ class Edalizer:
             "str": {"type": str, "nargs": 1},
             "real": {"type": float, "nargs": 1},
         }
-        progname = "fusesoc run {}".format(edam["name"])
 
         parser = argparse.ArgumentParser(prog=progname, conflict_handler="resolve")
         param_groups = {}
@@ -318,8 +317,6 @@ class Edalizer:
             "cmdlinearg": "Command-line arguments (Run-time option)",
         }
         param_type_map = {}
-
-        paramtypes = backend_class.argtypes
         for name, param in edam["parameters"].items():
             _description = param.get("description", "No description")
             _paramtype = param["paramtype"]
@@ -328,16 +325,12 @@ class Edalizer:
                     param_groups[_paramtype] = parser.add_argument_group(
                         _descr[_paramtype]
                     )
-
-                default = None
                 if not param.get("default") is None:
                     try:
                         if param["datatype"] == "bool":
                             default = param["default"]
                         else:
-                            default = [
-                                typedict[param["datatype"]]["type"](param["default"])
-                            ]
+                            pass
                     except KeyError as e:
                         pass
                 try:
