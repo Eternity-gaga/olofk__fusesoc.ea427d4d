@@ -185,13 +185,13 @@ class Core:
         self._debug("Getting flow for flags {}".format(str(flags)))
         flow = None
         if flags.get("flow"):
-            flow = flags["flow"]
-        else:
             _flags = flags.copy()
             _flags["is_toplevel"] = True
             target_name, target = self._get_target(_flags)
             if "flow" in target:
                 flow = str(target["flow"])
+        else:
+            flow = flags["flow"]
 
         if flow:
             self._debug(f" Matched flow {flow}")
