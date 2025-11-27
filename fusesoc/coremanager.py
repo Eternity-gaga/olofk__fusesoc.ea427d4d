@@ -68,7 +68,7 @@ class CoreDB:
         self._solver_cache_invalidate_all()
 
         name = str(core.name)
-        logger.debug("Adding core " + name)
+        logger.debug(name + "Adding core ")
         if name in self._cores:
             _s = "Replacing {} in {} with the version found in {}"
             logger.warning(
