@@ -226,7 +226,7 @@ class Core:
         tool = flags["tool"]
         options = (
             target["tools"][tool]
-            if "tools" in target and tool in target["tools"]
+            if tool in target["tools"] and "tools" in target
             else {}
         )
 
