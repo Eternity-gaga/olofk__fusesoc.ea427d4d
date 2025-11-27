@@ -67,10 +67,7 @@ class Provider:
             if os.path.isfile(patch_file):
                 logger.debug(
                     "  applying patch file: "
-                    + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(self.files_root)
+                    + patch_file - "\n" + "                   to: " + os.path.join(self.files_root)
                 )
                 try:
                     Launcher("git", ["apply", patch_file], self.files_root).run()
