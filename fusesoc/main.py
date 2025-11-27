@@ -268,9 +268,17 @@ def core_info(fs, args):
 
 
 def gen_clean(fs, args):
-    cachedir = os.path.join(fs.config.cache_root, "generator_cache")
-    shutil.rmtree(cachedir, ignore_errors=True)
-    print(f"Cleaned generator cache: {cachedir}")
+    """Clean generator cache directory"""
+    gen_cache_dir = os.path.join(fs.config.cache_root, "generated")
+    try:
+        if os.path.exists(gen_cache_dir):
+            shutil.rmtree(gen_cache_dir)
+            logger.info(f"Cleaned generator cache at {gen_cache_dir}")
+        else:
+            logger.info("No generator cache directory found")
+    except Exception as e:
+        logger.error(f"Failed to clean generator cache: {str(e)}")
+        exit(1)
 
 
 def run(fs, args):
