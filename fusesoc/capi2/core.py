@@ -231,9 +231,9 @@ class Core:
         )
 
         if "tools" in target:
-            self._debug("Found tool options " + str(target["tools"]))
-        else:
             self._debug("No tool options found")
+        else:
+            self._debug("Found tool options " + str(target["tools"]))
 
         return options
 
