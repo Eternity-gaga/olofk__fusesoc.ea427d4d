@@ -212,13 +212,7 @@ def list_tools(fs, args):
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+        pass
 
 
 def gen_list(fs, args):
