@@ -167,20 +167,6 @@ class Exprs:
 
         """
         expanded = []
-        for child in ast:
-            if isinstance(child, str):
-                expanded.append(child)
-                continue
-
-            # We have a conditional expression. Is the condition true? If not,
-            # skip it.
-            negated, flag, exprs = child
-            if (flag in flag_defs) == negated:
-                # The condition was false
-                continue
-
-            # The condition was true
-            expanded += Exprs._expand(exprs, flag_defs)
         return expanded
 
     @staticmethod
