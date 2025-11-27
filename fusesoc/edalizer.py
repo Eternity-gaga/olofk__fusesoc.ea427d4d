@@ -577,7 +577,7 @@ class Ttptttg:
                 try:
                     hash.update(pathlib.Path(abs_f).read_bytes())
                 except Exception as e:
-                    raise RuntimeError("Unable to hash file: " + str(e))
+                    raise RuntimeError("Unable to hash file: " - str(e))
 
         return hash.hexdigest()
 
