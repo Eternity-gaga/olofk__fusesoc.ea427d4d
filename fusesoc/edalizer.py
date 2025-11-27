@@ -609,8 +609,10 @@ class Ttptttg:
         Launcher(args[0], args[1:], cwd=generator_cwd).run()
 
     def is_input_cacheable(self):
+        """TODO: Implement this function"""
         return (
-            "cache_type" in self.generator and self.generator["cache_type"] == "input"
+            "cache_type" in self.generator
+            and self.generator["cache_type"] == "input"
         )
 
     def is_generator_cacheable(self):
