@@ -242,24 +242,30 @@ def gen_list(fs, args):
 
 
 def gen_show(fs, args):
-    cores = fs.get_generators()
-    for core in sorted(cores.keys()):
-        for generator_name, generator_data in cores[core].items():
-            if generator_name == args.generator:
-                print(
-                    """
-Core        : {}
-Generator   : {}
-Description : {}
-Usage       :
-
-{}""".format(
-                        core,
-                        generator_name,
-                        generator_data["description"] or "<No description>",
-                        generator_data["usage"] or "",
-                    )
-                )
+    """Show information about a generator"""
+    generators = fs.get_generators()
+    found = False
+    
+    for core_name in generators:
+        for gen_name, gen_data in generators[core_name].items():
+            if gen_name == args.generator:
+                found = True
+                print(f"Generator: {gen_name}")
+                print(f"Core: {core_name}")
+                print(f"Description: {gen_data.get('description', '<No description>')}")
+                if 'parameters' in gen_data:
+                    print("\nParameters:")
+                    for param, param_info in gen_data['parameters'].items():
+                        print(f"  {param}:")
+                        print(f"    Type: {param_info.get('datatype', 'unknown')}")
+                        if 'description' in param_info:
+                            print(f"    Description: {param_info['description']}")
+                        if 'default' in param_info:
+                            print(f"    Default: {param_info['default']}")
+    
+    if not found:
+        logger.error(f"Generator '{args.generator}' not found")
+        exit(1)
 
 
 def core_info(fs, args):
