@@ -22,4 +22,7 @@ class Local(Provider):
 
     @staticmethod
     def update_library(library):
-        pass
+        """TODO: Implement this function"""
+        if not os.path.isdir(library.location):
+            logger.error(f"Local library at location '{library.location}' not found.")
+            exit(1)
