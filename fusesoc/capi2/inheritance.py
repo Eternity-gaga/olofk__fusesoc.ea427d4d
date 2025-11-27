@@ -9,31 +9,37 @@ from fusesoc import utils
 
 
 class Inheritance:
-    MERGE_OPERATOR = "<<__FUSESOC_MERGE_OVERLOAD__<<"
+    MERGE_OPERATOR = '<<__FUSESOC_MERGE_OVERLOAD__<<'
 
     def yaml_merge_2_fusesoc_merge(capi):
         """
         Replace YAML merge key operator (<<) with FuseSoC merge operator
         """
-        yaml_merge_pattern = (
-            r"((?:\n|{|\{\s*(?:[^{}]*\{[^{}]*\})*[^{}]*\},)\s*)<<(?=\s*:)"
-        )
-        while re.search(yaml_merge_pattern, capi):
-            capi = re.sub(yaml_merge_pattern, r"\1" + Inheritance.MERGE_OPERATOR, capi)
-        return capi
-
-    def elaborate_inheritance(capi):
-        if not isinstance(capi, dict):
+        if isinstance(capi, dict):
+            new_dict = {}
+            for key, value in capi.items():
+                if key == '<<':
+                    new_dict[Inheritance.MERGE_OPERATOR] = yaml_merge_2_fusesoc_merge(value)
+                else:
+                    new_dict[key] = yaml_merge_2_fusesoc_merge(value)
+            return new_dict
+        elif isinstance(capi, list):
+            return [yaml_merge_2_fusesoc_merge(item) for item in capi]
+        else:
             return capi
 
-        for key, value in capi.items():
-            if isinstance(value, dict):
-                capi[key] = Inheritance.elaborate_inheritance(copy.deepcopy(value))
-
-        parent = capi.pop(Inheritance.MERGE_OPERATOR, {})
-        if isinstance(parent, dict):
-            capi = utils.merge_dict(parent, capi, concat_list_appends_only=True)
+    def elaborate_inheritance(capi):
+        """TODO: Implement this function"""
+        if isinstance(capi, dict):
+            result = {}
+            for key, value in capi.items():
+                if key == Inheritance.MERGE_OPERATOR:
+                    base = elaborate_inheritance(value)
+                    result = utils.merge_dict(result, base)
+                else:
+                    result[key] = elaborate_inheritance(value)
+            return result
+        elif isinstance(capi, list):
+            return [elaborate_inheritance(item) for item in capi]
         else:
-            raise SyntaxError("Invalid use of inheritance operator")
-
-        return capi
+            return capi
