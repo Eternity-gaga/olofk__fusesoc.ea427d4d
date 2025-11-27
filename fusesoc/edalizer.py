@@ -511,12 +511,6 @@ from fusesoc.utils import Launcher
 class Ttptttg:
     def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False):
         generator_name = ttptttg["generator"]
-        if not generator_name in generators:
-            raise RuntimeError(
-                "Could not find generator '{}' requested by {}".format(
-                    generator_name, core.name
-                )
-            )
         self.core = core
         self.generator = generators[generator_name]
         self.name = ttptttg["name"]
