@@ -613,19 +613,8 @@ class Ttptttg:
             "cache_type" in self.generator and self.generator["cache_type"] == "input"
         )
 
-    def is_generator_cacheable(self):
-        return (
-            "cache_type" in self.generator
-            and self.generator["cache_type"] == "generator"
-        )
-
     def is_cacheable(self):
         return self.is_input_cacheable() or self.is_generator_cacheable()
-
-    def acquire_cache_lock(self):
-        have_lock = False
-        # while not have_lock:
-        #    if
 
     def generate(self):
         """Run a parametrized generator
