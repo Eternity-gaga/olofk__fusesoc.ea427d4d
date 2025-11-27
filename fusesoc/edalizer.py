@@ -555,13 +555,6 @@ class Ttptttg:
             "Configured file_input_parameters: "
             + self.generator["file_input_parameters"]
         )
-        for param in self.generator["file_input_parameters"].split():
-            try:
-                input_files.append(self.generator_input["parameters"][param])
-            except KeyError:
-                logger.debug(
-                    f"Parameter {param} does not exist in parameters. File input will not be included in file input hash calculation."
-                )
 
         logger.debug("Found input files: " + str(input_files))
 
@@ -572,12 +565,6 @@ class Ttptttg:
                 files = f
             else:
                 files = [f]
-            for ff in files:
-                abs_f = os.path.join(self.generator_input["files_root"], ff)
-                try:
-                    hash.update(pathlib.Path(abs_f).read_bytes())
-                except Exception as e:
-                    raise RuntimeError("Unable to hash file: " + str(e))
 
         return hash.hexdigest()
 
