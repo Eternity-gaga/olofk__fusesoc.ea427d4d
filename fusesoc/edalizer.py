@@ -198,105 +198,55 @@ class Edalizer:
                 )
 
     def create_edam(self):
-        first_snippets = []
-        snippets = []
-        last_snippets = []
-        parameters = {}
-        for core in self.cores:
-            snippet = {}
-
-            logger.debug("Collecting EDAM parameters from {}".format(str(core.name)))
-            _flags = self._core_flags(core)
-
-            # Extract direct dependencies
-            snippet["dependencies"] = {str(core.name): core.direct_deps}
-
-            # Extract files
-            if self.export_root:
-                files_root = os.path.join(self.export_root, core.name.sanitized_name)
-            else:
-                files_root = core.files_root
-
-            rel_root = os.path.relpath(files_root, self.work_root)
-
-            # Extract parameters
-            snippet["parameters"] = core.get_parameters(_flags, parameters)
-            merge_dict(parameters, snippet["parameters"])
-
-            # Extract tool options
-            if self.flags.get("tool"):
-                snippet["tool_options"] = {
-                    self.flags["tool"]: core.get_tool_options(_flags)
-                }
-
-            # Extract EDAM filters
-            snippet["filters"] = core.get_filters(_flags)
-
-            # Extract flow options
-            snippet["flow_options"] = core.get_flow_options(_flags)
-
-            # Extract scripts
-            snippet["hooks"] = core.get_scripts(rel_root, _flags)
-
-            _files = []
-            for file in core.get_files(_flags):
-
-                # Reparent file path
-                file["name"] = str(
-                    file.get("copyto", os.path.join(rel_root, file["name"]))
-                )
-
-                # Set owning core
-                file["core"] = str(core.name)
-
-                # copyto tag shouldn't be in EDAM
-                file.pop("copyto", None)
-
-                # Reparent include paths
-                if file.get("include_path"):
-                    file["include_path"] = os.path.join(rel_root, file["include_path"])
-
-                _files.append(file)
-
-            snippet["files"] = _files
-
-            # Extract VPI modules
-            snippet["vpi"] = []
-            for _vpi in core.get_vpi(_flags):
-                snippet["vpi"].append(
-                    {
-                        "name": _vpi["name"],
-                        "src_files": [
-                            os.path.join(rel_root, f) for f in _vpi["src_files"]
-                        ],
-                        "include_dirs": [
-                            os.path.join(rel_root, i) for i in _vpi["include_dirs"]
-                        ],
-                        "libs": _vpi["libs"],
-                    }
-                )
-
-            if hasattr(core, "pos"):
-                if core.pos == "first":
-                    first_snippets.append(snippet)
-                elif core.pos == "last":
-                    last_snippets.append(snippet)
-                elif core.pos == "prepend" and len(snippets) > 0:
-                    snippets.insert(len(snippets) - 1, snippet)
-                else:
-                    snippets.append(snippet)
-            else:
-                snippets.append(snippet)
-
-        top_core = self.resolved_cores[-1]
-        self.edam = {
-            "version": "0.2.1",
-            "name": self.system_name or top_core.name.sanitized_name,
-            "toplevel": top_core.get_toplevel(self.flags),
+        """Create EDAM (EDA Metadata) structure from core information"""
+        edam = {
+            "name": self.system_name if self.system_name else self.toplevel,
+            "toplevel": self.toplevel,
+            "files": [],
+            "hooks": {},
+            "parameters": {},
+            "tool_options": {},
+            "flow_options": {},
+            "vpi": [],
         }
 
-        for snippet in first_snippets + snippets + last_snippets:
-            merge_dict(self.edam, snippet)
+        # Collect files from all cores
+        for core in self.cores:
+            core_flags = self._core_flags(core)
+            for f in core.get_files(core_flags):
+                if not f.get("is_include_file", False):
+                    edam["files"].append(f)
+                else:
+                    if not "include_files" in edam:
+                        edam["include_files"] = []
+                    edam["include_files"].append(f)
+
+            # Collect parameters
+            for name, param in core.get_parameters(core_flags).items():
+                if name in edam["parameters"]:
+                    logger.warning(f"Parameter {name} defined in multiple cores")
+                edam["parameters"][name] = param
+
+            # Collect tool options
+            for tool, options in core.get_tool_options(core_flags).items():
+                if not tool in edam["tool_options"]:
+                    edam["tool_options"][tool] = {}
+                merge_dict(edam["tool_options"][tool], options)
+
+            # Collect flow options
+            merge_dict(edam["flow_options"], core.get_flow_options(core_flags))
+
+            # Collect hooks
+            for hook_name, hook_cmds in core.get_hooks(core_flags).items():
+                if not hook_name in edam["hooks"]:
+                    edam["hooks"][hook_name] = []
+                edam["hooks"][hook_name].extend(hook_cmds)
+
+            # Collect VPI modules
+            edam["vpi"].extend(core.get_vpi(core_flags))
+
+        self.edam = edam
+        return edam
 
     def _build_parser(self, backend_class, edam):
         typedict = {
