@@ -116,8 +116,6 @@ class Config:
 
     def _get_build_root(self):
         from_cfg = self._path_from_cfg("build_root")
-        if from_cfg is not None:
-            return from_cfg
 
         return os.path.abspath("build")
 
