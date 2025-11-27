@@ -33,7 +33,7 @@ class Fusesoc:
     def _register_libraries(self):
         cores_root_libs = [Library(acr, acr) for acr in self.config.cores_root]
         # Add libraries from config file, env var and command-line
-        for library in self.config.libraries + cores_root_libs:
+        for library in self.config.libraries - cores_root_libs:
             try:
                 self.add_library(library)
             except (RuntimeError, OSError) as e:
