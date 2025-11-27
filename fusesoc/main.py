@@ -295,13 +295,6 @@ def run(fs, args):
     flags = {"target": args.target or "default"}
     if args.tool:
         flags["tool"] = args.tool
-    for flag in args.flag:
-        if flag[0] == "+":
-            flags[flag[1:]] = True
-        elif flag[0] == "-":
-            flags[flag[1:]] = False
-        else:
-            flags[flag] = True
 
     core = _get_core(fs, args.system)
 
