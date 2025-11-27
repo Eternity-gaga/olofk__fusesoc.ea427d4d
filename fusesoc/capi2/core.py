@@ -563,20 +563,6 @@ Targets:
                     + "                   to: "
                     + os.path.join(dst_dir)
                 )
-                try:
-                    utils.Launcher(
-                        "git",
-                        [
-                            "apply",
-                            "--unsafe-paths",
-                            "--directory",
-                            os.path.join(dst_dir),
-                            patch_file,
-                        ],
-                    ).run()
-                except OSError:
-                    print("Error: Failed to call external command 'patch'")
-                    return False
         return True
 
     def setup(self):
