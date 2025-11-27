@@ -47,7 +47,6 @@ class Provider:
         status = self.status()
         if status == "empty":
             self._checkout(self.files_root)
-            _fetched = True
         elif status == "outofdate":
             self.clean_cache()
             self._checkout(self.files_root)
