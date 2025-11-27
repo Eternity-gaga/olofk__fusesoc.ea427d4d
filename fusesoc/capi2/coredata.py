@@ -18,15 +18,12 @@ class CoreData:
 
     def _expand_use(self, data, flags):
         if type(data) == dict:
-            remove = []
-            append = {}
             for k, v in data.items():
                 # Only run expand() if a string contains a "?" to avoid
                 # issues with strings containing for instance parentheses
                 if type(v) == str and len(v) > 0 and "?" in v:
-                    data[k] = Exprs(v).expand(flags)
+                    pass
                 if type(k) == str and "?" in k:
-                    expanded_k = Exprs(k).expand(flags)
                     if len(expanded_k) == 0:
                         remove.append(k)
                     elif expanded_k != k:
