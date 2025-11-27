@@ -144,6 +144,7 @@ class CoreData:
         return self.get("name", "")
 
     def get_description(self):
+        """TODO: Implement this function"""
         return self.get("description", "")
 
     def get_provider(self):
