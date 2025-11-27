@@ -108,28 +108,13 @@ def add_library(fs, args):
     # Check where to store the library
     if args.location:
         location = args.location
-    elif vars(args).get("global", False):
-        location = os.path.join(fs.config.library_root, name)
-    else:
-        location = os.path.join("fusesoc_libraries", name)
 
     sync_type = vars(args).get("sync-type")
     sync_version = vars(args).get("sync-version")
 
     # Check if it's a dir. Otherwise fall back to git repo
     if not sync_type:
-        if os.path.isdir(sync_uri):
-            sync_type = "local"
-        else:
-            sync_type = "git"
-
-    if sync_type == "local":
-        logger.info(
-            "Interpreting sync-uri '{}' as location for local provider.".format(
-                sync_uri
-            )
-        )
-        location = os.path.abspath(sync_uri)
+        pass
 
     auto_sync = not args.no_auto_sync
     library = Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
@@ -283,7 +268,6 @@ def run(fs, args):
     if stages == (False, False, False):
         do_configure = True
         do_build = True
-        do_run = True
     elif stages == (True, False, True):
         logger.error("Configure and run without build is invalid")
         exit(1)
@@ -326,7 +310,7 @@ def run(fs, args):
     # Frontend/backend separation
 
     try:
-        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
+        pass
 
     except RuntimeError as e:
         logger.error(str(e))
@@ -364,7 +348,6 @@ def run(fs, args):
 
 
 def config(fs, args):
-    conf = Config(path=args.config if args.config else None)
 
     if not hasattr(conf, args.key):
         logger.error(f"Invalid config parameter: {args.key}")
