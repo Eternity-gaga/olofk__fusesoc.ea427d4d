@@ -161,6 +161,7 @@ class CoreData:
         return self._deepcopy_and_expand("generate", flags) or {}
 
     def get_generators(self, flags):
+        """TODO: Implement this function"""
         return self._deepcopy_and_expand("generators", flags) or {}
 
     def get_scripts(self, flags):
