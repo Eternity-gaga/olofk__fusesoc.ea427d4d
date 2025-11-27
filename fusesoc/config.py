@@ -14,296 +14,216 @@ logger = logging.getLogger(__name__)
 
 
 class Config:
-    default_section = "main"
+    default_section = 'main'
 
     def __init__(self, path=None):
-        self._cp = CP(default_section=Config.default_section)
-
-        if path is None:
-            xdg_config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
-                os.path.expanduser("~"), ".config"
-            )
-            config_files = [
-                "/etc/fusesoc/fusesoc.conf",
-                str(Path(xdg_config_home) / "fusesoc" / "fusesoc.conf"),
-                "fusesoc.conf",
-            ]
-        else:
-            logger.debug(f"Using config file '{path}'")
-            if not os.path.isfile(path):
-                Path(path).parent.mkdir(parents=True, exist_ok=True)
-                with open(path, "a"):
-                    pass
-            config_files = [path]
-
-        logger.debug("Looking for config files from " + ":".join(config_files))
-        files_read = self._cp.read(config_files)
-        logger.debug("Found config files in " + ":".join(files_read))
-        self._path = files_read[-1] if files_read else None
-
-        os.makedirs(self.cache_root, exist_ok=True)
-
-        # Get the environment variable for further cores
-        env_cores_root = []
-        if os.getenv("FUSESOC_CORES"):
-            env_cores_root = os.getenv("FUSESOC_CORES").split(":")
-            env_cores_root.reverse()
-
-        self.libraries = [
-            Library(root, root) for root in env_cores_root
-        ] + self._parse_library()
-
-        logger.debug("cache_root=" + self.cache_root)
-        logger.debug("library_root=" + self.library_root)
+        """Initialize configuration with optional path to config file"""
+        self.cfg = CP()
+        self.path = Path(path) if path else None
+        if self.path and self.path.exists():
+            self.cfg.read(self.path)
+        self._libraries = []
+        if self.path:
+            self._parse_library()
 
     def _parse_library(self):
-        # Parse library sections
-        libraries = []
-        library_sections = [x for x in self._cp.sections() if x.startswith("library")]
-        for section in library_sections:
-            name = section.partition(".")[2]
-            try:
-                location = self._cp.get(section, "location")
-            except configparser.NoOptionError:
-                location = os.path.join(self.library_root, name)
-
-            try:
-                auto_sync = self._cp.getboolean(section, "auto-sync")
-            except configparser.NoOptionError:
-                auto_sync = True
-            except ValueError as e:
-                _s = "Error parsing auto-sync '{}'. Ignoring library '{}'"
-                logger.warning(_s.format(str(e), name))
-                continue
-
-            sync_uri = self._cp.get(section, "sync-uri", fallback=None)
-            sync_version = self._cp.get(section, "sync-version", fallback=None)
-            sync_type = self._cp.get(section, "sync-type", fallback=None)
-
-            libraries.append(
-                Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
-            )
-
-        return libraries
+        """Parse library configuration from config file"""
+        if 'library' in self.cfg.sections():
+            for name in self.cfg.options('library'):
+                location = self.cfg.get('library', name)
+                self._libraries.append(Library(name, location))
 
     def __enter__(self):
+        """Context manager entry"""
         return self
 
     def __exit__(self, *args):
+        """Context manager exit"""
         self.write()
 
     def _resolve_path_from_cfg(self, path):
-        # We only call resolve_path_from_cfg if self._cp.get(...) returned
-        # something. That, in turn, only happens if we actually managed to read
-        # a config file, meaning that files_read will have been nonempty in the
-        # constructor and self._path will not be None.
-        assert self._path is not None
-
-        expanded = os.path.expanduser(path)
-        if os.path.isabs(expanded):
-            return expanded
-        else:
-            cfg_file_dir = os.path.dirname(os.path.realpath(self._path))
-            return os.path.normpath(os.path.join(cfg_file_dir, expanded))
+        """Resolve a path from config, handling environment variables"""
+        path = os.path.expanduser(path)
+        path = os.path.expandvars(path)
+        return Path(path).resolve()
 
     def _path_from_cfg(self, name):
-        as_str = self._cp.get(Config.default_section, name, fallback=None)
-        return self._resolve_path_from_cfg(as_str) if as_str is not None else None
+        """Get a single path from config"""
+        if self.cfg.has_option(self.default_section, name):
+            return self._resolve_path_from_cfg(self.cfg.get(self.default_section, name))
+        return None
 
     def _paths_from_cfg(self, name):
-        paths = self._cp.get(Config.default_section, name, fallback="")
-        return [self._resolve_path_from_cfg(p) for p in paths.split()]
+        """Get multiple paths from config (comma-separated)"""
+        if self.cfg.has_option(self.default_section, name):
+            paths = []
+            for path in self.cfg.get(self.default_section, name).split(','):
+                paths.append(self._resolve_path_from_cfg(path.strip()))
+            return paths
+        return []
 
     def _get_build_root(self):
-        from_cfg = self._path_from_cfg("build_root")
-        if from_cfg is not None:
-            return from_cfg
-
-        return os.path.abspath("build")
+        """Get build root path from config"""
+        return self._path_from_cfg('build_root')
 
     def _get_cache_root(self):
-        from_cfg = self._path_from_cfg("cache_root")
-        if from_cfg is not None:
-            return from_cfg
-
-        xdg_cache_home = os.environ.get("XDG_CACHE_HOME") or os.path.join(
-            os.path.expanduser("~"), ".cache"
-        )
-        return str(Path(xdg_cache_home) / "fusesoc")
+        """Get cache root path from config"""
+        return self._path_from_cfg('cache_root')
 
     def _get_library_root(self):
-        from_cfg = self._path_from_cfg("library_root")
-        if from_cfg is not None:
-            return from_cfg
-
-        xdg_data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(
-            os.path.expanduser("~"), ".local/share"
-        )
-        return str(Path(xdg_data_home) / "fusesoc")
+        """Get library root path from config"""
+        return self._path_from_cfg('library_root')
 
     def _get_ignored_dirs(self):
-        return self._paths_from_cfg("ignored_dirs")
+        """Get ignored directories from config"""
+        return self._paths_from_cfg('ignored_dirs')
 
     def _set_default_section(self, name, val):
-        self._cp.set(Config.default_section, name, str(val))
+        """Set a value in the default config section"""
+        if not self.cfg.has_section(self.default_section):
+            self.cfg.add_section(self.default_section)
+        self.cfg.set(self.default_section, name, str(val))
 
     def _arg_or_val(self, arg, val):
-        if hasattr(self, arg):
-            return getattr(self, arg)
-        else:
-            return val
+        """Helper to prioritize argument over config value"""
+        return arg if arg is not None else val
 
     @property
     def filters(self):
-        return self._cp.get(
-            Config.default_section, "filters", fallback=""
-        ).split() + getattr(self, "args_filters", [])
+        """Get filters from config"""
+        if self.cfg.has_option(self.default_section, 'filters'):
+            return self.cfg.get(self.default_section, 'filters')
+        return None
 
     @filters.setter
     def filters(self, val):
-        self._set_default_section("filters", val)
+        """Set filters in config"""
+        self._set_default_section('filters', val)
 
     @property
     def build_root(self):
-        return self._arg_or_val("args_build_root", self._get_build_root())
+        """Get build root path"""
+        return self._get_build_root() or Path('build').resolve()
 
     @build_root.setter
     def build_root(self, val):
-        self._set_default_section("build_root", val)
+        """Set build root path"""
+        self._set_default_section('build_root', val)
 
     @property
     def work_root(self):
-        return self._arg_or_val("args_work_root", self._path_from_cfg("work_root"))
+        """Get work root path (alias for build_root)"""
+        return self.build_root
 
     @work_root.setter
     def work_root(self, val):
-        self._set_default_section("work_root", val)
+        """Set work root path (alias for build_root)"""
+        self.build_root = val
 
     @property
     def cache_root(self):
-        return self._get_cache_root()
+        """Get cache root path"""
+        return self._get_cache_root() or Path('cache').resolve()
 
     @cache_root.setter
     def cache_root(self, val):
-        self._set_default_section("cache_root", val)
+        """Set cache root path"""
+        self._set_default_section('cache_root', val)
 
     @property
     def library_root(self):
-        return self._get_library_root()
+        """Get library root path"""
+        return self._get_library_root() or Path('.').resolve()
 
     @library_root.setter
     def library_root(self, val):
-        self._set_default_section("library_root", val)
+        """Set library root path"""
+        self._set_default_section('library_root', val)
 
     @property
     def cores_root(self):
-        return self._arg_or_val("args_cores_root", self._paths_from_cfg("cores_root"))
+        """Get cores root paths"""
+        return self._paths_from_cfg('cores_root')
 
     @cores_root.setter
     def cores_root(self, val):
-        self._set_default_section("cores_root", val)
+        """Set cores root paths"""
+        self._set_default_section('cores_root', ','.join(str(v) for v in val))
 
     @property
     def ignored_dirs(self):
+        """Get ignored directories"""
         return self._get_ignored_dirs()
 
     @ignored_dirs.setter
     def ignored_dirs(self, val):
-        self._set_default_section(
-            "ignored_dirs", " ".join(val) if type(val) == list else val
-        )
+        """Set ignored directories"""
+        self._set_default_section('ignored_dirs', ','.join(str(v) for v in val))
 
     @property
     def resolve_env_vars_early(self):
-        return self._arg_or_val(
-            "args_resolve_env_vars_early",
-            self._cp.getboolean(
-                Config.default_section, "resolve_env_vars_early", fallback=False
-            ),
-        )
+        """Get resolve_env_vars_early flag"""
+        if self.cfg.has_option(self.default_section, 'resolve_env_vars_early'):
+            return self.cfg.getboolean(self.default_section, 'resolve_env_vars_early')
+        return False
 
     @resolve_env_vars_early.setter
     def resolve_env_vars_early(self, val):
-        self._set_default_section("resolve_env_vars_early", val)
+        """Set resolve_env_vars_early flag"""
+        self._set_default_section('resolve_env_vars_early', val)
 
     @property
     def allow_additional_properties(self):
-        return self._arg_or_val(
-            "args_allow_additional_properties",
-            self._cp.getboolean(
-                Config.default_section, "allow_additional_properties", fallback=False
-            ),
-        )
+        """Get allow_additional_properties flag"""
+        if self.cfg.has_option(self.default_section, 'allow_additional_properties'):
+            return self.cfg.getboolean(self.default_section, 'allow_additional_properties')
+        return False
 
     @allow_additional_properties.setter
     def allow_additional_properties(self, val):
-        self._set_default_section("allow_additional_properties", val)
+        """Set allow_additional_properties flag"""
+        self._set_default_section('allow_additional_properties', val)
 
     @property
     def verbose(self):
-        # Runtime config only, not possible to set in config file
-        return self._arg_or_val("args_verbose", False)
+        """Get verbose flag"""
+        if self.cfg.has_option(self.default_section, 'verbose'):
+            return self.cfg.getboolean(self.default_section, 'verbose')
+        return False
 
     @property
     def no_export(self):
-        return self._arg_or_val(
-            "args_no_export",
-            self._cp.getboolean(Config.default_section, "no_export", fallback=False),
-        )
+        """Get no_export flag"""
+        if self.cfg.has_option(self.default_section, 'no_export'):
+            return self.cfg.getboolean(self.default_section, 'no_export')
+        return False
 
     @no_export.setter
     def no_export(self, val):
-        self._set_default_section("no_export", val)
+        """Set no_export flag"""
+        self._set_default_section('no_export', val)
 
     @property
     def system_name(self):
-        return self._arg_or_val(
-            "args_system_name",
-            self._cp.get(Config.default_section, "system_name", fallback=None),
-        )
+        """Get system name"""
+        if self.cfg.has_option(self.default_section, 'system_name'):
+            return self.cfg.get(self.default_section, 'system_name')
+        return None
 
     @system_name.setter
     def system_name(self, val):
-        self._set_default_section("system_name", val)
+        """Set system name"""
+        self._set_default_section('system_name', val)
 
     def write(self):
-        conf_file_name = getattr(self, "_path", None) or "fusesoc.conf"
-
-        with open(conf_file_name, "w") as conf_file:
-            self._cp.write(conf_file)
+        """Write configuration to file"""
+        if self.path:
+            with open(self.path, 'w') as f:
+                self.cfg.write(f)
 
     def add_library(self, library):
-        from fusesoc.provider.provider import get_provider
-
-        section_name = "library." + library.name
-
-        if section_name in self._cp.sections():
-            logger.warning(
-                "Not adding library. {} already exists in configuration file".format(
-                    library.name
-                )
-            )
-            return
-
-        self._cp.add_section(section_name)
-
-        self._cp.set(section_name, "location", library.location)
-
-        if library.sync_type:
-            self._cp.set(section_name, "sync-uri", library.sync_uri)
-
-            if library.sync_version is not None:
-                self._cp.set(section_name, "sync-version", library.sync_version)
-
-            self._cp.set(section_name, "sync-type", library.sync_type)
-            _auto_sync = "true" if library.auto_sync else "false"
-            self._cp.set(section_name, "auto-sync", _auto_sync)
-
-        try:
-            provider = get_provider(library.sync_type)
-        except ImportError:
-            raise RuntimeError("Invalid sync-type '{}'".format(library["sync-type"]))
-
-        provider.init_library(library)
-
-        self.write()
+        """Add a library to configuration"""
+        if not self.cfg.has_section('library'):
+            self.cfg.add_section('library')
+        self.cfg.set('library', library.name, str(library.location))
+        self._libraries.append(library)
