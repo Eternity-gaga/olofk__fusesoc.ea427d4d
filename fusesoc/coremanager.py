@@ -143,124 +143,97 @@ class CoreDB:
         return conflict_map
 
     def _solve(self, top_core, flags={}, only_matching_vlnv=False):
-        def eq_vln(this, that):
-            return (
-                this.vendor == that.vendor
-                and this.library == that.library
-                and this.name == that.name
-            )
+        """Solve dependencies for a core using a SAT solver
 
-        # Try to return a cached result
-        solver_cache_key = (top_core, self._hash_flags_dict(flags), only_matching_vlnv)
-        cached_solution = self._solver_cache_lookup(solver_cache_key)
-        if cached_solution:
-            return cached_solution
+        Args:
+            top_core: The top-level core to solve dependencies for
+            flags: Dictionary of flags to use when solving
+            only_matching_vlnv: If True, only return cores matching the exact VLNV
 
+        Returns:
+            List of cores in dependency order (leaf to root)
+        """
+        # Check cache first
+        cache_key = (str(top_core), self._hash_flags_dict(flags))
+        cached = self._solver_cache_lookup(cache_key)
+        if cached:
+            return cached
+
+        # Create package pool
+        pool = Pool()
+        parser = PrettyPackageStringParser()
         repo = Repository()
-        _flags = flags.copy()
-        cores = [x["core"] for x in self._cores.values()]
+
+        # Add all cores to repository
+        for core_data in self._cores.values():
+            core = core_data["core"]
+            name = self._package_name(core.name)
+            version = self._package_version(core.name)
+            repo.add_package(name, version)
+
+        # Add repository to pool
+        pool.add_repository(repo)
+
+        # Create conflict map for virtual cores
         conflict_map = self._get_conflict_map()
 
-        for core in cores:
-            if only_matching_vlnv:
-                if not any(
-                    [eq_vln(core.name, top_core)]
-                    + [
-                        eq_vln(virtual_vlnv, top_core)
-                        for virtual_vlnv in core.get_virtuals(_flags)
-                    ]
-                ):
-                    continue
-
-            # Build a "pretty" package string in a format expected by
-            # PrettyPackageStringParser()
-            package_str = "{} {}-{}".format(
-                self._package_name(core.name),
-                core.name.version,
-                core.name.revision,
-            )
-
-            _virtuals = core.get_virtuals(_flags)
-            if _virtuals:
-                _s = "; provides ( {} )"
-                package_str += _s.format(self._parse_virtual(_virtuals))
-            conflict_set = conflict_map.get(self._package_name(core.name), set())
-            if len(conflict_set) > 0:
-                _s = "; conflicts ( {} )"
-                package_str += _s.format(", ".join(list(conflict_set)))
-
-            # Add dependencies only if we want to build the whole dependency
-            # tree.
-            if not only_matching_vlnv:
-                _flags["is_toplevel"] = core.name == top_core
-                _depends = core.get_depends(_flags)
-                if _depends:
-                    _s = "; depends ( {} )"
-                    package_str += _s.format(self._parse_depend(_depends))
-
-            parser = PrettyPackageStringParser(EnpkgVersion.from_string)
-
-            package = parser.parse_to_package(package_str)
-            package.core = core
-
-            repo.add_package(package)
-
+        # Create package requirements
         request = Request()
-        _top_dep = "{} {} {}".format(
-            self._package_name(top_core),
-            top_core.relation,
-            self._package_version(top_core),
-        )
-        request.install(Requirement._from_string(_top_dep))
+        top_name = self._package_name(top_core)
+        top_version = self._package_version(top_core)
+        request.install(top_name, top_version)
 
-        installed_repository = Repository()
-        pool = Pool([repo])
-        pool.add_repository(installed_repository)
-        solver = DependencySolver(pool, [repo], installed_repository)
+        # Add dependencies and conflicts
+        for core_data in self._cores.values():
+            core = core_data["core"]
+            name = self._package_name(core.name)
+            version = self._package_version(core.name)
 
+            # Add dependencies
+            deps = []
+            for dep in core.get_depends(flags):
+                dep_name = self._package_name(dep)
+                dep_version = self._package_version(dep)
+                deps.append(f"{dep_name} == {dep_version}")
+            if deps:
+                pool.add_requirement(name, version, ", ".join(deps))
+
+            # Add conflicts for virtual cores
+            if name in conflict_map:
+                conflicts = [f"{c} >= 0" for c in conflict_map[name]]
+                pool.add_conflict(name, version, ", ".join(conflicts))
+
+        # Solve dependencies
+        solver = DependencySolver(pool, request)
         try:
-            transaction = solver.solve(request)
-        except SatisfiabilityError as e:
-            raise DependencyError(top_core.name, msg=e.unsat.to_string(pool))
-        except NoPackageFound as e:
-            raise DependencyError(top_core.name)
+            solution = solver.solve()
+        except (NoPackageFound, SatisfiabilityError) as e:
+            raise DependencyError(f"Failed to solve dependencies for {top_core}: {str(e)}")
 
-        virtual_selection = {}
-        objdict = {}
-        if len(transaction.operations) > 1:
-            for op in transaction.operations:
-                package_name = self._package_name(op.package.core.name)
-                virtuals = op.package.core.get_virtuals(_flags)
-                for p in op.package.provides:
-                    for virtual in virtuals:
-                        if p[0] == self._package_name(virtual):
-                            # Add virtual core selection to dictionary
-                            virtual_selection[package_name] = (
-                                op.package.core.name,
-                                virtual,
-                            )
-                    objdict[p[0]] = str(op.package.core.name)
-                for p in op.package.install_requires:
-                    if p[0] in virtual_selection:
-                        # If package that implements a virtual core is required, remove from the dictionary
-                        del virtual_selection[p[0]]
-                op.package.core.direct_deps = [
-                    objdict[n[0]] for n in op.package.install_requires
-                ]
-        # Print a warning for all virtual selections that has no concrete requirement selection
-        for virtual in virtual_selection.values():
-            logger.warning(
-                "Non-deterministic selection of virtual core {} selected {}".format(
-                    virtual[1], virtual[0]
-                )
-            )
+        # Convert solution back to cores
+        resolved_cores = []
+        for pkg in solution:
+            pkg_name = pkg.name
+            pkg_version = pkg.version
 
-        result = [op.package.core for op in transaction.operations]
+            # Find matching core
+            found = None
+            for core_data in self._cores.values():
+                core = core_data["core"]
+                if (self._package_name(core.name) == pkg_name and
+                    self._package_version(core.name) == pkg_version):
+                    found = core
+                    break
 
-        # Cache the solution for further lookups
-        self._solver_cache_store(solver_cache_key, result)
+            if found:
+                if only_matching_vlnv and str(found.name) != str(top_core):
+                    continue
+                resolved_cores.append(found)
 
-        return result
+        # Store in cache
+        self._solver_cache_store(cache_key, resolved_cores)
+
+        return resolved_cores
 
 
 class CoreManager:
