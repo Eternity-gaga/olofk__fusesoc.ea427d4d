@@ -8,6 +8,30 @@ from fusesoc.capi2.exprs import Exprs
 
 
 class CoreData:
+
+    def get_parameters(self, flags):
+        return self._deepcopy_and_expand("parameters", flags) or {}
+
+    def get_virtual(self, flags):
+        return self._deepcopy_and_expand("virtual", flags) or []
+
+    def get_generate(self, flags):
+        return self._deepcopy_and_expand("generate", flags) or {}
+
+    def _setup_fileset(self, data, flags):
+        for fs in data.values():
+            files = []
+            for file in fs.get("files", []):
+                files.append(self._setup_file(file, fs))
+
+            if not "depend" in fs:
+                fs["depend"] = []
+
+            fs["files"] = files
+            self._expand_use(fs, flags)
+
+            # If use expansion caused any empty items we remove them
+            fs["files"] = [i for i in fs["files"] if len(i) > 0]
     def __init__(self, capi_data):
 
         self._capi_data = capi_data or {}
@@ -15,6 +39,9 @@ class CoreData:
         # Append all "_append" lists to the original lists. This might modify
         # _capi_data.
         self._append_lists(self._capi_data)
+
+    def get(self, key, default=None):
+        return self._capi_data.get(key, default)
 
     def _expand_use(self, data, flags):
         if type(data) == dict:
@@ -56,33 +83,28 @@ class CoreData:
             for i in reversed(remove):
                 data.pop(i)
 
-    def _append_lists(self, data):
-        if type(data) == list:
-            for i in data:
-                self._append_lists(i)
+    def get_name(self):
+        return self.get("name", "")
 
-        if type(data) == dict:
-            data_append = {}
-            for k, v in data.items():
-                if k.endswith("_append"):
-                    _k = k[:-7]
+    def get_scripts(self, flags):
+        return self._deepcopy_and_expand("scripts", flags) or {}
 
-                    if type(v) == list and (not _k in data or type(data[_k]) == list):
-                        if _k in data:
-                            # If for instance default target is included for several other
-                            # targets we need to create a copy to avoid modifying the source
-                            # that other targets might reference as well.
-                            data[_k] = copy.deepcopy(data[_k])
-                            data[_k] += v
-                        else:
-                            # If we have a x_append list without the corresponding x list we need
-                            # to store the data temporary list since modifying the size of
-                            # something during iteration will cause issues.
-                            data_append[_k] = v
+    def get_provider(self):
+        return copy.deepcopy(self.get("provider"))
 
-                self._append_lists(v)
+    def get_filesets(self, flags):
+        fs = copy.deepcopy(self.get("filesets"))
 
-            data.update(data_append)
+        if fs:
+            self._setup_fileset(fs, flags)
+
+        return fs or {}
+
+    def get_description(self):
+        return self.get("description", "")
+
+    def get_vpi(self, flags):
+        return self._deepcopy_and_expand("vpi", flags) or {}
 
     def _setup_file(self, file, fs):
 
@@ -115,20 +137,8 @@ class CoreData:
 
         return {file_name: d}
 
-    def _setup_fileset(self, data, flags):
-        for fs in data.values():
-            files = []
-            for file in fs.get("files", []):
-                files.append(self._setup_file(file, fs))
-
-            if not "depend" in fs:
-                fs["depend"] = []
-
-            fs["files"] = files
-            self._expand_use(fs, flags)
-
-            # If use expansion caused any empty items we remove them
-            fs["files"] = [i for i in fs["files"] if len(i) > 0]
+    def get_generators(self, flags):
+        return self._deepcopy_and_expand("generators", flags) or {}
 
     def _deepcopy_and_expand(self, section, flags):
         s = copy.deepcopy(self.get(section))
@@ -137,43 +147,33 @@ class CoreData:
 
         return s
 
-    def get(self, key, default=None):
-        return self._capi_data.get(key, default)
+    def _append_lists(self, data):
+        if type(data) == list:
+            for i in data:
+                self._append_lists(i)
 
-    def get_name(self):
-        return self.get("name", "")
+        if type(data) == dict:
+            data_append = {}
+            for k, v in data.items():
+                if k.endswith("_append"):
+                    _k = k[:-7]
 
-    def get_description(self):
-        return self.get("description", "")
+                    if type(v) == list and (not _k in data or type(data[_k]) == list):
+                        if _k in data:
+                            # If for instance default target is included for several other
+                            # targets we need to create a copy to avoid modifying the source
+                            # that other targets might reference as well.
+                            data[_k] = copy.deepcopy(data[_k])
+                            data[_k] += v
+                        else:
+                            # If we have a x_append list without the corresponding x list we need
+                            # to store the data temporary list since modifying the size of
+                            # something during iteration will cause issues.
+                            data_append[_k] = v
 
-    def get_provider(self):
-        return copy.deepcopy(self.get("provider"))
+                self._append_lists(v)
 
-    def get_filesets(self, flags):
-        fs = copy.deepcopy(self.get("filesets"))
-
-        if fs:
-            self._setup_fileset(fs, flags)
-
-        return fs or {}
-
-    def get_generate(self, flags):
-        return self._deepcopy_and_expand("generate", flags) or {}
-
-    def get_generators(self, flags):
-        return self._deepcopy_and_expand("generators", flags) or {}
-
-    def get_scripts(self, flags):
-        return self._deepcopy_and_expand("scripts", flags) or {}
+            data.update(data_append)
 
     def get_targets(self, flags):
         return self._deepcopy_and_expand("targets", flags) or {}
-
-    def get_parameters(self, flags):
-        return self._deepcopy_and_expand("parameters", flags) or {}
-
-    def get_vpi(self, flags):
-        return self._deepcopy_and_expand("vpi", flags) or {}
-
-    def get_virtual(self, flags):
-        return self._deepcopy_and_expand("virtual", flags) or []
