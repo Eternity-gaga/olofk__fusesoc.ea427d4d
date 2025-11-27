@@ -135,8 +135,6 @@ class Vlnv:
             nextversion = list(map(int, self.version.split(".")))
             pos = incr[self.relation]
             nextversion[pos] += 1
-            for i in range(pos + 1, len(nextversion)):
-                nextversion[i] = 0
 
             vlnvs.append(copy.deepcopy(self))
             vlnvs[1].relation = "<"
