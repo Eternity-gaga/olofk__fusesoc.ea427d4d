@@ -182,27 +182,17 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
+    """List all available cores"""
     cores = fs.get_cores()
-    print("\nAvailable cores:\n")
     if not cores:
-        cores_root = fs.get_libraries()
-        if cores_root:
-            logger.error("No cores found in any library")
-        else:
-            logger.error("No libraries registered")
-        exit(1)
-    maxlen = max(map(len, cores.keys()))
-    print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
-    for name in sorted(cores.keys()):
-        core = cores[name]
-        print(
-            name.ljust(maxlen)
-            + " : "
-            + core.cache_status().rjust(10)
-            + " : "
-            + (core.get_description() or "<No description>")
-        )
+        print("\nNo available cores\n")
+    else:
+        print("\nAvailable cores:\n")
+        maxlen = max(len(core) for core in cores)
+        print("Core".ljust(maxlen) + "   Description")
+        print("=" * (maxlen + 12))
+        for core in sorted(cores):
+            print(f"{core.ljust(maxlen)} : {cores[core].get('description', '<No description>')}")
 
 
 def list_tools(fs, args):
