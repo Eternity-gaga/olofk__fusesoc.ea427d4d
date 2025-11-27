@@ -471,8 +471,6 @@ class Core:
     def _get_vpi(self, flags):
         vpi = {}
         target_name, target = self._get_target(flags)
-        if not target:
-            return vpi
 
         cd_filesets = self._coredata.get_filesets(flags)
 
@@ -481,17 +479,6 @@ class Core:
             files = []
             incfiles = []  # Really do this automatically?
             libs = []
-            if vpi_name in cd_vpi_lib:
-                for fs in cd_vpi_lib[vpi_name].get("filesets", []):
-                    for f in cd_filesets[fs]["files"]:
-                        for k, v in f.items():
-                            if v["is_include_file"]:
-                                incfiles.append(k)
-                            else:
-                                files.append(k)
-
-                for lib in cd_vpi_lib[vpi_name].get("libs", []):
-                    libs.append(lib)
 
             vpi[vpi_name] = {
                 "src_files": files,
