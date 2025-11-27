@@ -21,12 +21,17 @@ logger = logging.getLogger(__name__)
 
 
 class DependencyError(Exception):
-    def __init__(self, value, msg=""):
+
+    def __init__(self, value, msg=''):
+        """Initialize the exception with a core name and optional message"""
         self.value = value
         self.msg = msg
 
     def __str__(self):
-        return repr(self.value)
+        """Return a formatted string representation of the error"""
+        if self.msg:
+            return f"Dependency error for {self.value}: {self.msg}"
+        return f"Dependency error for {self.value}"
 
 
 class CoreDB:
