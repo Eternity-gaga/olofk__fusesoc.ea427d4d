@@ -46,28 +46,19 @@ class Git(Provider):
             raise RuntimeError(str(e))
 
     def _checkout(self, local_dir):
-        version = self.config.get("version", None)
-
-        # TODO : Sanitize URL
-        repo = self.config.get("repo")
-        logger.info("Checking out " + repo + " to " + local_dir)
-        try:
-            args = [
-                "clone",
-                "-q",
-                "--depth",
-                "1",
-                "--no-single-branch",
-                repo,
-                local_dir,
-            ]
-            Launcher("git", args).run()
-        except RuntimeError as e:
+        """TODO: Implement this function"""
+        if not os.path.exists(local_dir):
+            logger.info(f"Cloning {self.url} into {local_dir}")
+            git_args = ["clone", self.url, local_dir]
             try:
-                args = ["clone", "-q", "--no-single-branch", repo, local_dir]
-                Launcher("git", args).run()
-            except:
-                raise e
-        if version:
-            args = ["-C", local_dir, "checkout", "-q", version]
-            Launcher("git", args).run()
+                Launcher("git", git_args).run()
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError(str(e))
+    
+        if hasattr(self, 'version') and self.version:
+            logger.info(f"Checking out {self.version} in {local_dir}")
+            git_args = ["-C", local_dir, "checkout", "-q", self.version]
+            try:
+                Launcher("git", git_args).run()
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError(str(e))
