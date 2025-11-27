@@ -626,6 +626,7 @@ Targets:
         return filesets
 
     def get_name(self):
+        """TODO: Implement this function"""
         return self.name
 
     def get_description(self):
