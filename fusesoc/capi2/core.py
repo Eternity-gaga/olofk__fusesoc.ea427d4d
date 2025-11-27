@@ -361,47 +361,6 @@ class Core:
         parameters = {}
 
         if "parameters" in target:
-            for _param in target["parameters"]:
-                plist = _param.split("=", 1)
-
-                p = plist[0]
-
-                # parse might have left us with an empty string for the parameter name
-                # In that case, just go to the next parameter
-                if not p:
-                    continue
-
-                cd_parameters = self._coredata.get_parameters(flags)
-
-                # The parameter exists either in this core...
-                if p in cd_parameters:
-                    parameters[p] = _parse_param(flags, p, cd_parameters[p])
-
-                # ...or in any of its dependencies
-                elif p in ext_parameters:
-                    parameters[p] = ext_parameters[p]
-                    datatype = parameters[p]["datatype"]
-
-                else:
-                    raise SyntaxError(
-                        "Parameter '{}', requested by target '{}', was not found".format(
-                            p, target_name
-                        )
-                    )
-
-                # Set default value
-                if len(plist) > 1:
-                    parameters[p]["default"] = _parse_param_value(
-                        p, parameters[p]["datatype"], plist[1]
-                    )
-
-                # If default is a string and it is empty it should be deleted
-                if (
-                    "default" in parameters[p]
-                    and type(parameters[p]["default"]) == str
-                    and len(parameters[p]["default"]) == 0
-                ):
-                    del parameters[p]["default"]
 
             self._debug(f"Found parameters {parameters}")
 
