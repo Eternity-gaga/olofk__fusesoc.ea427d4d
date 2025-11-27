@@ -166,8 +166,6 @@ class Core:
             target = cd_targets[target_name]
 
             if target:
-                if "flags" in target:
-                    flags = target["flags"].copy()
 
                 if "default_tool" in target:
                     # Special case for tool as we get it from default_tool
