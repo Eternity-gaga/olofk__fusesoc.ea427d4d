@@ -17,44 +17,39 @@ class CoreData:
         self._append_lists(self._capi_data)
 
     def _expand_use(self, data, flags):
-        if type(data) == dict:
-            remove = []
-            append = {}
-            for k, v in data.items():
-                # Only run expand() if a string contains a "?" to avoid
-                # issues with strings containing for instance parentheses
-                if type(v) == str and len(v) > 0 and "?" in v:
-                    data[k] = Exprs(v).expand(flags)
-                if type(k) == str and "?" in k:
-                    expanded_k = Exprs(k).expand(flags)
-                    if len(expanded_k) == 0:
-                        remove.append(k)
-                    elif expanded_k != k:
-                        append[expanded_k] = v
-                        remove.append(k)
-
-                if type(v) == dict or type(v) == list:
-                    self._expand_use(data[k], flags)
-
-            for i in remove:
-                del data[i]
-
-            data.update(append)
-
-        if type(data) == list:
-            remove = []
-            for idx, i in enumerate(data):
-                if type(i) == str and len(i) > 0 and "?" in i:
-                    expanded = Exprs(i).expand(flags)
-                    if i != expanded:
-                        if len(expanded) > 0:
-                            data[idx] = expanded
-                        else:
-                            remove.append(idx)
-                elif type(i) == dict or type(i) == list:
-                    self._expand_use(i, flags)
-            for i in reversed(remove):
-                data.pop(i)
+        """TODO: Implement this function"""
+        if not isinstance(data, dict):
+            return
+    
+        if 'use' in data:
+            use_data = data['use']
+            if isinstance(use_data, str):
+                use_data = [use_data]
+        
+            expanded_files = []
+            for use_item in use_data:
+                if isinstance(use_item, dict):
+                    if 'when' in use_item:
+                        if not Exprs.eval(use_item['when'], flags):
+                            continue
+                        use_item = use_item['name']
+            
+                referenced = self._capi_data.get('filesets', {}).get(use_item, {}).get('files', [])
+                expanded_files.extend(copy.deepcopy(referenced))
+        
+            if 'files' in data:
+                data['files'].extend(expanded_files)
+            else:
+                data['files'] = expanded_files
+        
+            del data['use']
+    
+        for value in data.values():
+            if isinstance(value, (dict, list)):
+                self._expand_use(value, flags)
+        if isinstance(data, list):
+            for item in data:
+                self._expand_use(item, flags)
 
     def _append_lists(self, data):
         if type(data) == list:
