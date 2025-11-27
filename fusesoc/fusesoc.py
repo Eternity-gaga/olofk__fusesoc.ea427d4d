@@ -32,21 +32,6 @@ class Fusesoc:
 
     def _register_libraries(self):
         cores_root_libs = [Library(acr, acr) for acr in self.config.cores_root]
-        # Add libraries from config file, env var and command-line
-        for library in self.config.libraries + cores_root_libs:
-            try:
-                self.add_library(library)
-            except (RuntimeError, OSError) as e:
-                try:
-                    temporary_lm = LibraryManager(self.config.library_root)
-                    # try to initialize library
-                    temporary_lm.add_library(library)
-                    temporary_lm.update([library.name])
-                    # the initialization worked, now register it properly
-                    self.add_library(library)
-                except (RuntimeError, OSError) as e:
-                    _s = "Failed to register library '{}'"
-                    logger.warning(_s.format(str(e)))
 
     @staticmethod
     def init_logging(verbose, monochrome, log_file=None):
