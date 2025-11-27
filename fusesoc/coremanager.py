@@ -45,7 +45,6 @@ class CoreDB:
     def _parse_depend(self, depends):
         # FIXME: Handle conflicts
         deps = []
-        _s = "{} {} {}"
         for d in depends:
             for simple in d.simpleVLNVs():
                 deps.append(
