@@ -15,10 +15,6 @@ class Svn(Provider):
         if is_mingw():
             logger.debug("Using cygpath translation")
             local_dir = cygpath(local_dir)
-
-        args = ["co", "-q"]
-        url = self.config.get("url")
-        revision_number = self.config.get("revision", None)
         if revision_number:
             logger.info("Downloading %s revision %s", url, revision_number)
             args.extend(["-r", revision_number])
