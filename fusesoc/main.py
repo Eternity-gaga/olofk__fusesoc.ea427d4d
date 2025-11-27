@@ -101,52 +101,40 @@ def list_paths(fs, args):
 
 
 def add_library(fs, args):
-    sync_uri = vars(args)["sync-uri"]
+    """Add new library to fusesoc.conf"""
+    # Get the library name - use last part of sync-uri if not specified
+    name = args.name
+    if not name:
+        name = os.path.basename(os.path.normpath(args.sync_uri))
+        if name.endswith('.git'):
+            name = name[:-4]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
-    # Check where to store the library
-    if args.location:
-        location = args.location
-    elif vars(args).get("global", False):
-        location = os.path.join(fs.config.library_root, name)
-    else:
-        location = os.path.join("fusesoc_libraries", name)
-
-    sync_type = vars(args).get("sync-type")
-    sync_version = vars(args).get("sync-version")
-
-    # Check if it's a dir. Otherwise fall back to git repo
-    if not sync_type:
-        if os.path.isdir(sync_uri):
-            sync_type = "local"
+    # Determine location
+    location = args.location
+    if not location:
+        if getattr(args, 'global'):
+            location = os.path.join(os.path.expanduser('~/.local/share'), name)
         else:
-            sync_type = "git"
+            location = os.path.join('fusesoc_libraries', name)
 
-    if sync_type == "local":
-        logger.info(
-            "Interpreting sync-uri '{}' as location for local provider.".format(
-                sync_uri
-            )
-        )
-        location = os.path.abspath(sync_uri)
+    # Create library object
+    library = Library(
+        name=name,
+        location=location,
+        sync_type=args.sync_type or 'git',
+        sync_uri=args.sync_uri,
+        sync_version=args.sync_version,
+        auto_sync=not args.no_auto_sync
+    )
 
-    auto_sync = not args.no_auto_sync
-    library = Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
-
-    if args.config:
-        config = Config(args.config)
-    elif vars(args)["global"]:
-        xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
-        config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
-
+    # Add to config
     try:
-        config.add_library(library)
+        fs.add_library(library, getattr(args, 'global'))
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e))
+        exit(1)
+    except SyntaxError as e:
+        logger.error(str(e))
         exit(1)
 
 
@@ -206,19 +194,22 @@ def list_cores(fs, args):
 
 
 def list_tools(fs, args):
-    from edalize.edatool import get_edatool, walk_tool_packages
-
-    _tp = list(walk_tool_packages())
-    maxlen = max(map(len, _tp))
-
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+    """List available tools"""
+    tools = fs.get_tools()
+    if not tools:
+        print("\nNo available tools\n")
+    else:
+        print("\nAvailable tools:\n")
+        maxlen = max(map(len, tools.keys()))
+        print("Tool".ljust(maxlen) + "  Description")
+        print("=" * (maxlen + 12))
+        for tool in sorted(tools.keys()):
+            print(
+                "{} : {}".format(
+                    tool.ljust(maxlen),
+                    tools[tool].get("description", "<No description>"),
+                )
+            )
 
 
 def gen_list(fs, args):
@@ -242,7 +233,6 @@ def gen_list(fs, args):
 
 
 def gen_show(fs, args):
-    cores = fs.get_generators()
     for core in sorted(cores.keys()):
         for generator_name, generator_data in cores[core].items():
             if generator_name == args.generator:
@@ -317,11 +307,7 @@ def run(fs, args):
     # Unconditionally clean out the work root on fresh builds
     # if we use the old tool API
     if do_configure and not core.get_flow(flags):
-        try:
-            prepare_work_root(fs.get_work_root(core, flags))
-        except RuntimeError as e:
-            logger.error(e)
-            exit(1)
+        pass
 
     # Frontend/backend separation
 
