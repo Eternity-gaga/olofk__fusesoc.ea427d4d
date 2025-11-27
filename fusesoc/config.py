@@ -111,8 +111,15 @@ class Config:
         return self._resolve_path_from_cfg(as_str) if as_str is not None else None
 
     def _paths_from_cfg(self, name):
-        paths = self._cp.get(Config.default_section, name, fallback="")
-        return [self._resolve_path_from_cfg(p) for p in paths.split()]
+        """Get multiple paths from config file, resolving relative paths relative to the config file location.
+        Paths in the config file should be separated by colons."""
+        as_str = self._cp.get(Config.default_section, name, fallback=None)
+        if as_str is None:
+            return None
+        paths = []
+        for path in as_str.split(':'):
+            paths.append(self._resolve_path_from_cfg(path))
+        return paths
 
     def _get_build_root(self):
         from_cfg = self._path_from_cfg("build_root")
