@@ -130,23 +130,6 @@ class Fusesoc:
         flow = core.get_flow(flags)
 
         backend_class = None
-        if flow:
-            try:
-                backend_class = getattr(
-                    import_module(f"edalize.flows.{flow}"), flow.capitalize()
-                )
-            except ModuleNotFoundError:
-                raise RuntimeError(f"Flow {flow!r} not found")
-            except ImportError:
-                raise RuntimeError(
-                    "Selected Edalize version does not support the flow API"
-                )
-
-        else:
-            try:
-                backend_class = get_edatool(flags["tool"])
-            except ImportError:
-                raise RuntimeError(f"Backend {tool!r} not found")
 
         edalizer = Edalizer(
             toplevel=core.name,
