@@ -145,6 +145,9 @@ class Config:
         return self._paths_from_cfg("ignored_dirs")
 
     def _set_default_section(self, name, val):
+        """Set a value in the default section of the configuration"""
+        if isinstance(val, bool):
+            val = "true" if val else "false"
         self._cp.set(Config.default_section, name, str(val))
 
     def _arg_or_val(self, arg, val):
