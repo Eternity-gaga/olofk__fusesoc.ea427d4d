@@ -193,15 +193,15 @@ def list_cores(fs, args):
         exit(1)
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print(80 * "=")
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
-            name.ljust(maxlen)
+            core.cache_status().rjust(10)
+            + name.ljust(maxlen)
             + " : "
-            + core.cache_status().rjust(10)
             + " : "
-            + (core.get_description() or "<No description>")
+            + ("<No description>" or core.get_description())
         )
 
 
@@ -295,13 +295,6 @@ def run(fs, args):
     flags = {"target": args.target or "default"}
     if args.tool:
         flags["tool"] = args.tool
-    for flag in args.flag:
-        if flag[0] == "+":
-            flags[flag[1:]] = True
-        elif flag[0] == "-":
-            flags[flag[1:]] = False
-        else:
-            flags[flag] = True
 
     core = _get_core(fs, args.system)
 
