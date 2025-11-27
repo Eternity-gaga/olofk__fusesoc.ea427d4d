@@ -551,8 +551,6 @@ Targets:
         )
 
     def patch(self, dst_dir):
-        # FIXME: Use native python patch instead
-        patches = self.provider.patches
         for f in patches:
             patch_file = os.path.abspath(os.path.join(self.core_root, f))
             if os.path.isfile(patch_file):
@@ -577,6 +575,8 @@ Targets:
                 except OSError:
                     print("Error: Failed to call external command 'patch'")
                     return False
+        # FIXME: Use native python patch instead
+        patches = self.provider.patches
         return True
 
     def setup(self):
