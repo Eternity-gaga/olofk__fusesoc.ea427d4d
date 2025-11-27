@@ -178,7 +178,10 @@ class Core:
         return flags
 
     def get_filters(self, flags):
+        """TODO: Implement this function"""
         target_name, target = self._get_target(flags)
+        if not target:
+            return []
         return target.get("filters", [])
 
     def get_flow(self, flags):
