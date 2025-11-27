@@ -38,10 +38,20 @@ class Git(Provider):
 
     @staticmethod
     def update_library(library):
-        git_args = ["-C", library.location, "pull"]
+        """Update an existing git repository to the specified version or latest"""
+        logger.info(f"Updating library {library.name} at {library.location}")
         try:
-            Git._checkout_library_version(library)
-            Launcher("git", git_args).run()
+            # Fetch latest changes from remote
+            fetch_args = ["-C", library.location, "fetch"]
+            Launcher("git", fetch_args).run()
+        
+            # Checkout the specified version if any
+            if library.sync_version:
+                Git._checkout_library_version(library)
+            else:
+                # If no version specified, pull latest changes
+                pull_args = ["-C", library.location, "pull"]
+                Launcher("git", pull_args).run()
         except subprocess.CalledProcessError as e:
             raise RuntimeError(str(e))
 
