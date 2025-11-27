@@ -34,12 +34,9 @@ class Library:
                         name, location
                     )
                 )
-
-        self.name = name
         self.location = location
         self.sync_type = sync_type or "local"
         self.sync_uri = sync_uri
-        self.sync_version = sync_version
         self.auto_sync = auto_sync
 
     def update(self, force=False):
