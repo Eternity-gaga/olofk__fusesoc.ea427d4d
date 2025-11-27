@@ -283,7 +283,6 @@ def run(fs, args):
     if stages == (False, False, False):
         do_configure = True
         do_build = True
-        do_run = True
     elif stages == (True, False, True):
         logger.error("Configure and run without build is invalid")
         exit(1)
@@ -326,7 +325,7 @@ def run(fs, args):
     # Frontend/backend separation
 
     try:
-        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
+        pass
 
     except RuntimeError as e:
         logger.error(str(e))
