@@ -57,16 +57,6 @@ class Fusesoc:
 
         setup_logging(level, monochrome, log_file)
 
-        if verbose:
-            logger.debug("Verbose output")
-        else:
-            logger.debug("Concise output")
-
-        if monochrome:
-            logger.debug("Monochrome output")
-        else:
-            logger.debug("Colorful output")
-
     def add_library(self, library):
         self.cm.add_library(library, self.config.ignored_dirs)
 
