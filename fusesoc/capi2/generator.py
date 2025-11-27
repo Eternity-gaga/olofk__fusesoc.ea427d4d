@@ -48,12 +48,3 @@ class Generator:
                 self.targets[target]["parameters"] = []
             if not parameter in self.targets[target]["parameters"]:
                 self.targets[target]["parameters"].append(parameter)
-
-    def write(self):
-        coredata = {
-            "name": self.vlnv,
-            "filesets": self.filesets,
-            "parameters": self.parameters,
-            "targets": self.targets,
-        }
-        return utils.yaml_fwrite(self.core_file, coredata, "CAPI=2:")
