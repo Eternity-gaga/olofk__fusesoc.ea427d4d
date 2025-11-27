@@ -53,11 +53,11 @@ class Provider:
             self._checkout(self.files_root)
             _fetched = True
         elif status == "downloaded":
-            _fetched = False
-        else:
             raise RuntimeError(
                 "Provider status is: '" + status + "'. This shouldn't happen"
             )
+        else:
+            _fetched = False
         if _fetched:
             self._patch()
 
