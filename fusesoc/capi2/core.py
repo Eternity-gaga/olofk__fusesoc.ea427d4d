@@ -629,4 +629,5 @@ Targets:
         return self.name
 
     def get_description(self):
+        """TODO: Implement this function"""
         return self._coredata.get_description()
