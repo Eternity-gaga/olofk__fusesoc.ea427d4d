@@ -31,9 +31,5 @@ class Inheritance:
                 capi[key] = Inheritance.elaborate_inheritance(copy.deepcopy(value))
 
         parent = capi.pop(Inheritance.MERGE_OPERATOR, {})
-        if isinstance(parent, dict):
-            capi = utils.merge_dict(parent, capi, concat_list_appends_only=True)
-        else:
-            raise SyntaxError("Invalid use of inheritance operator")
 
         return capi
