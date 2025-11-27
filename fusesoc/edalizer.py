@@ -40,29 +40,19 @@ def str2bool(v):
 
 
 class Edalizer:
-    def __init__(
-        self,
-        toplevel,
-        flags,
-        work_root,
-        core_manager,
-        export_root=None,
-        system_name=None,
-        resolve_env_vars=False,
-    ):
-        logger.debug("Building EDAM structure")
-
+    def __init__(self, toplevel, flags, work_root, core_manager, export_root=
+        None, system_name=None, resolve_env_vars=False):
+        """Initialize the Edalizer with core configuration and parameters"""
         self.toplevel = toplevel
         self.flags = flags
-        self.core_manager = core_manager
         self.work_root = work_root
+        self.core_manager = core_manager
         self.export_root = export_root
         self.system_name = system_name
-        self.resolve_env_vars = resolve_env_vars
-
+        self.resolve_env_vars = resolve_envars
+        self._resolved_or_generated_cores = None
+        self.edam = {}
         self.generators = {}
-
-        self._resolved_or_generated_cores = []
 
     @property
     def cores(self):
