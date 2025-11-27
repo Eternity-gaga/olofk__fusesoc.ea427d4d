@@ -29,14 +29,25 @@ class FileAction(argparse.Action):
 
 
 def str2bool(v):
+    """Convert string representation of truth to boolean.
+    
+    Args:
+        v: String value to convert to boolean
+    
+    Returns:
+        bool: The boolean value of the string
+        
+    Raises:
+        ValueError: If the string doesn't represent a boolean value
+    """
     if isinstance(v, bool):
         return v
-    if v.lower() in ("yes", "true", "t", "y", "1"):
+    if v.lower() in ('yes', 'true', 't', 'y', '1'):
         return True
-    elif v.lower() in ("no", "false", "f", "n", "0"):
+    elif v.lower() in ('no', 'false', 'f', 'n', '0'):
         return False
     else:
-        raise argparse.ArgumentTypeError("Boolean value expected.")
+        raise ValueError(f'Boolean value expected, got {v}')
 
 
 class Edalizer:
