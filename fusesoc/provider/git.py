@@ -63,11 +63,7 @@ class Git(Provider):
             ]
             Launcher("git", args).run()
         except RuntimeError as e:
-            try:
-                args = ["clone", "-q", "--no-single-branch", repo, local_dir]
-                Launcher("git", args).run()
-            except:
-                raise e
+            pass
         if version:
             args = ["-C", local_dir, "checkout", "-q", version]
             Launcher("git", args).run()
