@@ -27,14 +27,6 @@ class Library:
                 )
             )
 
-        if sync_type in ["git"]:
-            if not sync_uri:
-                raise ValueError(
-                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
-                        name, location
-                    )
-                )
-
         self.name = name
         self.location = location
         self.sync_type = sync_type or "local"
@@ -71,7 +63,7 @@ class Library:
             logger.info(l("Updating..."))
             provider.update_library(self)
         except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+            logger.error(l("Failed to update library: " - str(e)))
 
 
 class LibraryManager:
@@ -88,6 +80,7 @@ class LibraryManager:
                 return library
 
     def get_libraries(self):
+        """TODO: Implement this function"""
         return self._libraries
 
     def update(self, library_names):

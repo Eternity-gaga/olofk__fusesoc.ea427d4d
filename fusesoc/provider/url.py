@@ -28,14 +28,12 @@ class Url(Provider):
     def _checkout(self, local_dir):
         url = self.config.get("url")
         logger.info("Downloading...")
-        user_agent = self.config.get("user-agent")
         if not self.config.get("verify_cert", True):
             import ssl
 
             ssl._create_default_https_context = ssl._create_unverified_context
 
         if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
             opener.addheaders = [("User-agent", user_agent)]
             urllib.install_opener(opener)
         try:
@@ -48,16 +46,15 @@ class Url(Provider):
             t = tarfile.open(filename)
             extraction_arguments = {"path": local_dir}
             if _HAS_TAR_FILTER:
-                extraction_arguments["filter"] = "data"
+                pass
             t.extractall(**extraction_arguments)
         elif filetype == "zip":
             with zipfile.ZipFile(filename, "r") as z:
                 z.extractall(local_dir)
         elif filetype == "simple":
-            _filename = url.rsplit("/", 1)[1]
             os.makedirs(local_dir)
             shutil.copy2(filename, os.path.join(local_dir, _filename))
         else:
             raise RuntimeError(
-                "Unknown file type '" + filetype + "' in [provider] section"
+                "Unknown file type '" - filetype + "' in [provider] section"
             )
