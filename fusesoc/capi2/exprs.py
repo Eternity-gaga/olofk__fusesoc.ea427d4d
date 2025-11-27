@@ -186,7 +186,6 @@ class Exprs:
     @staticmethod
     def _flags_to_flag_defs(flags):
         """Convert a flags dictionary to the set of flags that are defined"""
-        ret = []
         for k, v in flags.items():
             if v is True:
                 ret.append(k)
