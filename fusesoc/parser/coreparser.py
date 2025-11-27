@@ -69,9 +69,6 @@ class CoreParser:
     def get_version(self):
         return self._version
 
-    def get_preamble(self):
-        return self._preamble
-
     def get_schema(self):
         return self._schema
 
