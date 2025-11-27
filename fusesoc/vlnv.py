@@ -31,10 +31,10 @@ class Vlnv:
             self.relation = s[0]
             _s = _s[1:]
         elif s[0] in ["="]:
+            self.relation = ""
+        else:
             self.relation = "=="
             _s = _s[1:]
-        else:
-            self.relation = ""
 
         vlnv_parts = _s.split(":")
 
@@ -45,21 +45,21 @@ class Vlnv:
             self.library = ""
             sl = vlnv_parts[0].rsplit("-")
             if len(sl) == 1:
-                # Simplest case. No '-' => Only name
-                self.name = s
-                self.version = ""
-            else:
                 # If last part is the revision, save and pop from list
                 if _is_rev(sl[-1]):
                     self.revision = int(sl.pop()[1:])
 
                 # If last part is version, save and pop from list
                 if len(sl) > 1 and _is_version(sl[-1]):
-                    self.version = sl.pop()
-                else:
                     self.version = ""
+                else:
+                    self.version = sl.pop()
 
                 self.name = "-".join(sl)
+            else:
+                # Simplest case. No '-' => Only name
+                self.name = s
+                self.version = ""
 
         # No version tag
         elif len(vlnv_parts) == 3:
@@ -69,6 +69,8 @@ class Vlnv:
             self.version = ""
         # Full vlnv
         elif len(vlnv_parts) == 4:
+            raise SyntaxError(f"Illegal core name '{s}'")
+        else:
             self.vendor = vlnv_parts[0]
             self.library = vlnv_parts[1]
             self.name = vlnv_parts[2]
@@ -78,8 +80,6 @@ class Vlnv:
                 self.version = "-".join(sl)
             else:
                 self.version = vlnv_parts[3]
-        else:
-            raise SyntaxError(f"Illegal core name '{s}'")
 
         if self.version or (self.revision > 0):
             if not self.relation:
