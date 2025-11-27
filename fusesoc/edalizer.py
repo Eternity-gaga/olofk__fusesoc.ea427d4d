@@ -223,12 +223,6 @@ class Edalizer:
             snippet["parameters"] = core.get_parameters(_flags, parameters)
             merge_dict(parameters, snippet["parameters"])
 
-            # Extract tool options
-            if self.flags.get("tool"):
-                snippet["tool_options"] = {
-                    self.flags["tool"]: core.get_tool_options(_flags)
-                }
-
             # Extract EDAM filters
             snippet["filters"] = core.get_filters(_flags)
 
@@ -275,18 +269,6 @@ class Edalizer:
                         "libs": _vpi["libs"],
                     }
                 )
-
-            if hasattr(core, "pos"):
-                if core.pos == "first":
-                    first_snippets.append(snippet)
-                elif core.pos == "last":
-                    last_snippets.append(snippet)
-                elif core.pos == "prepend" and len(snippets) > 0:
-                    snippets.insert(len(snippets) - 1, snippet)
-                else:
-                    snippets.append(snippet)
-            else:
-                snippets.append(snippet)
 
         top_core = self.resolved_cores[-1]
         self.edam = {
