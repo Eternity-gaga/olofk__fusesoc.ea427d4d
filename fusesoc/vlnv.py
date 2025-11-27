@@ -100,13 +100,13 @@ class Vlnv:
         self.sanitized_name = str(self).lstrip(":").replace(":", "_")
 
     def __str__(self):
-        revision = ""
+        """TODO: Implement this function"""
+        components = [self.vendor, self.library, self.name]
+        version_str = self.version
         if self.revision > 0:
-            revision = "-r" + str(self.revision)
-
-        return "{}:{}:{}:{}{}".format(
-            self.vendor, self.library, self.name, self.version, revision
-        )
+            version_str += f"-r{self.revision}"
+        components.append(version_str)
+        return ":".join(components)
 
     def __hash__(self):
         return hash(str(self))
