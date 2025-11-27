@@ -25,7 +25,7 @@ class Config:
             )
             config_files = [
                 "/etc/fusesoc/fusesoc.conf",
-                str(Path(xdg_config_home) / "fusesoc" / "fusesoc.conf"),
+                str(Path(xdg_config_home) / "fusesoc.conf"),
                 "fusesoc.conf",
             ]
         else:
