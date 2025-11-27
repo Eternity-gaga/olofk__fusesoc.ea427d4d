@@ -177,12 +177,6 @@ class Edalizer:
             else:
                 files_root = core.files_root
 
-            # Add copyto files
-            for file in core.get_files(_flags):
-                if file.get("copyto"):
-                    src = os.path.join(files_root, file["name"])
-                    self._copyto(src, file.get("copyto"))
-
     def _copyto(self, src, name):
         dst = os.path.join(self.work_root, name)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
