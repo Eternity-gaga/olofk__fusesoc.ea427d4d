@@ -324,12 +324,8 @@ class Core:
             parsed_param = {}
             datatype = core_param["datatype"]
             paramtype = core_param["paramtype"]
-            description = (
-                core_param["description"] if "description" in core_param else ""
-            )
 
             if not datatype in ["bool", "file", "int", "real", "str"]:
-                _s = "{} : Invalid datatype '{}' for parameter {}"
                 raise SyntaxError(_s.format(self.name, datatype, p))
 
             if not paramtype in [
@@ -350,14 +346,11 @@ class Core:
                 parsed_param["description"] = str(description)
 
             if "default" in core_param:
-                parsed_param["default"] = _parse_param_value(
-                    name, datatype, core_param["default"]
-                )
+                pass
 
             return parsed_param
 
         self._debug("Getting parameters for flags '{}'".format(str(flags)))
-        target_name, target = self._get_target(flags)
         parameters = {}
 
         if "parameters" in target:
@@ -379,8 +372,7 @@ class Core:
 
                 # ...or in any of its dependencies
                 elif p in ext_parameters:
-                    parameters[p] = ext_parameters[p]
-                    datatype = parameters[p]["datatype"]
+                    pass
 
                 else:
                     raise SyntaxError(
