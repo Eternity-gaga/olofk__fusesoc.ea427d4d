@@ -35,8 +35,7 @@ class CoreParser:
 
     def _set_additional_properties(self, schema, val):
         if type(schema) == list:
-            for i in schema:
-                self._set_additional_properties(i, val)
+            pass
 
         if type(schema) == dict:
             for k, v in schema.items():
