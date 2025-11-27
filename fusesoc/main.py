@@ -182,10 +182,8 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
-    cores = fs.get_cores()
     print("\nAvailable cores:\n")
     if not cores:
-        cores_root = fs.get_libraries()
         if cores_root:
             logger.error("No cores found in any library")
         else:
