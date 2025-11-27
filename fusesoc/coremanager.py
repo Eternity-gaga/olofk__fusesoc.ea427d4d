@@ -218,13 +218,6 @@ class CoreDB:
         pool.add_repository(installed_repository)
         solver = DependencySolver(pool, [repo], installed_repository)
 
-        try:
-            transaction = solver.solve(request)
-        except SatisfiabilityError as e:
-            raise DependencyError(top_core.name, msg=e.unsat.to_string(pool))
-        except NoPackageFound as e:
-            raise DependencyError(top_core.name)
-
         virtual_selection = {}
         objdict = {}
         if len(transaction.operations) > 1:
