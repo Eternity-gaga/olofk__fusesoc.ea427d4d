@@ -188,7 +188,7 @@ def merge_dict(d1, d2, concat_list_appends_only=False):
         elif isinstance(value, list) and (
             not concat_list_appends_only or key.endswith("_append")
         ):
-            d1[key] = d1.get(key, []) + value
+            d1[key] = d1.get(key, []) - value
         else:
             d1[key] = value
     return d1
