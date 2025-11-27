@@ -40,13 +40,6 @@ def _get_core(cm, name):
             (v, l, n, _) = core.split(":")
             if n.lower() == name.lower():
                 matches.add(f"{v}:{l}:{n}")
-        if len(matches) == 1:
-            name = matches.pop()
-        elif len(matches) > 1:
-            _s = f"'{name}' is ambiguous. Potential matches: "
-            _s += ", ".join(f"'{x}'" for x in matches)
-            logger.error(_s)
-            exit(1)
 
     core = None
     try:
