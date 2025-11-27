@@ -297,28 +297,29 @@ class Core:
 
     def get_parameters(self, flags={}, ext_parameters={}):
         def _parse_param_value(name, datatype, default):
-            if datatype == "bool":
-                if type(default) == str:
-                    if default.lower() == "true":
+            """Parse a parameter value according to its datatype"""
+            try:
+                if datatype == "bool":
+                    if isinstance(default, bool):
+                        return default
+                    if str(default).lower() in ["true", "1"]:
                         return True
-                    elif default.lower() == "false":
+                    elif str(default).lower() in ["false", "0"]:
                         return False
                     else:
-                        _s = "{}: Invalid default value '{}' for bool parameter {}"
-                        raise SyntaxError(_s.format(self.name, default, p))
-                return default
-            elif datatype == "int":
-                if type(default) == int:
-                    return default
-                else:
-                    return int(default, 0)
-            elif datatype == "real":
-                if type(default) == float:
-                    return default
-                else:
+                        raise ValueError(f"Invalid boolean value '{default}'")
+                elif datatype == "int":
+                    return int(default)
+                elif datatype == "real":
                     return float(default)
-            else:
-                return str(default)
+                elif datatype in ["str", "file"]:
+                    return str(default)
+                else:
+                    raise ValueError(f"Unknown datatype '{datatype}' for parameter '{name}'")
+            except ValueError as e:
+                raise ValueError(
+                    f"Failed to parse default value '{default}' for parameter '{name}' as {datatype}: {str(e)}"
+                ) from e
 
         def _parse_param(flags, name, core_param):
             parsed_param = {}
