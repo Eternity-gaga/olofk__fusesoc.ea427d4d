@@ -67,15 +67,6 @@ class Config:
             except configparser.NoOptionError:
                 location = os.path.join(self.library_root, name)
 
-            try:
-                auto_sync = self._cp.getboolean(section, "auto-sync")
-            except configparser.NoOptionError:
-                auto_sync = True
-            except ValueError as e:
-                _s = "Error parsing auto-sync '{}'. Ignoring library '{}'"
-                logger.warning(_s.format(str(e), name))
-                continue
-
             sync_uri = self._cp.get(section, "sync-uri", fallback=None)
             sync_version = self._cp.get(section, "sync-version", fallback=None)
             sync_type = self._cp.get(section, "sync-type", fallback=None)
