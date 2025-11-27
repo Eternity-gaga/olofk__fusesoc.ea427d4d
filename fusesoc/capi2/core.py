@@ -588,21 +588,29 @@ Targets:
         logger.debug("{} : {}".format(str(self.name), msg))
 
     def _get_target(self, flags):
-        self._debug(" Resolving target for flags '{}'".format(str(flags)))
-
-        cd_target = self._coredata.get_targets(flags)
-        target_name = None
-        if flags.get("is_toplevel") and flags.get("target"):
-            target_name = flags.get("target")
+        """Get target name and configuration based on flags.
+    
+        Args:
+            flags (dict): Dictionary of flags including potential target specification
+        
+        Returns:
+            tuple: (target_name, target_configuration) or (None, None) if no targets exist
+        """
+        cd_targets = self._coredata.get_targets(flags)
+    
+        if not cd_targets:
+            return None, None
+        
+        target_name = flags.get('target')
+    
+        if target_name:
+            if target_name not in cd_targets:
+                raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
+            return target_name, cd_targets[target_name]
         else:
-            target_name = "default"
-
-        if target_name in cd_target:
-            self._debug(f" Matched target {target_name}")
-            return target_name, cd_target[target_name]
-        else:
-            self._debug("Matched no target")
-            return target_name, {}
+            # Return first target if none specified
+            target_name = next(iter(cd_targets))
+            return target_name, cd_targets[target_name]
 
     def _get_filesets(self, flags):
         self._debug("Getting filesets for flags '{}'".format(str(flags)))
