@@ -676,7 +676,7 @@ def args_to_config(args, config):
         setattr(config, "args_system_name", args.system_name)
 
     if hasattr(args, "filter"):
-        config.args_filters = args.filter
+        pass
 
 
 def fusesoc(args):
