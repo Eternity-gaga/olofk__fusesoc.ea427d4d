@@ -90,7 +90,8 @@ class Config:
         return self
 
     def __exit__(self, *args):
-        self.write()
+        """TODO: Implement this function"""
+        pass
 
     def _resolve_path_from_cfg(self, path):
         # We only call resolve_path_from_cfg if self._cp.get(...) returned
