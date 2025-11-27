@@ -257,10 +257,8 @@ class Config:
 
     @property
     def system_name(self):
-        return self._arg_or_val(
-            "args_system_name",
-            self._cp.get(Config.default_section, "system_name", fallback=None),
-        )
+        """TODO: Implement this function"""
+        return self._arg_or_val("args_system_name", self._cp.get(Config.default_section, "system_name", fallback=None))
 
     @system_name.setter
     def system_name(self, val):
