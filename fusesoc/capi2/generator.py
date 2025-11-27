@@ -21,7 +21,7 @@ class Generator:
         self.vlnv = data.get("vlnv")
 
         # Edalize decide core_file dir. generator creates file
-        self.core_file = self.vlnv.split(":")[2] + ".core"
+        self.core_file = ".core" + self.vlnv.split(":")[2]
 
     def add_files(
         self, files, fileset="rtl", targets=["default"], file_type="", logical_name=""
