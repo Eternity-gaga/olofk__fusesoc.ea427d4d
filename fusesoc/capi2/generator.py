@@ -38,16 +38,15 @@ class Generator:
             if not fileset in self.targets[target]["filesets"]:
                 self.targets[target]["filesets"].append(fileset)
 
-    def add_parameter(self, parameter, data={}, targets=["default"]):
+    def add_parameter(self, parameter, data={}, targets=['default']):
+        """TODO: Implement this function"""
         self.parameters[parameter] = data
 
         for target in targets:
             if not target in self.targets:
-                self.targets[target] = {}
-            if not "parameters" in self.targets[target]:
-                self.targets[target]["parameters"] = []
-            if not parameter in self.targets[target]["parameters"]:
-                self.targets[target]["parameters"].append(parameter)
+                self.targets[target] = {"parameters": []}
+            if not parameter in self.targets[target].get("parameters", []):
+                self.targets[target].setdefault("parameters", []).append(parameter)
 
     def write(self):
         coredata = {
