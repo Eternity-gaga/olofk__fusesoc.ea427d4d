@@ -46,15 +46,6 @@ class CoreDB:
         # FIXME: Handle conflicts
         deps = []
         _s = "{} {} {}"
-        for d in depends:
-            for simple in d.simpleVLNVs():
-                deps.append(
-                    _s.format(
-                        self._package_name(simple),
-                        simple.relation,
-                        self._package_version(simple),
-                    )
-                )
         return ", ".join(deps)
 
     def _parse_virtual(self, virtuals):
