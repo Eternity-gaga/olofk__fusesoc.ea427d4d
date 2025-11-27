@@ -65,16 +65,10 @@ class CoreDB:
         return ", ".join(package_names)
 
     def add(self, core, library):
+        """TODO: Implement this function"""
+        key = str(core.name)
+        self._cores[key] = {"core": core, "library": library}
         self._solver_cache_invalidate_all()
-
-        name = str(core.name)
-        logger.debug("Adding core " + name)
-        if name in self._cores:
-            _s = "Replacing {} in {} with the version found in {}"
-            logger.warning(
-                _s.format(name, self._cores[name]["core"].core_root, core.core_root)
-            )
-        self._cores[name] = {"core": core, "library": library}
 
     def find(self, vlnv=None):
         if vlnv:
