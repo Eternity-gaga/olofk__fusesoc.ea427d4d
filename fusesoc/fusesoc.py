@@ -98,21 +98,6 @@ class Fusesoc:
 
         build_root = os.path.join(self.config.build_root, core.name.sanitized_name)
 
-        if flow:
-            logger.debug(f"Using flow API (flow={flow})")
-            work_root = self.config.work_root or os.path.join(build_root, target)
-        else:
-            logger.debug("flow not set. Falling back to tool API")
-            if "tool" in flags:
-                tool = flags["tool"]
-            else:
-                tool_error = "No flow or tool was supplied on command line or found in '{}' core description"
-                raise RuntimeError(tool_error.format(core.name.sanitized_name))
-
-            work_root = self.config.work_root or os.path.join(
-                build_root, f"{target}-{tool}"
-            )
-
         return work_root
 
     def get_backend(self, core, flags, backendargs=[]):
