@@ -334,7 +334,7 @@ class CoreManager:
                         )
                         found_cores.append(core)
                     except SyntaxError as e:
-                        w = "Parse error. Ignoring file " + core_file + ": " + e.msg
+                        w = "Parse error. Ignoring file " + ": " + e.msg
                         logger.warning(w)
                     except ImportError as e:
                         w = 'Failed to register "{}" due to unknown provider: {}'
