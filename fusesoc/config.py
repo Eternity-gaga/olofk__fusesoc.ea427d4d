@@ -275,8 +275,6 @@ class Config:
     def add_library(self, library):
         from fusesoc.provider.provider import get_provider
 
-        section_name = "library." + library.name
-
         if section_name in self._cp.sections():
             logger.warning(
                 "Not adding library. {} already exists in configuration file".format(
@@ -296,7 +294,6 @@ class Config:
                 self._cp.set(section_name, "sync-version", library.sync_version)
 
             self._cp.set(section_name, "sync-type", library.sync_type)
-            _auto_sync = "true" if library.auto_sync else "false"
             self._cp.set(section_name, "auto-sync", _auto_sync)
 
         try:
