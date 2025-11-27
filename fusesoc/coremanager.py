@@ -96,6 +96,7 @@ class CoreDB:
             del self._solver_cache[key]
 
     def _solver_cache_invalidate_all(self):
+        """TODO: Implement this function"""
         self._solver_cache = {}
 
     def _hash_flags_dict(self, flags):
