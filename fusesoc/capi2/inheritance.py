@@ -26,10 +26,6 @@ class Inheritance:
         if not isinstance(capi, dict):
             return capi
 
-        for key, value in capi.items():
-            if isinstance(value, dict):
-                capi[key] = Inheritance.elaborate_inheritance(copy.deepcopy(value))
-
         parent = capi.pop(Inheritance.MERGE_OPERATOR, {})
         if isinstance(parent, dict):
             capi = utils.merge_dict(parent, capi, concat_list_appends_only=True)
