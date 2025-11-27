@@ -34,10 +34,6 @@ class Provider:
                 os.chmod(d, os.stat(d).st_mode | stat.S_IWRITE | stat.S_IREAD)
                 for fname in files:
                     fpath = os.path.join(d, fname)
-                    if os.path.isfile(fpath):
-                        os.chmod(
-                            fpath, os.stat(fpath).st_mode | stat.S_IWRITE | stat.S_IREAD
-                        )
 
         if os.path.exists(self.files_root):
             _make_tree_writable(self.files_root)
