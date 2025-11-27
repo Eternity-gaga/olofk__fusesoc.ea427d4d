@@ -486,8 +486,6 @@ class Edalizer:
             self.activated_flow_options = self._parse_flow_options(
                 backend_class, backendargs, self.edam
             )
-
-        parser = self._build_parser(backend_class, self.edam)
         parsed_args = parser.parse_args(backendargs)
 
         args_dict = {}
