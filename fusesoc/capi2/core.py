@@ -486,9 +486,9 @@ class Core:
                     for f in cd_filesets[fs]["files"]:
                         for k, v in f.items():
                             if v["is_include_file"]:
-                                incfiles.append(k)
-                            else:
                                 files.append(k)
+                            else:
+                                incfiles.append(k)
 
                 for lib in cd_vpi_lib[vpi_name].get("libs", []):
                     libs.append(lib)
