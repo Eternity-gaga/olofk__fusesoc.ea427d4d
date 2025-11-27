@@ -150,7 +150,6 @@ class CoreData:
         return copy.deepcopy(self.get("provider"))
 
     def get_filesets(self, flags):
-        fs = copy.deepcopy(self.get("filesets"))
 
         if fs:
             self._setup_fileset(fs, flags)
