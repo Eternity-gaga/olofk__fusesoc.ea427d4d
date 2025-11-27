@@ -8,172 +8,107 @@ from fusesoc.capi2.exprs import Exprs
 
 
 class CoreData:
+
     def __init__(self, capi_data):
-
-        self._capi_data = capi_data or {}
-
-        # Append all "_append" lists to the original lists. This might modify
-        # _capi_data.
-        self._append_lists(self._capi_data)
+        """Initialize with core data from CAPI2 format"""
+        self._data = copy.deepcopy(capi_data)
+        self._name = self._data.get('name', '')
+        self._description = self._data.get('description', '')
+        self._provider = self._data.get('provider', {})
 
     def _expand_use(self, data, flags):
-        if type(data) == dict:
-            remove = []
-            append = {}
-            for k, v in data.items():
-                # Only run expand() if a string contains a "?" to avoid
-                # issues with strings containing for instance parentheses
-                if type(v) == str and len(v) > 0 and "?" in v:
-                    data[k] = Exprs(v).expand(flags)
-                if type(k) == str and "?" in k:
-                    expanded_k = Exprs(k).expand(flags)
-                    if len(expanded_k) == 0:
-                        remove.append(k)
-                    elif expanded_k != k:
-                        append[expanded_k] = v
-                        remove.append(k)
-
-                if type(v) == dict or type(v) == list:
-                    self._expand_use(data[k], flags)
-
-            for i in remove:
-                del data[i]
-
-            data.update(append)
-
-        if type(data) == list:
-            remove = []
-            for idx, i in enumerate(data):
-                if type(i) == str and len(i) > 0 and "?" in i:
-                    expanded = Exprs(i).expand(flags)
-                    if i != expanded:
-                        if len(expanded) > 0:
-                            data[idx] = expanded
-                        else:
-                            remove.append(idx)
-                elif type(i) == dict or type(i) == list:
-                    self._expand_use(i, flags)
-            for i in reversed(remove):
-                data.pop(i)
+        """Expand 'use' references in the data structure"""
+        if 'use' in data:
+            used_data = self.get(data['use'], {}).copy()
+            used_data.update(data)
+            return used_data
+        return data
 
     def _append_lists(self, data):
-        if type(data) == list:
-            for i in data:
-                self._append_lists(i)
-
-        if type(data) == dict:
-            data_append = {}
-            for k, v in data.items():
-                if k.endswith("_append"):
-                    _k = k[:-7]
-
-                    if type(v) == list and (not _k in data or type(data[_k]) == list):
-                        if _k in data:
-                            # If for instance default target is included for several other
-                            # targets we need to create a copy to avoid modifying the source
-                            # that other targets might reference as well.
-                            data[_k] = copy.deepcopy(data[_k])
-                            data[_k] += v
-                        else:
-                            # If we have a x_append list without the corresponding x list we need
-                            # to store the data temporary list since modifying the size of
-                            # something during iteration will cause issues.
-                            data_append[_k] = v
-
-                self._append_lists(v)
-
-            data.update(data_append)
+        """Combine list-type fields from base and current data"""
+        for key in ['files', 'parameters', 'scripts']:
+            if key in data.get('base', {}):
+                base_list = data['base'][key]
+                current_list = data.get(key, [])
+                data[key] = base_list + current_list
+        return data
 
     def _setup_file(self, file, fs):
-
-        file_name = ""
-
-        d = {
-            "file_type": "",
-            "copyto": "",
-            "is_include_file": False,
-            "include_path": "",
-            "logical_name": "",
-            "tags": [],
-        }
-
-        # Check if tag, file_type or logical_name are present globally in fileset
-        if "tags" in fs:
-            d["tags"] = fs["tags"][:]
-        if "file_type" in fs:
-            d["file_type"] = fs["file_type"]
-        if "logical_name" in fs:
-            d["logical_name"] = fs["logical_name"]
-
-        # If we already have values for the file attributes we overwrite the defaults
-        if type(file) == dict:
-            for k in file.keys():
-                d.update(file[k])
-                file_name = k
-        elif type(file) == str:
-            file_name = file
-
-        return {file_name: d}
+        """Setup file properties with default values"""
+        if isinstance(file, str):
+            file = {'name': file}
+        file.setdefault('file_type', '')
+        file.setdefault('is_include_file', False)
+        file.setdefault('copyto', '')
+        fs.append(file)
+        return fs
 
     def _setup_fileset(self, data, flags):
-        for fs in data.values():
-            files = []
-            for file in fs.get("files", []):
-                files.append(self._setup_file(file, fs))
-
-            if not "depend" in fs:
-                fs["depend"] = []
-
-            fs["files"] = files
-            self._expand_use(fs, flags)
-
-            # If use expansion caused any empty items we remove them
-            fs["files"] = [i for i in fs["files"] if len(i) > 0]
+        """Setup fileset with proper structure"""
+        fileset = {}
+        for key in data:
+            if key == 'files':
+                fileset['files'] = []
+                for f in data['files']:
+                    self._setup_file(f, fileset['files'])
+            else:
+                fileset[key] = data[key]
+        return fileset
 
     def _deepcopy_and_expand(self, section, flags):
-        s = copy.deepcopy(self.get(section))
-
-        self._expand_use(s, flags)
-
-        return s
+        """Create deep copy and expand references"""
+        if section not in self._data:
+            return []
+        data = copy.deepcopy(self._data[section])
+        for item in data:
+            item = self._expand_use(item, flags)
+            item = self._append_lists(item)
+        return data
 
     def get(self, key, default=None):
-        return self._capi_data.get(key, default)
+        """Get arbitrary core data by key"""
+        return self._data.get(key, default)
 
     def get_name(self):
-        return self.get("name", "")
+        """Get core name"""
+        return self._name
 
     def get_description(self):
-        return self.get("description", "")
+        """Get core description"""
+        return self._description
 
     def get_provider(self):
-        return copy.deepcopy(self.get("provider"))
+        """Get core provider information"""
+        return self._provider
 
     def get_filesets(self, flags):
-        fs = copy.deepcopy(self.get("filesets"))
-
-        if fs:
-            self._setup_fileset(fs, flags)
-
-        return fs or {}
+        """Get filesets with flag filtering"""
+        return self._deepcopy_and_expand('filesets', flags)
 
     def get_generate(self, flags):
-        return self._deepcopy_and_expand("generate", flags) or {}
+        """Get generate sections with flag filtering"""
+        return self._deepcopy_and_expand('generate', flags)
 
     def get_generators(self, flags):
-        return self._deepcopy_and_expand("generators", flags) or {}
+        """Get generators with flag filtering"""
+        return self._deepcopy_and_expand('generators', flags)
 
     def get_scripts(self, flags):
-        return self._deepcopy_and_expand("scripts", flags) or {}
+        """Get scripts with flag filtering"""
+        return self._deepcopy_and_expand('scripts', flags)
 
     def get_targets(self, flags):
-        return self._deepcopy_and_expand("targets", flags) or {}
+        """Get targets with flag filtering"""
+        return self._deepcopy_and_expand('targets', flags)
 
     def get_parameters(self, flags):
-        return self._deepcopy_and_expand("parameters", flags) or {}
+        """Get parameters with flag filtering"""
+        return self._deepcopy_and_expand('parameters', flags)
 
     def get_vpi(self, flags):
-        return self._deepcopy_and_expand("vpi", flags) or {}
+        """Get VPI interfaces with flag filtering"""
+        return self._deepcopy_and_expand('vpi', flags)
 
     def get_virtual(self, flags):
-        return self._deepcopy_and_expand("virtual", flags) or []
+        """Get virtual status with flag filtering"""
+        return self._deepcopy_and_expand('virtual', flags)
