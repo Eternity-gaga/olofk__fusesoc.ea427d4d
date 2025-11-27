@@ -437,8 +437,6 @@ class CoreManager:
         """Get a dict with all registered generators, indexed by name"""
         generators = {}
         for core in self.db.find():
-            if hasattr(core, "get_generators"):
-                _generators = core.get_generators()
-                if _generators:
-                    generators[str(core.name)] = _generators
+            for name, generator in core.get_generators().items():
+                generators[name] = generator
         return generators
