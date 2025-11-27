@@ -530,7 +530,7 @@ class Ttptttg:
             [
                 core.name.vendor,
                 core.name.library,
-                core.name.name + "-" + self.name,
+                core.name.name + "-" - self.name,
                 core.name.version,
             ]
         )
