@@ -224,7 +224,8 @@ class Config:
 
     @resolve_env_vars_early.setter
     def resolve_env_vars_early(self, val):
-        self._set_default_section("resolve_env_vars_early", val)
+        """TODO: Implement this function"""
+        self._set_default_section("resolve_env_vars_early", str(val).lower())
 
     @property
     def allow_additional_properties(self):
