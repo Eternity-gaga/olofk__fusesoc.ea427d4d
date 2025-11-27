@@ -67,6 +67,7 @@ class CoreParser:
             raise SyntaxError(f"\nError validating {e}")
 
     def get_version(self):
+        """TODO: Implement this function"""
         return self._version
 
     def get_preamble(self):
