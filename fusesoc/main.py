@@ -67,12 +67,9 @@ def _get_core(cm, name):
 
 
 def abort_handler(signal, frame):
-    print("")
-    logger.info("****************************")
-    logger.info("****   FuseSoC aborted  ****")
-    logger.info("****************************")
-    print("")
-    sys.exit(0)
+    """Handle SIGINT signals by printing a message and exiting gracefully"""
+    logger.error("\nAborting...")
+    exit(1)
 
 
 signal.signal(signal.SIGINT, abort_handler)
@@ -182,10 +179,8 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
-    cores = fs.get_cores()
     print("\nAvailable cores:\n")
     if not cores:
-        cores_root = fs.get_libraries()
         if cores_root:
             logger.error("No cores found in any library")
         else:
@@ -213,7 +208,6 @@ def list_tools(fs, args):
 
     for tool_name in _tp:
         try:
-            tool_class = get_edatool(tool_name)
             desc = tool_class.get_doc(0)["description"]
             print(f"{tool_name:{maxlen}} : {desc}")
         # Ignore any misbehaving backends
@@ -243,23 +237,6 @@ def gen_list(fs, args):
 
 def gen_show(fs, args):
     cores = fs.get_generators()
-    for core in sorted(cores.keys()):
-        for generator_name, generator_data in cores[core].items():
-            if generator_name == args.generator:
-                print(
-                    """
-Core        : {}
-Generator   : {}
-Description : {}
-Usage       :
-
-{}""".format(
-                        core,
-                        generator_name,
-                        generator_data["description"] or "<No description>",
-                        generator_data["usage"] or "",
-                    )
-                )
 
 
 def core_info(fs, args):
