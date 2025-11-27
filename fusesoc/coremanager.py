@@ -343,42 +343,32 @@ class CoreManager:
                         logger.warning(e)
         return found_cores
 
-    def _detect_capi_version(self, core_file) -> int:
+    def _detect_capi_version(self, core_file) ->int:
         """Detect the CAPI version in a .core file
 
         Returns:
             Version of the core file (1 or 2)
         """
+        import yaml
+    
         try:
-            with open(core_file) as f:
-                l = f.readline().split()
-                if l:
-                    first_line = l[0]
-                else:
-                    first_line = ""
-                if first_line == "CAPI=1":
-                    return 1
-                elif first_line == "CAPI=2:":
-                    return 2
-                else:
-                    error_msg = (
-                        "The first line of the core file {} must be "
-                        ' "CAPI=1" or "CAPI=2:".'.format(core_file)
-                    )
-                    error_msg += '  The first line of this core file is "{}".'.format(
-                        first_line
-                    )
-                    if first_line == "CAPI=2":
-                        error_msg += "  Just add a colon on the end!"
-                    logger.warning(error_msg)
-                    raise ValueError(
-                        "Unable to determine CAPI version from core file {}.".format(
-                            core_file
-                        )
-                    )
-        except Exception as error:
-            error_msg = f"Unable to determine CAPI version from core file {core_file}"
-            logger.warning(error_msg)
+            with open(core_file, 'r') as f:
+                try:
+                    data = yaml.safe_load(f)
+                    if not data or not isinstance(data, dict):
+                        return -1
+                
+                    # Check for CAPI2 format - has top-level 'name' key
+                    if 'name' in data:
+                        return 2
+                    # Check for CAPI1 format - has top-level 'CAPI' key
+                    elif 'CAPI' in data:
+                        return 1
+                    else:
+                        return -1
+                except yaml.YAMLError:
+                    return -1
+        except (IOError, OSError):
             return -1
 
     def _load_cores(self, library, ignored_dirs):
