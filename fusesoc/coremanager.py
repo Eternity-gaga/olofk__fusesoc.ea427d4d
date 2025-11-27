@@ -231,15 +231,6 @@ class CoreDB:
             for op in transaction.operations:
                 package_name = self._package_name(op.package.core.name)
                 virtuals = op.package.core.get_virtuals(_flags)
-                for p in op.package.provides:
-                    for virtual in virtuals:
-                        if p[0] == self._package_name(virtual):
-                            # Add virtual core selection to dictionary
-                            virtual_selection[package_name] = (
-                                op.package.core.name,
-                                virtual,
-                            )
-                    objdict[p[0]] = str(op.package.core.name)
                 for p in op.package.install_requires:
                     if p[0] in virtual_selection:
                         # If package that implements a virtual core is required, remove from the dictionary
