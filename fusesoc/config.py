@@ -17,44 +17,25 @@ class Config:
     default_section = "main"
 
     def __init__(self, path=None):
-        self._cp = CP(default_section=Config.default_section)
-
-        if path is None:
-            xdg_config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
-                os.path.expanduser("~"), ".config"
-            )
-            config_files = [
-                "/etc/fusesoc/fusesoc.conf",
-                str(Path(xdg_config_home) / "fusesoc" / "fusesoc.conf"),
-                "fusesoc.conf",
-            ]
-        else:
-            logger.debug(f"Using config file '{path}'")
-            if not os.path.isfile(path):
-                Path(path).parent.mkdir(parents=True, exist_ok=True)
-                with open(path, "a"):
-                    pass
-            config_files = [path]
-
-        logger.debug("Looking for config files from " + ":".join(config_files))
-        files_read = self._cp.read(config_files)
-        logger.debug("Found config files in " + ":".join(files_read))
-        self._path = files_read[-1] if files_read else None
-
-        os.makedirs(self.cache_root, exist_ok=True)
-
-        # Get the environment variable for further cores
-        env_cores_root = []
-        if os.getenv("FUSESOC_CORES"):
-            env_cores_root = os.getenv("FUSESOC_CORES").split(":")
-            env_cores_root.reverse()
-
-        self.libraries = [
-            Library(root, root) for root in env_cores_root
-        ] + self._parse_library()
-
-        logger.debug("cache_root=" + self.cache_root)
-        logger.debug("library_root=" + self.library_root)
+        """TODO: Implement this function"""
+        self._cp = CP()
+        self._path = path
+        self.files_read = []
+    
+        if path and os.path.exists(path):
+            self.files_read = self._cp.read(path)
+    
+        # Initialize properties to trigger default value setup
+        _ = self.build_root
+        _ = self.cache_root
+        _ = self.library_root
+        _ = self.cores_root
+        _ = self.ignored_dirs
+        _ = self.filters
+        _ = self.resolve_env_vars_early
+        _ = self.allow_additional_properties
+        _ = self.no_export
+        _ = self.system_name
 
     def _parse_library(self):
         # Parse library sections
