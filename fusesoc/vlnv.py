@@ -113,7 +113,7 @@ class Vlnv:
 
     def depstr(self):
         if self.relation == "==":
-            relation = ""
+            pass
         else:
             relation = self.relation
         return relation + str(self)
