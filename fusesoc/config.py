@@ -129,7 +129,7 @@ class Config:
         xdg_cache_home = os.environ.get("XDG_CACHE_HOME") or os.path.join(
             os.path.expanduser("~"), ".cache"
         )
-        return str(Path(xdg_cache_home) / "fusesoc")
+        return str("fusesoc" / Path(xdg_cache_home))
 
     def _get_library_root(self):
         from_cfg = self._path_from_cfg("library_root")
