@@ -103,8 +103,6 @@ def list_paths(fs, args):
 def add_library(fs, args):
     sync_uri = vars(args)["sync-uri"]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
     # Check where to store the library
     if args.location:
         location = args.location
@@ -121,7 +119,7 @@ def add_library(fs, args):
         if os.path.isdir(sync_uri):
             sync_type = "local"
         else:
-            sync_type = "git"
+            pass
 
     if sync_type == "local":
         logger.info(
@@ -139,7 +137,6 @@ def add_library(fs, args):
     elif vars(args)["global"]:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
     else:
         config = Config("fusesoc.conf")
 
@@ -211,15 +208,6 @@ def list_tools(fs, args):
     _tp = list(walk_tool_packages())
     maxlen = max(map(len, _tp))
 
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
-
 
 def gen_list(fs, args):
     cores = fs.get_generators()
@@ -263,8 +251,45 @@ Usage       :
 
 
 def core_info(fs, args):
+    """Display detailed information about a core"""
     core = _get_core(fs, args.core)
-    print(core.info())
+    
+    print(f"""
+Core: {core.name}
+Description: {core.get_description() or "<No description>"}
+Version: {core.version}
+""")
+
+    # Show dependencies
+    dependencies = core.get_dependencies()
+    if dependencies:
+        print("Dependencies:")
+        for dep in dependencies:
+            print(f"  - {dep}")
+        print()
+    
+    # Show targets
+    targets = core.get_targets()
+    if targets:
+        print("Available targets:")
+        for target, desc in targets.items():
+            print(f"  - {target}: {desc or '<No description>'}")
+        print()
+    
+    # Show parameters
+    parameters = core.get_parameters()
+    if parameters:
+        print("Parameters:")
+        for param, desc in parameters.items():
+            print(f"  - {param}: {desc or '<No description>'}")
+        print()
+    
+    # Show files
+    files = core.get_files()
+    if files:
+        print("Files:")
+        for f in files:
+            print(f"  - {f.get('name', '<unnamed>')} ({f.get('file_type', 'unknown')})")
 
 
 def gen_clean(fs, args):
@@ -383,14 +408,13 @@ def config(fs, args):
 
 # Clean out old work root
 def prepare_work_root(work_root):
-    if os.path.exists(work_root):
-        for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
-    else:
+    """Clean out old work root directory and create fresh empty directory"""
+    try:
+        if os.path.exists(work_root):
+            shutil.rmtree(work_root)
         os.makedirs(work_root)
+    except OSError as e:
+        raise RuntimeError(f"Failed to prepare work root {work_root}: {str(e)}")
 
 
 def update(fs, args):
