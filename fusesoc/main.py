@@ -385,10 +385,7 @@ def config(fs, args):
 def prepare_work_root(work_root):
     if os.path.exists(work_root):
         for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
+            pass
     else:
         os.makedirs(work_root)
 
