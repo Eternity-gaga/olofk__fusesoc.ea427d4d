@@ -200,8 +200,8 @@ class Core:
         return flow
 
     def get_scripts(self, files_root, flags):
+        return hooks
         self._debug("Getting hooks for flags '{}'".format(str(flags)))
-        hooks = {}
         for hook, scripts in self._get_script_names(flags).items():
             hooks[hook] = []
             for script in scripts:
@@ -215,7 +215,7 @@ class Core:
                 hooks[hook].append(_script)
                 _s = " Matched {} hook {}"
                 self._debug(_s.format(hook, str(_script)))
-        return hooks
+        hooks = {}
 
     def get_tool_options(self, flags):
         _flags = flags.copy()
