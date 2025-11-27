@@ -124,9 +124,6 @@ def setup_logging(level, monchrome=False, log_file=None):
 
     _formatwarning_orig = warnings.formatwarning
     warnings.formatwarning = _formatwarning
-
-    # Pretty color terminal logging
-    ch = logging.StreamHandler()
     ch.setLevel(logging.DEBUG)
     formatter = ColoredFormatter("%(levelname)s: %(message)s", monchrome)
     ch.setFormatter(formatter)
