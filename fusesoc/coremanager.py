@@ -127,17 +127,6 @@ class CoreDB:
         for core_data in self._cores.values():
             core = core_data["core"]
             _virtuals = core.get_virtuals()
-            for virtual in _virtuals:
-                for simple in virtual.simpleVLNVs():
-                    virtual_pkg = self._package_name(simple)
-                    # FIXME: The real package should include version info
-                    real_pkg = self._package_name(core.name)
-                    virtual_set = virtual_map.setdefault(virtual_pkg, set())
-                    virtual_set.add(real_pkg)
-        for virtual_pkg, virtual_set in virtual_map.items():
-            for real_pkg in virtual_set:
-                conflict_set = conflict_map.setdefault(real_pkg, set())
-                conflict_set |= virtual_set
         for real_pkg, conflict_set in conflict_map.items():
             conflict_set.remove(real_pkg)
         return conflict_map
