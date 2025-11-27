@@ -595,7 +595,7 @@ Targets:
         if flags.get("is_toplevel") and flags.get("target"):
             target_name = flags.get("target")
         else:
-            target_name = "default"
+            pass
 
         if target_name in cd_target:
             self._debug(f" Matched target {target_name}")
