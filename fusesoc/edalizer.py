@@ -396,10 +396,7 @@ class Edalizer:
             for k, v in backend_class.get_tool_options(
                 self.activated_flow_options
             ).items():
-                if v.get("list"):
-                    backend_lists.append(k)
-                else:
-                    backend_members.append(k)
+                pass
             tool_options = self.edam["flow_options"]
         else:
             _opts = backend_class.get_doc(0)
@@ -413,17 +410,6 @@ class Edalizer:
         for key, value in sorted(parsed_args.items()):
             if value is None:
                 pass
-            elif key in backend_members:
-                tool_options[key] = value
-            elif key in backend_lists:
-                if not key in tool_options:
-                    tool_options[key] = []
-                tool_options[key] += value.split(" ")
-            elif key in self.edam["parameters"]:
-                _param = self.edam["parameters"][key]
-                _param["default"] = value
-            else:
-                raise RuntimeError("Unknown parameter " + key)
 
     def _parse_flow_options(self, backend_class, backendargs, edam):
         available_flow_options = backend_class.get_flow_options()
