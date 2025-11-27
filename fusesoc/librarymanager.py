@@ -43,67 +43,65 @@ class Library:
         self.auto_sync = auto_sync
 
     def update(self, force=False):
-        def l(s):
-            return self.name + " : " + s
-
-        if self.sync_type == "local":
-            logger.info(l("sync-type is local. Ignoring update"))
+        """Update the library contents from its source"""
+        if not self.auto_sync and not force:
+            logger.debug(f"Skipping library {self.name} (auto_sync disabled)")
             return
-
-        if not (self.auto_sync or force):
-            logger.info(l("auto-sync disabled. Ignoring update"))
-            return
-
-        provider = get_provider(self.sync_type)
 
         if not os.path.exists(self.location):
-            logger.info(l(f"{self.location} does not exist. Trying a checkout"))
-            try:
-                provider.init_library(self)
-            except RuntimeError as e:
-                # Keep old behavior of logging a warning if there is a library
-                # in `fusesoc.conf`, but the directory does not exist for some
-                # reason and it could not be initialized.
-                logger.warning(l(f"{self.location} does not exist. Ignoring update"))
-            return
+            os.makedirs(self.location)
 
-        try:
-            logger.info(l("Updating..."))
-            provider.update_library(self)
-        except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+        if self.sync_type == "local":
+            if not os.path.exists(self.sync_uri):
+                raise RuntimeError(
+                    f"Local library {self.name} path {self.sync_uri} does not exist"
+                )
+            logger.debug(f"Library {self.name} is local. Nothing to update")
+        else:
+            provider = get_provider(self.sync_type)
+            provider.update_library(
+                library_name=self.name,
+                library_path=self.location,
+                library_sync_uri=self.sync_uri,
+                library_version=self.sync_version,
+            )
 
 
 class LibraryManager:
+
     def __init__(self, library_root):
-        self._libraries = []
+        """Initialize the library manager with a root directory for libraries"""
         self.library_root = library_root
+        self.libraries = {}
 
     def add_library(self, library):
-        self._libraries.append(library)
+        """Add a library to the manager"""
+        if library.name in self.libraries:
+            raise ValueError(f"Library {library.name} already exists")
+        self.libraries[library.name] = library
 
-    def get_library(self, value, key="name"):
-        for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+    def get_library(self, value, key='name'):
+        """Get a library by searching for a specific attribute value"""
+        if key == 'name':
+            return self.libraries.get(value)
+        else:
+            for library in self.libraries.values():
+                if getattr(library, key, None) == value:
+                    return library
+            return None
 
     def get_libraries(self):
-        return self._libraries
+        """Get all libraries as a dictionary"""
+        return self.libraries
 
     def update(self, library_names):
-        libraries = []
-        for name in library_names:
-            library = self.get_library(name)
-            if library:
-                libraries.append(library)
-            else:
-                logger.warning(f"Could not find library {name}")
-
+        """Update specified libraries or all libraries if none specified"""
         if library_names:
-            force = True
+            for name in library_names:
+                if name in self.libraries:
+                    self.libraries[name].update()
+                else:
+                    logger.warning(f"Library {name} not found")
         else:
-            libraries = self._libraries
-            force = False
-
-        for library in libraries:
-            library.update(force)
+            for library in self.libraries.values():
+                library.update()
