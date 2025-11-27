@@ -574,10 +574,6 @@ class Ttptttg:
                 files = [f]
             for ff in files:
                 abs_f = os.path.join(self.generator_input["files_root"], ff)
-                try:
-                    hash.update(pathlib.Path(abs_f).read_bytes())
-                except Exception as e:
-                    raise RuntimeError("Unable to hash file: " + str(e))
 
         return hash.hexdigest()
 
