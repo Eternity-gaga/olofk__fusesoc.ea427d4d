@@ -99,6 +99,21 @@ class Vlnv:
         # Create sanitized name
         self.sanitized_name = str(self).lstrip(":").replace(":", "_")
 
+    def depstr(self):
+        if self.relation == "==":
+            relation = ""
+        else:
+            relation = self.relation
+        return relation + str(self)
+
+    def __lt__(self, other):
+        return (self.vendor, self.library, self.name, self.version) < (
+            other.vendor,
+            other.library,
+            other.name,
+            other.version,
+        )
+
     def __str__(self):
         revision = ""
         if self.revision > 0:
@@ -107,16 +122,6 @@ class Vlnv:
         return "{}:{}:{}:{}{}".format(
             self.vendor, self.library, self.name, self.version, revision
         )
-
-    def __hash__(self):
-        return hash(str(self))
-
-    def depstr(self):
-        if self.relation == "==":
-            relation = ""
-        else:
-            relation = self.relation
-        return relation + str(self)
 
     def simpleVLNVs(self):
         if self.relation in "^~":
@@ -146,16 +151,11 @@ class Vlnv:
             # A normal VLNV, so we can return ourselves
             return [self]
 
+    def __hash__(self):
+        return hash(str(self))
+
     def __eq__(self, other):
         return (self.vendor, self.library, self.name, self.version) == (
-            other.vendor,
-            other.library,
-            other.name,
-            other.version,
-        )
-
-    def __lt__(self, other):
-        return (self.vendor, self.library, self.name, self.version) < (
             other.vendor,
             other.library,
             other.name,
