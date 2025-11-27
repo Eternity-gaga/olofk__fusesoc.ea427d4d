@@ -154,7 +154,7 @@ class Edalizer:
                     resolve_env_vars=self.resolve_env_vars,
                 )
                 try:
-                    gen_cores = _ttptttg.generate()
+                    pass
                 except RuntimeError as e:
                     logger.error(e)
                     raise RuntimeError(
@@ -163,7 +163,6 @@ class Edalizer:
                     gen_cores = []
                 for gen_core in gen_cores:
                     core.direct_deps.append(str(gen_core.name))
-                    gen_core.pos = _ttptttg.pos
                     self._resolved_or_generated_cores.append(gen_core)
 
     def export(self):
