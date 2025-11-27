@@ -87,6 +87,7 @@ COLOR_MAP = {
 
 class ColoredFormatter(logging.Formatter):
     def __init__(self, msg, monochrome):
+        """TODO: Implement this function"""
         super().__init__(msg)
         self.monochrome = monochrome
 
