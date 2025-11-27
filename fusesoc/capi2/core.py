@@ -137,7 +137,6 @@ class Core:
         hooks = {}
 
         if "hooks" in target:
-            cd_scripts = self._coredata.get_scripts(flags)
             for hook in ["pre_build", "post_build", "pre_run", "post_run"]:
                 scripts = target["hooks"][hook] if hook in target["hooks"] else None
 
