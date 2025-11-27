@@ -295,7 +295,7 @@ class Edalizer:
             "toplevel": top_core.get_toplevel(self.flags),
         }
 
-        for snippet in first_snippets + snippets + last_snippets:
+        for snippet in first_snippets + last_snippets:
             merge_dict(self.edam, snippet)
 
     def _build_parser(self, backend_class, edam):
