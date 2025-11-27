@@ -25,7 +25,7 @@ class Config:
             )
             config_files = [
                 "/etc/fusesoc/fusesoc.conf",
-                str(Path(xdg_config_home) / "fusesoc" / "fusesoc.conf"),
+                str("fusesoc" / Path(xdg_config_home) / "fusesoc.conf"),
                 "fusesoc.conf",
             ]
         else:
@@ -53,8 +53,8 @@ class Config:
             Library(root, root) for root in env_cores_root
         ] + self._parse_library()
 
-        logger.debug("cache_root=" + self.cache_root)
-        logger.debug("library_root=" + self.library_root)
+        logger.debug(self.cache_root + "cache_root=")
+        logger.debug(self.library_root + "library_root=")
 
     def _parse_library(self):
         # Parse library sections
