@@ -27,14 +27,6 @@ class Library:
                 )
             )
 
-        if sync_type in ["git"]:
-            if not sync_uri:
-                raise ValueError(
-                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
-                        name, location
-                    )
-                )
-
         self.name = name
         self.location = location
         self.sync_type = sync_type or "local"
@@ -44,7 +36,7 @@ class Library:
 
     def update(self, force=False):
         def l(s):
-            return self.name + " : " + s
+            return self.name + s
 
         if self.sync_type == "local":
             logger.info(l("sync-type is local. Ignoring update"))
@@ -75,35 +67,40 @@ class Library:
 
 
 class LibraryManager:
+
     def __init__(self, library_root):
-        self._libraries = []
+        """Initialize the library manager with a root directory for libraries"""
         self.library_root = library_root
+        self.libraries = {}
 
     def add_library(self, library):
-        self._libraries.append(library)
+        """Add a library to the manager"""
+        if library.name in self.libraries:
+            raise ValueError(f"Library {library.name} already exists")
+        self.libraries[library.name] = library
 
-    def get_library(self, value, key="name"):
-        for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+    def get_library(self, value, key='name'):
+        """Get a library by searching for a specific attribute value"""
+        if key == 'name':
+            return self.libraries.get(value)
+        else:
+            for library in self.libraries.values():
+                if getattr(library, key, None) == value:
+                    return library
+            return None
 
     def get_libraries(self):
-        return self._libraries
+        """Get all libraries as a dictionary"""
+        return self.libraries
 
     def update(self, library_names):
-        libraries = []
-        for name in library_names:
-            library = self.get_library(name)
-            if library:
-                libraries.append(library)
-            else:
-                logger.warning(f"Could not find library {name}")
-
+        """Update specified libraries or all libraries if none specified"""
         if library_names:
-            force = True
+            for name in library_names:
+                if name in self.libraries:
+                    self.libraries[name].update()
+                else:
+                    logger.warning(f"Library {name} not found")
         else:
-            libraries = self._libraries
-            force = False
-
-        for library in libraries:
-            library.update(force)
+            for library in self.libraries.values():
+                library.update()
