@@ -61,6 +61,14 @@ class Provider:
         if _fetched:
             self._patch()
 
+    def status(self):
+        if not self.cachable:
+            return "outofdate"
+        if not os.path.isdir(self.files_root):
+            return "empty"
+        else:
+            return "downloaded"
+
     def _patch(self):
         for f in self.patches:
             patch_file = os.path.abspath(os.path.join(self.core_root, f))
@@ -76,11 +84,3 @@ class Provider:
                     Launcher("git", ["apply", patch_file], self.files_root).run()
                 except OSError:
                     raise RuntimeError("Failed to call 'git' for patching core")
-
-    def status(self):
-        if not self.cachable:
-            return "outofdate"
-        if not os.path.isdir(self.files_root):
-            return "empty"
-        else:
-            return "downloaded"
