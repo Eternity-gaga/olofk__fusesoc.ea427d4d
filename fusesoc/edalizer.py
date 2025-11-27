@@ -40,6 +40,31 @@ def str2bool(v):
 
 
 class Edalizer:
+
+    def _copyto(self, src, name):
+        dst = os.path.join(self.work_root, name)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+
+        if not os.path.exists(dst) or not cmp(src, dst):
+            try:
+                shutil.copy2(src, dst)
+            except IsADirectoryError:
+                shutil.copytree(
+                    src,
+                    dst,
+                    dirs_exist_ok=True,
+                )
+
+    def setup_cores(self):
+        """Setup cores: fetch resources, patch them, etc."""
+        for core in self.cores:
+            logger.info("Preparing " + str(core.name))
+            core.setup()
+
+    @property
+    def discovered_cores(self):
+        """Get a list of all cores found by fusesoc"""
+        return self.core_manager.db.find()
     def __init__(
         self,
         toplevel,
@@ -64,67 +89,29 @@ class Edalizer:
 
         self._resolved_or_generated_cores = []
 
+    def export(self):
+        for core in self.cores:
+            _flags = self._core_flags(core)
+
+            # Export core files
+            if self.export_root:
+                files_root = os.path.join(self.export_root, core.name.sanitized_name)
+                core.export(files_root, _flags)
+            else:
+                files_root = core.files_root
+
+            # Add copyto files
+            for file in core.get_files(_flags):
+                if file.get("copyto"):
+                    src = os.path.join(files_root, file["name"])
+                    self._copyto(src, file.get("copyto"))
+
     @property
     def cores(self):
         if self._resolved_or_generated_cores:
             return self._resolved_or_generated_cores
         else:
             return self.resolved_cores
-
-    @property
-    def resolved_cores(self):
-        """Get a list of all "used" cores after the dependency resolution"""
-        return self.core_manager.get_depends(self.toplevel, self.flags)
-
-    @property
-    def discovered_cores(self):
-        """Get a list of all cores found by fusesoc"""
-        return self.core_manager.db.find()
-
-    def apply_filters(self, global_filters):
-        filters = self.edam.get("filters", []) + global_filters
-        for f in filters:
-            try:
-                filter_class = getattr(
-                    import_module(f"fusesoc.filters.{f}"), f.capitalize()
-                )
-                logger.info(f"Applying filter {f}")
-                self.edam = filter_class().run(self.edam, self.work_root)
-            except ModuleNotFoundError:
-                logger.warning(f"Ignoring unknown EDAM filter '{f}'")
-            except Exception as e:
-                logger.error(f"Filter error: {str(e)}")
-
-    def run(self):
-        """Run all steps to create a EDAM file"""
-
-        # Run the setup task on all cores (fetch and patch them as needed)
-        self.setup_cores()
-
-        # Get all generators defined in any of the cores
-        self.extract_generators()
-
-        # Run all generators. Generators can create new cores, which are added
-        # to the list of available cores.
-        self.run_generators()
-
-        # Create EDAM file contents
-        self.create_edam()
-
-        return self.edam
-
-    def _core_flags(self, core):
-        """Get flags for a specific core"""
-
-        core_flags = self.flags.copy()
-        core_flags["is_toplevel"] = core.name == self.toplevel
-        return core_flags
-
-    def setup_cores(self):
-        """Setup cores: fetch resources, patch them, etc."""
-        for core in self.cores:
-            logger.info("Preparing " + str(core.name))
-            core.setup()
 
     def extract_generators(self):
         """Get all registered generators from the cores"""
@@ -137,6 +124,17 @@ class Edalizer:
             generators.update(core_generators)
 
         self.generators = generators
+
+    def to_yaml(self, edam_file):
+        pathlib.Path(edam_file).parent.mkdir(parents=True, exist_ok=True)
+        return utils.yaml_fwrite(edam_file, self.edam)
+
+    def _core_flags(self, core):
+        """Get flags for a specific core"""
+
+        core_flags = self.flags.copy()
+        core_flags["is_toplevel"] = core.name == self.toplevel
+        return core_flags
 
     def run_generators(self):
         """Run all generators"""
@@ -166,36 +164,243 @@ class Edalizer:
                     gen_core.pos = _ttptttg.pos
                     self._resolved_or_generated_cores.append(gen_core)
 
-    def export(self):
-        for core in self.cores:
-            _flags = self._core_flags(core)
+    def parse_args(self, backend_class, backendargs):
+        # First we need to see which flow options are set,
+        # in order to know which tool options that are relevant
+        # for this configuration of the flow
+        if hasattr(backend_class, "get_flow_options"):
+            self.activated_flow_options = self._parse_flow_options(
+                backend_class, backendargs, self.edam
+            )
 
-            # Export core files
-            if self.export_root:
-                files_root = os.path.join(self.export_root, core.name.sanitized_name)
-                core.export(files_root, _flags)
-            else:
-                files_root = core.files_root
+        parser = self._build_parser(backend_class, self.edam)
+        parsed_args = parser.parse_args(backendargs)
 
-            # Add copyto files
-            for file in core.get_files(_flags):
-                if file.get("copyto"):
-                    src = os.path.join(files_root, file["name"])
-                    self._copyto(src, file.get("copyto"))
+        args_dict = {}
+        for key, value in sorted(vars(parsed_args).items()):
+            if value is None:
+                continue
+            _value = value[0] if type(value) == list else value
+            args_dict[key] = _value
 
-    def _copyto(self, src, name):
-        dst = os.path.join(self.work_root, name)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        self.add_parsed_args(backend_class, args_dict)
 
-        if not os.path.exists(dst) or not cmp(src, dst):
+    def apply_filters(self, global_filters):
+        filters = self.edam.get("filters", []) + global_filters
+        for f in filters:
             try:
-                shutil.copy2(src, dst)
-            except IsADirectoryError:
-                shutil.copytree(
-                    src,
-                    dst,
-                    dirs_exist_ok=True,
+                filter_class = getattr(
+                    import_module(f"fusesoc.filters.{f}"), f.capitalize()
                 )
+                logger.info(f"Applying filter {f}")
+                self.edam = filter_class().run(self.edam, self.work_root)
+            except ModuleNotFoundError:
+                logger.warning(f"Ignoring unknown EDAM filter '{f}'")
+            except Exception as e:
+                logger.error(f"Filter error: {str(e)}")
+
+    def add_parsed_args(self, backend_class, parsed_args):
+        if hasattr(backend_class, "get_flow_options"):
+            backend_members = []
+            backend_lists = []
+            for k, v in backend_class.get_flow_options().items():
+                if v.get("list"):
+                    backend_lists.append(k)
+                else:
+                    backend_members.append(k)
+            for k, v in backend_class.get_tool_options(
+                self.activated_flow_options
+            ).items():
+                if v.get("list"):
+                    backend_lists.append(k)
+                else:
+                    backend_members.append(k)
+            tool_options = self.edam["flow_options"]
+        else:
+            _opts = backend_class.get_doc(0)
+            # Parse arguments
+            backend_members = [x["name"] for x in _opts.get("members", [])]
+            backend_lists = [x["name"] for x in _opts.get("lists", [])]
+
+            tool = backend_class.__name__.lower()
+            tool_options = self.edam["tool_options"][tool]
+
+        for key, value in sorted(parsed_args.items()):
+            if value is None:
+                pass
+            elif key in backend_members:
+                tool_options[key] = value
+            elif key in backend_lists:
+                if not key in tool_options:
+                    tool_options[key] = []
+                tool_options[key] += value.split(" ")
+            elif key in self.edam["parameters"]:
+                _param = self.edam["parameters"][key]
+                _param["default"] = value
+            else:
+                raise RuntimeError("Unknown parameter " + key)
+
+    def _build_parser(self, backend_class, edam):
+        typedict = {
+            "bool": {"type": str2bool, "nargs": "?", "const": True},
+            "file": {"type": str, "nargs": 1, "action": FileAction},
+            "int": {"type": int, "nargs": 1},
+            "str": {"type": str, "nargs": 1},
+            "real": {"type": float, "nargs": 1},
+        }
+        progname = "fusesoc run {}".format(edam["name"])
+
+        parser = argparse.ArgumentParser(prog=progname, conflict_handler="resolve")
+        param_groups = {}
+        _descr = {
+            "plusarg": "Verilog plusargs (Run-time option)",
+            "vlogparam": "Verilog parameters (Compile-time option)",
+            "vlogdefine": "Verilog defines (Compile-time global symbol)",
+            "generic": "VHDL generic (Run-time option)",
+            "cmdlinearg": "Command-line arguments (Run-time option)",
+        }
+        param_type_map = {}
+
+        paramtypes = backend_class.argtypes
+        for name, param in edam["parameters"].items():
+            _description = param.get("description", "No description")
+            _paramtype = param["paramtype"]
+            if _paramtype in paramtypes:
+                if not _paramtype in param_groups:
+                    param_groups[_paramtype] = parser.add_argument_group(
+                        _descr[_paramtype]
+                    )
+
+                default = None
+                if not param.get("default") is None:
+                    try:
+                        if param["datatype"] == "bool":
+                            default = param["default"]
+                        else:
+                            default = [
+                                typedict[param["datatype"]]["type"](param["default"])
+                            ]
+                    except KeyError as e:
+                        pass
+                try:
+                    param_groups[_paramtype].add_argument(
+                        "--" + name,
+                        help=_description,
+                        default=default,
+                        **typedict[param["datatype"]],
+                    )
+                except KeyError as e:
+                    raise RuntimeError(
+                        "Invalid data type {} for parameter '{}'".format(str(e), name)
+                    )
+                param_type_map[name.replace("-", "_")] = _paramtype
+            else:
+                logging.warning(
+                    "Parameter '{}' has unsupported type '{}' for requested backend".format(
+                        name, _paramtype
+                    )
+                )
+
+        # backend_args.
+        backend_args = parser.add_argument_group("Backend arguments")
+
+        if hasattr(backend_class, "get_flow_options"):
+            for k, v in backend_class.get_flow_options().items():
+                backend_args.add_argument(
+                    "--" + k,
+                    help=v["desc"],
+                    **typedict[v["type"]],
+                )
+            for k, v in backend_class.get_tool_options(
+                self.activated_flow_options
+            ).items():
+                backend_args.add_argument(
+                    "--" + k,
+                    help=v["desc"],
+                    **typedict[v["type"]],
+                )
+        else:
+            _opts = backend_class.get_doc(0)
+            for _opt in _opts.get("members", []) + _opts.get("lists", []):
+                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
+
+        return parser
+
+    def run(self):
+        """Run all steps to create a EDAM file"""
+
+        # Run the setup task on all cores (fetch and patch them as needed)
+        self.setup_cores()
+
+        # Get all generators defined in any of the cores
+        self.extract_generators()
+
+        # Run all generators. Generators can create new cores, which are added
+        # to the list of available cores.
+        self.run_generators()
+
+        # Create EDAM file contents
+        self.create_edam()
+
+        return self.edam
+
+    def _parse_flow_options(self, backend_class, backendargs, edam):
+        available_flow_options = backend_class.get_flow_options()
+
+        # First we check which flow options that are set in the EDAM.
+        # edam["flow_options"] contain both flow and tool options, so
+        # we only pick the former here
+        flow_options = {}
+        for k, v in edam["flow_options"].items():
+            if k in available_flow_options:
+                flow_options[k] = v
+
+        # Next we build a parser and use it to parse the command-line
+        progname = "fusesoc run {}".format(edam["name"])
+        parser = argparse.ArgumentParser(
+            prog=progname, conflict_handler="resolve", add_help=False
+        )
+        backend_args = parser.add_argument_group("Flow options")
+        typedict = {
+            "bool": {"type": str2bool, "nargs": "?", "const": True},
+            "file": {"type": str, "nargs": 1, "action": FileAction},
+            "int": {"type": int, "nargs": 1},
+            "str": {"type": str, "nargs": 1},
+            "real": {"type": float, "nargs": 1},
+        }
+        for k, v in available_flow_options.items():
+            backend_args.add_argument(
+                "--" + k,
+                help=v["desc"],
+                **typedict[v["type"]],
+            )
+
+        # Parse known args (i.e. only flow options) from the command-line
+        parsed_args = parser.parse_known_args(backendargs)[0]
+
+        # Clean up parsed arguments object and convert to dict
+        parsed_args_dict = {}
+        for key, value in sorted(vars(parsed_args).items()):
+            # Remove arguments with value None, i.e. arguments not encountered
+            # on the command line
+            if value is None:
+                continue
+            _value = value[0] if type(value) == list else value
+
+            # If flow option is a list, we split up the parsed string
+            if "list" in available_flow_options[key]:
+                _value = _value.split(" ")
+            parsed_args_dict[key] = _value
+
+        # Add parsed args to the ones from the EDAM
+        merge_dict(flow_options, parsed_args_dict)
+
+        return flow_options
+
+    @property
+    def resolved_cores(self):
+        """Get a list of all "used" cores after the dependency resolution"""
+        return self.core_manager.get_depends(self.toplevel, self.flags)
 
     def create_edam(self):
         first_snippets = []
@@ -297,211 +502,6 @@ class Edalizer:
 
         for snippet in first_snippets + snippets + last_snippets:
             merge_dict(self.edam, snippet)
-
-    def _build_parser(self, backend_class, edam):
-        typedict = {
-            "bool": {"type": str2bool, "nargs": "?", "const": True},
-            "file": {"type": str, "nargs": 1, "action": FileAction},
-            "int": {"type": int, "nargs": 1},
-            "str": {"type": str, "nargs": 1},
-            "real": {"type": float, "nargs": 1},
-        }
-        progname = "fusesoc run {}".format(edam["name"])
-
-        parser = argparse.ArgumentParser(prog=progname, conflict_handler="resolve")
-        param_groups = {}
-        _descr = {
-            "plusarg": "Verilog plusargs (Run-time option)",
-            "vlogparam": "Verilog parameters (Compile-time option)",
-            "vlogdefine": "Verilog defines (Compile-time global symbol)",
-            "generic": "VHDL generic (Run-time option)",
-            "cmdlinearg": "Command-line arguments (Run-time option)",
-        }
-        param_type_map = {}
-
-        paramtypes = backend_class.argtypes
-        for name, param in edam["parameters"].items():
-            _description = param.get("description", "No description")
-            _paramtype = param["paramtype"]
-            if _paramtype in paramtypes:
-                if not _paramtype in param_groups:
-                    param_groups[_paramtype] = parser.add_argument_group(
-                        _descr[_paramtype]
-                    )
-
-                default = None
-                if not param.get("default") is None:
-                    try:
-                        if param["datatype"] == "bool":
-                            default = param["default"]
-                        else:
-                            default = [
-                                typedict[param["datatype"]]["type"](param["default"])
-                            ]
-                    except KeyError as e:
-                        pass
-                try:
-                    param_groups[_paramtype].add_argument(
-                        "--" + name,
-                        help=_description,
-                        default=default,
-                        **typedict[param["datatype"]],
-                    )
-                except KeyError as e:
-                    raise RuntimeError(
-                        "Invalid data type {} for parameter '{}'".format(str(e), name)
-                    )
-                param_type_map[name.replace("-", "_")] = _paramtype
-            else:
-                logging.warning(
-                    "Parameter '{}' has unsupported type '{}' for requested backend".format(
-                        name, _paramtype
-                    )
-                )
-
-        # backend_args.
-        backend_args = parser.add_argument_group("Backend arguments")
-
-        if hasattr(backend_class, "get_flow_options"):
-            for k, v in backend_class.get_flow_options().items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
-            for k, v in backend_class.get_tool_options(
-                self.activated_flow_options
-            ).items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
-        else:
-            _opts = backend_class.get_doc(0)
-            for _opt in _opts.get("members", []) + _opts.get("lists", []):
-                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
-
-        return parser
-
-    def add_parsed_args(self, backend_class, parsed_args):
-        if hasattr(backend_class, "get_flow_options"):
-            backend_members = []
-            backend_lists = []
-            for k, v in backend_class.get_flow_options().items():
-                if v.get("list"):
-                    backend_lists.append(k)
-                else:
-                    backend_members.append(k)
-            for k, v in backend_class.get_tool_options(
-                self.activated_flow_options
-            ).items():
-                if v.get("list"):
-                    backend_lists.append(k)
-                else:
-                    backend_members.append(k)
-            tool_options = self.edam["flow_options"]
-        else:
-            _opts = backend_class.get_doc(0)
-            # Parse arguments
-            backend_members = [x["name"] for x in _opts.get("members", [])]
-            backend_lists = [x["name"] for x in _opts.get("lists", [])]
-
-            tool = backend_class.__name__.lower()
-            tool_options = self.edam["tool_options"][tool]
-
-        for key, value in sorted(parsed_args.items()):
-            if value is None:
-                pass
-            elif key in backend_members:
-                tool_options[key] = value
-            elif key in backend_lists:
-                if not key in tool_options:
-                    tool_options[key] = []
-                tool_options[key] += value.split(" ")
-            elif key in self.edam["parameters"]:
-                _param = self.edam["parameters"][key]
-                _param["default"] = value
-            else:
-                raise RuntimeError("Unknown parameter " + key)
-
-    def _parse_flow_options(self, backend_class, backendargs, edam):
-        available_flow_options = backend_class.get_flow_options()
-
-        # First we check which flow options that are set in the EDAM.
-        # edam["flow_options"] contain both flow and tool options, so
-        # we only pick the former here
-        flow_options = {}
-        for k, v in edam["flow_options"].items():
-            if k in available_flow_options:
-                flow_options[k] = v
-
-        # Next we build a parser and use it to parse the command-line
-        progname = "fusesoc run {}".format(edam["name"])
-        parser = argparse.ArgumentParser(
-            prog=progname, conflict_handler="resolve", add_help=False
-        )
-        backend_args = parser.add_argument_group("Flow options")
-        typedict = {
-            "bool": {"type": str2bool, "nargs": "?", "const": True},
-            "file": {"type": str, "nargs": 1, "action": FileAction},
-            "int": {"type": int, "nargs": 1},
-            "str": {"type": str, "nargs": 1},
-            "real": {"type": float, "nargs": 1},
-        }
-        for k, v in available_flow_options.items():
-            backend_args.add_argument(
-                "--" + k,
-                help=v["desc"],
-                **typedict[v["type"]],
-            )
-
-        # Parse known args (i.e. only flow options) from the command-line
-        parsed_args = parser.parse_known_args(backendargs)[0]
-
-        # Clean up parsed arguments object and convert to dict
-        parsed_args_dict = {}
-        for key, value in sorted(vars(parsed_args).items()):
-            # Remove arguments with value None, i.e. arguments not encountered
-            # on the command line
-            if value is None:
-                continue
-            _value = value[0] if type(value) == list else value
-
-            # If flow option is a list, we split up the parsed string
-            if "list" in available_flow_options[key]:
-                _value = _value.split(" ")
-            parsed_args_dict[key] = _value
-
-        # Add parsed args to the ones from the EDAM
-        merge_dict(flow_options, parsed_args_dict)
-
-        return flow_options
-
-    def parse_args(self, backend_class, backendargs):
-        # First we need to see which flow options are set,
-        # in order to know which tool options that are relevant
-        # for this configuration of the flow
-        if hasattr(backend_class, "get_flow_options"):
-            self.activated_flow_options = self._parse_flow_options(
-                backend_class, backendargs, self.edam
-            )
-
-        parser = self._build_parser(backend_class, self.edam)
-        parsed_args = parser.parse_args(backendargs)
-
-        args_dict = {}
-        for key, value in sorted(vars(parsed_args).items()):
-            if value is None:
-                continue
-            _value = value[0] if type(value) == list else value
-            args_dict[key] = _value
-
-        self.add_parsed_args(backend_class, args_dict)
-
-    def to_yaml(self, edam_file):
-        pathlib.Path(edam_file).parent.mkdir(parents=True, exist_ok=True)
-        return utils.yaml_fwrite(edam_file, self.edam)
 
 
 from fusesoc.core import Core
