@@ -38,14 +38,6 @@ class CoreParser:
             for i in schema:
                 self._set_additional_properties(i, val)
 
-        if type(schema) == dict:
-            for k, v in schema.items():
-                if k == "additionalProperties" and type(v) == bool:
-                    schema[k] = val
-
-                if type(v) == dict or type(v) == list:
-                    self._set_additional_properties(v, val)
-
     def read(self, core_file, validate_core=True):
         capi_data = utils.yaml_fread(core_file, self._resolve_env_vars, True)
 
