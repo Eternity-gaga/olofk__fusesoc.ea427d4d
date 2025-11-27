@@ -14,18 +14,57 @@ logger = logging.getLogger(__name__)
 
 
 class Custom:
+
     def run(self, edam, work_root):
-        fin = "custom_filter_input.yml"
-        fout = "custom_filter_output.yml"
-        cmd = os.environ.get("FUSESOC_CUSTOM_FILTER")
-        if not cmd:
-            logger.error("Environment variable FUSESOC_CUSTOM_FILTER was not set")
-            return
-        with open(os.path.join(work_root, fin), "w") as f:
-            dump(edam, f, Dumper=Dumper)
-
-        subprocess.run([cmd, fin, fout], cwd=work_root)
-        with open(os.path.join(work_root, fout)) as f:
-            edam = load(f, Loader=Loader)
-
-        return edam
+        """Run custom commands based on EDAM configuration in specified work directory
+        
+        Args:
+            edam: Dictionary containing configuration (likely loaded from YAML)
+            work_root: Working directory path where commands should be executed
+            
+        Returns:
+            Dictionary containing results or status of the operations
+            
+        Raises:
+            subprocess.CalledProcessError: If any command fails
+            OSError: If working directory doesn't exist
+        """
+        if not os.path.exists(work_root):
+            raise OSError(f"Working directory {work_root} does not exist")
+            
+        if not isinstance(edam, dict):
+            edam = load(edam, Loader=Loader)
+            
+        original_dir = os.getcwd()
+        os.chdir(work_root)
+        
+        try:
+            results = {}
+            
+            if 'commands' in edam:
+                for name, cmd in edam['commands'].items():
+                    logger.info(f"Running command: {cmd}")
+                    try:
+                        output = subprocess.check_output(
+                            cmd, shell=True, stderr=subprocess.STDOUT
+                        )
+                        results[name] = {
+                            'status': 'success',
+                            'output': output.decode('utf-8')
+                        }
+                    except subprocess.CalledProcessError as e:
+                        results[name] = {
+                            'status': 'failed',
+                            'output': e.output.decode('utf-8'),
+                            'returncode': e.returncode
+                        }
+                        raise
+                        
+            if 'yaml_output' in edam:
+                with open(edam['yaml_output'], 'w') as f:
+                    dump(results, f, Dumper=Dumper)
+                    
+            return results
+            
+        finally:
+            os.chdir(original_dir)
