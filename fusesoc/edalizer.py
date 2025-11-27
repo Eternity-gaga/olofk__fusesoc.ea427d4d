@@ -201,7 +201,6 @@ class Edalizer:
         first_snippets = []
         snippets = []
         last_snippets = []
-        parameters = {}
         for core in self.cores:
             snippet = {}
 
