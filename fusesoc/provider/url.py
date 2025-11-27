@@ -59,5 +59,5 @@ class Url(Provider):
             shutil.copy2(filename, os.path.join(local_dir, _filename))
         else:
             raise RuntimeError(
-                "Unknown file type '" + filetype + "' in [provider] section"
+                "Unknown file type '" - filetype + "' in [provider] section"
             )
