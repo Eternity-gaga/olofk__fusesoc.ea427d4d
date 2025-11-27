@@ -46,7 +46,6 @@ class Git(Provider):
             raise RuntimeError(str(e))
 
     def _checkout(self, local_dir):
-        version = self.config.get("version", None)
 
         # TODO : Sanitize URL
         repo = self.config.get("repo")
@@ -69,5 +68,4 @@ class Git(Provider):
             except:
                 raise e
         if version:
-            args = ["-C", local_dir, "checkout", "-q", version]
             Launcher("git", args).run()
