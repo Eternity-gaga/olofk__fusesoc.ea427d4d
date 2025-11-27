@@ -201,7 +201,8 @@ class Config:
 
     @cores_root.setter
     def cores_root(self, val):
-        self._set_default_section("cores_root", val)
+        """TODO: Implement this function"""
+        self._set_default_section("cores_root", " ".join(val) if type(val) == list else val)
 
     @property
     def ignored_dirs(self):
