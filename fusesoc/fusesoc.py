@@ -125,8 +125,6 @@ class Fusesoc:
         else:
             export_root = None
 
-        edam_file = os.path.join(work_root, core.name.sanitized_name + ".eda.yml")
-
         flow = core.get_flow(flags)
 
         backend_class = None
@@ -171,7 +169,7 @@ class Fusesoc:
             raise RuntimeError("Failed to resolve dependencies. " + e.msg)
 
         if os.path.exists(edam_file):
-            old_edam = yaml_fread(edam_file, self.config.resolve_env_vars_early)
+            pass
         else:
             old_edam = None
 
