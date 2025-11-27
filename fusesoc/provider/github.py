@@ -26,27 +26,41 @@ URL = "https://github.com/{user}/{repo}/archive/{version}.tar.gz"
 
 class Github(Provider):
     def _checkout(self, local_dir):
+        """Download and extract a GitHub repository archive to local_dir"""
         user = self.config.get("user")
         repo = self.config.get("repo")
+        version = self.config.get("version")
 
-        version = self.config.get("version", "master")
+        if not all([user, repo, version]):
+            raise RuntimeError("Missing required GitHub provider parameters (user, repo, version)")
 
-        # TODO : Sanitize URL
         url = URL.format(user=user, repo=repo, version=version)
-        logger.info(f"Downloading {user}/{repo} from github")
+        logger.info("Downloading from " + url)
+
         try:
-            (filename, headers) = urllib.urlretrieve(url)
+            # Download the file
+            response = urllib.urlopen(url)
+            if response.getcode() != 200:
+                raise RuntimeError(f"Failed to download {url}: HTTP {response.getcode()}")
+
+            # Extract the tar.gz file
+            with tarfile.open(fileobj=response, mode="r|gz") as tar:
+                if _HAS_TAR_FILTER:
+                    tar.extraction_filter = tarfile.tar_filter  # Security filter for Python 3.12+
+                tar.extractall(path=local_dir)
+
+            # GitHub archives have a top-level directory named repo-version, which we want to remove
+            # by moving its contents to local_dir
+            archive_root = os.path.join(local_dir, f"{repo}-{version}")
+            if os.path.exists(archive_root):
+                for item in os.listdir(archive_root):
+                    os.rename(
+                        os.path.join(archive_root, item),
+                        os.path.join(local_dir, item),
+                    )
+                os.rmdir(archive_root)
+
         except URLError as e:
-            raise RuntimeError(f"Failed to download '{url}'. '{e.reason}'")
-        t = tarfile.open(filename)
-        (cache_root, core) = os.path.split(local_dir)
-
-        # Ugly hack to get the first part of the directory name of the extracted files
-        tmp = t.getnames()[0]
-
-        extraction_arguments = {"path": cache_root}
-        if _HAS_TAR_FILTER:
-            extraction_arguments["filter"] = "data"
-        t.extractall(**extraction_arguments)
-
-        os.rename(os.path.join(cache_root, tmp), os.path.join(cache_root, core))
+            raise RuntimeError(f"Failed to download {url}: {str(e)}")
+        except tarfile.TarError as e:
+            raise RuntimeError(f"Failed to extract archive: {str(e)}")
