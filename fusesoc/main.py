@@ -101,52 +101,40 @@ def list_paths(fs, args):
 
 
 def add_library(fs, args):
-    sync_uri = vars(args)["sync-uri"]
+    """Add new library to fusesoc.conf"""
+    # Get the library name - use last part of sync-uri if not specified
+    name = args.name
+    if not name:
+        name = os.path.basename(os.path.normpath(args.sync_uri))
+        if name.endswith('.git'):
+            name = name[:-4]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
-    # Check where to store the library
-    if args.location:
-        location = args.location
-    elif vars(args).get("global", False):
-        location = os.path.join(fs.config.library_root, name)
-    else:
-        location = os.path.join("fusesoc_libraries", name)
-
-    sync_type = vars(args).get("sync-type")
-    sync_version = vars(args).get("sync-version")
-
-    # Check if it's a dir. Otherwise fall back to git repo
-    if not sync_type:
-        if os.path.isdir(sync_uri):
-            sync_type = "local"
+    # Determine location
+    location = args.location
+    if not location:
+        if getattr(args, 'global'):
+            location = os.path.join(os.path.expanduser('~/.local/share'), name)
         else:
-            sync_type = "git"
+            location = os.path.join('fusesoc_libraries', name)
 
-    if sync_type == "local":
-        logger.info(
-            "Interpreting sync-uri '{}' as location for local provider.".format(
-                sync_uri
-            )
-        )
-        location = os.path.abspath(sync_uri)
+    # Create library object
+    library = Library(
+        name=name,
+        location=location,
+        sync_type=args.sync_type or 'git',
+        sync_uri=args.sync_uri,
+        sync_version=args.sync_version,
+        auto_sync=not args.no_auto_sync
+    )
 
-    auto_sync = not args.no_auto_sync
-    library = Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
-
-    if args.config:
-        config = Config(args.config)
-    elif vars(args)["global"]:
-        xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
-        config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
-
+    # Add to config
     try:
-        config.add_library(library)
+        fs.add_library(library, getattr(args, 'global'))
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e))
+        exit(1)
+    except SyntaxError as e:
+        logger.error(str(e))
         exit(1)
 
 
@@ -206,19 +194,22 @@ def list_cores(fs, args):
 
 
 def list_tools(fs, args):
-    from edalize.edatool import get_edatool, walk_tool_packages
-
-    _tp = list(walk_tool_packages())
-    maxlen = max(map(len, _tp))
-
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+    """List available tools"""
+    tools = fs.get_tools()
+    if not tools:
+        print("\nNo available tools\n")
+    else:
+        print("\nAvailable tools:\n")
+        maxlen = max(map(len, tools.keys()))
+        print("Tool".ljust(maxlen) + "  Description")
+        print("=" * (maxlen + 12))
+        for tool in sorted(tools.keys()):
+            print(
+                "{} : {}".format(
+                    tool.ljust(maxlen),
+                    tools[tool].get("description", "<No description>"),
+                )
+            )
 
 
 def gen_list(fs, args):
@@ -274,93 +265,38 @@ def gen_clean(fs, args):
 
 
 def run(fs, args):
-    stages = (args.setup, args.build, args.run)
-
-    # Always run setup if build is true
-    args.setup |= args.build
-
-    # Run all stages by default if no stage flags are set
-    if stages == (False, False, False):
-        do_configure = True
-        do_build = True
-        do_run = True
-    elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
-        do_configure = args.setup
-        do_build = args.build
-        do_run = args.run
-
-    flags = {"target": args.target or "default"}
-    if args.tool:
-        flags["tool"] = args.tool
-    for flag in args.flag:
-        if flag[0] == "+":
-            flags[flag[1:]] = True
-        elif flag[0] == "-":
-            flags[flag[1:]] = False
-        else:
-            flags[flag] = True
-
+    """Execute a tool flow for the specified system core"""
     core = _get_core(fs, args.system)
-
+    
+    flags = args.flag
+    filters = args.filter
+    
+    if args.work_root:
+        work_root = args.work_root
+    elif args.build_root:
+        work_root = os.path.join(args.build_root, core.name.sanitized_name)
+    else:
+        work_root = os.path.join("build", core.name.sanitized_name)
+    
+    if not args.no_export:
+        prepare_work_root(work_root)
+    
     try:
-        flags = dict(core.get_flags(flags["target"]), **flags)
-    except SyntaxError as e:
-        logger.error(str(e))
-        exit(1)
+        fs.run(
+            core,
+            work_root,
+            flags,
+            filters,
+            args.target,
+            args.tool,
+            args.setup,
+            args.build,
+            args.run,
+            args.backendargs,
+        )
     except RuntimeError as e:
         logger.error(str(e))
         exit(1)
-
-    # Unconditionally clean out the work root on fresh builds
-    # if we use the old tool API
-    if do_configure and not core.get_flow(flags):
-        try:
-            prepare_work_root(fs.get_work_root(core, flags))
-        except RuntimeError as e:
-            logger.error(e)
-            exit(1)
-
-    # Frontend/backend separation
-
-    try:
-        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
-
-    except RuntimeError as e:
-        logger.error(str(e))
-        exit(1)
-    except FileNotFoundError as e:
-        logger.error(f'Could not find EDA API file "{e.filename}"')
-        exit(1)
-
-    makefile = os.path.join(backend.work_root, "Makefile")
-    do_configure = not os.path.exists(makefile) or (
-        os.path.getmtime(makefile) < os.path.getmtime(edam_file)
-    )
-
-    if do_configure:
-        try:
-            backend.configure()
-        except RuntimeError as e:
-            logger.error("Failed to configure the system")
-            logger.error(str(e))
-            exit(1)
-
-    if do_build:
-        try:
-            backend.build()
-        except RuntimeError as e:
-            logger.error("Failed to build {} : {}".format(str(core.name), str(e)))
-            exit(1)
-
-    if do_run:
-        try:
-            backend.run()
-        except RuntimeError as e:
-            logger.error("Failed to run {} : {}".format(str(core.name), str(e)))
-            exit(1)
 
 
 def config(fs, args):
