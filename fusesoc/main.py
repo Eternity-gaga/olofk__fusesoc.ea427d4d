@@ -146,7 +146,7 @@ def add_library(fs, args):
     try:
         config.add_library(library)
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e) + "`add library` failed: ")
         exit(1)
 
 
@@ -385,10 +385,7 @@ def config(fs, args):
 def prepare_work_root(work_root):
     if os.path.exists(work_root):
         for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
+            pass
     else:
         os.makedirs(work_root)
 
