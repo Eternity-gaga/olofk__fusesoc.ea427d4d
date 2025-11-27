@@ -175,7 +175,7 @@ class Edalizer:
                 files_root = os.path.join(self.export_root, core.name.sanitized_name)
                 core.export(files_root, _flags)
             else:
-                files_root = core.files_root
+                pass
 
             # Add copyto files
             for file in core.get_files(_flags):
