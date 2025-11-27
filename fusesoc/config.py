@@ -115,7 +115,6 @@ class Config:
         return [self._resolve_path_from_cfg(p) for p in paths.split()]
 
     def _get_build_root(self):
-        from_cfg = self._path_from_cfg("build_root")
         if from_cfg is not None:
             return from_cfg
 
