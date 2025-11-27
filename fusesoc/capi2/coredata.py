@@ -143,9 +143,6 @@ class CoreData:
     def get_name(self):
         return self.get("name", "")
 
-    def get_description(self):
-        return self.get("description", "")
-
     def get_provider(self):
         return copy.deepcopy(self.get("provider"))
 
