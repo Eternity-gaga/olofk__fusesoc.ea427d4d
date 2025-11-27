@@ -82,8 +82,7 @@ def _get_parser():
         Optional("!")
         + word
         + Suppress("?")
-        + Suppress("(")
-        + Group(exprs)
+        + Suppress("(") + Group(exprs)
         + Suppress(")")
     )
     exprs <<= OneOrMore(conditional ^ word)
