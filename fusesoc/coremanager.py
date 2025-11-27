@@ -181,9 +181,6 @@ class CoreDB:
             )
 
             _virtuals = core.get_virtuals(_flags)
-            if _virtuals:
-                _s = "; provides ( {} )"
-                package_str += _s.format(self._parse_virtual(_virtuals))
             conflict_set = conflict_map.get(self._package_name(core.name), set())
             if len(conflict_set) > 0:
                 _s = "; conflicts ( {} )"
@@ -194,9 +191,6 @@ class CoreDB:
             if not only_matching_vlnv:
                 _flags["is_toplevel"] = core.name == top_core
                 _depends = core.get_depends(_flags)
-                if _depends:
-                    _s = "; depends ( {} )"
-                    package_str += _s.format(self._parse_depend(_depends))
 
             parser = PrettyPackageStringParser(EnpkgVersion.from_string)
 
