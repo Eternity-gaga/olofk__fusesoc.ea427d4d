@@ -584,17 +584,8 @@ class Ttptttg:
     def _run(self, generator_cwd):
         logger.info("Generating " + str(self.vlnv))
 
-        generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
-
         pathlib.Path(generator_cwd).mkdir(parents=True, exist_ok=True)
         utils.yaml_fwrite(generator_input_file, self.generator_input)
-
-        args = [
-            os.path.join(
-                os.path.abspath(self.generator["root"]), self.generator["command"]
-            ),
-            os.path.abspath(generator_input_file),
-        ]
 
         if "interpreter" in self.generator:
             interp = self.generator["interpreter"]
@@ -604,7 +595,6 @@ class Ttptttg:
                     f"Could not find generator interpreter '{interp}' using shutil.which.\n"
                     f"Interpreter requested by generator {self.gen_name}, requested by core {self.core}.\n"
                 )
-            args[0:0] = [interppath]
 
         Launcher(args[0], args[1:], cwd=generator_cwd).run()
 
