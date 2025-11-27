@@ -107,8 +107,11 @@ class Config:
             return os.path.normpath(os.path.join(cfg_file_dir, expanded))
 
     def _path_from_cfg(self, name):
-        as_str = self._cp.get(Config.default_section, name, fallback=None)
-        return self._resolve_path_from_cfg(as_str) if as_str is not None else None
+        """TODO: Implement this function"""
+        path = self._cp.get(Config.default_section, name, fallback=None)
+        if path is not None:
+            return self._resolve_path_from_cfg(path)
+        return None
 
     def _paths_from_cfg(self, name):
         paths = self._cp.get(Config.default_section, name, fallback="")
