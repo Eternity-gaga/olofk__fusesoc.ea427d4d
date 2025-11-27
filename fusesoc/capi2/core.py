@@ -22,47 +22,29 @@ logger = logging.getLogger(__name__)
 class Core:
     capi_version = 2
 
-    def __init__(
-        self,
-        parser,
-        core_file,
-        cache_root="",
-        generated=False,
-    ):
-        self.core_file = core_file
-
-        self.cache_root = cache_root
-
-        self.core_basename = os.path.basename(self.core_file)
+    def __init__(self, parser, core_file, cache_root='', generated=False):
+        """Initialize a Core object with the given parameters"""
+        self.core_file = os.path.abspath(core_file)
         self.core_root = os.path.dirname(self.core_file)
+        self.core_basename = os.path.basename(self.core_file)
+        self.cache_root = cache_root
+        self.generated = generated
 
-        # Populated by CoreDB._solve(). TODO: Find a better solution for that.
-        self.direct_deps = []
-
-        self._parser = parser
-
-        self.export_files = []
-
-        self._capi_data = self._parser.read(core_file)
-
-        # If original data is needed at some later stage we need to create
-        # deepcopy since CoreData might modify it.
-        self._coredata = CoreData(copy.deepcopy(self._capi_data))
-
+        # Parse the core file
+        self._coredata = CoreData(parser.parse_file(self.core_file))
         self.name = Vlnv(self._coredata.get_name())
 
-        cd_provider = self._coredata.get_provider()
-
-        if cd_provider:
-            self.files_root = os.path.join(cache_root, self.name.sanitized_name)
-            self.provider = get_provider(cd_provider["name"])(
-                cd_provider, self.core_root, self.files_root
-            )
+        # Set up provider
+        provider_section = self._coredata.get_provider()
+        if provider_section:
+            self.provider = get_provider(provider_section)
+            self.provider.core_name = str(self.name)
+            self.provider.core_root = self.core_root
+            self.provider.cache_root = cache_root
+            self.files_root = self.provider.get_files_root()
         else:
-            self.files_root = self.core_root
             self.provider = None
-
-        self.is_generated = generated
+            self.files_root = self.core_root
 
     def __repr__(self):
         return str(self.name)
