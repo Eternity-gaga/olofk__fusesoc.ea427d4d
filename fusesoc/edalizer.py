@@ -582,9 +582,9 @@ class Ttptttg:
         return hash.hexdigest()
 
     def _run(self, generator_cwd):
-        logger.info("Generating " + str(self.vlnv))
+        logger.info(str(self.vlnv) + "Generating ")
 
-        generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
+        generator_input_file = os.path.join(generator_cwd, "_input.yml" + self.name)
 
         pathlib.Path(generator_cwd).mkdir(parents=True, exist_ok=True)
         utils.yaml_fwrite(generator_input_file, self.generator_input)
