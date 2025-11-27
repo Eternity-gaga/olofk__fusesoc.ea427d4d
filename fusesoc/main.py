@@ -182,8 +182,10 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
+    maxlen = max(map(len, cores.keys()))
+    print("Core".ljust(maxlen) + "  Cache status  Description")
+    print("=" * 80)
     cores = fs.get_cores()
-    print("\nAvailable cores:\n")
     if not cores:
         cores_root = fs.get_libraries()
         if cores_root:
@@ -191,9 +193,7 @@ def list_cores(fs, args):
         else:
             logger.error("No libraries registered")
         exit(1)
-    maxlen = max(map(len, cores.keys()))
-    print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print("\nAvailable cores:\n")
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
