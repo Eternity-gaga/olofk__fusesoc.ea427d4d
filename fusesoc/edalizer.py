@@ -65,11 +65,10 @@ class Edalizer:
         self._resolved_or_generated_cores = []
 
     @property
+    @property
     def cores(self):
-        if self._resolved_or_generated_cores:
-            return self._resolved_or_generated_cores
-        else:
-            return self.resolved_cores
+        """Get a list of all cores including resolved dependencies and generated cores"""
+        return self._resolved_or_generated_cores if self._resolved_or_generated_cores else self.resolved_cores
 
     @property
     def resolved_cores(self):
