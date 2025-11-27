@@ -110,8 +110,6 @@ class CoreData:
             for k in file.keys():
                 d.update(file[k])
                 file_name = k
-        elif type(file) == str:
-            file_name = file
 
         return {file_name: d}
 
