@@ -143,12 +143,6 @@ def add_library(fs, args):
     else:
         config = Config("fusesoc.conf")
 
-    try:
-        config.add_library(library)
-    except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
-        exit(1)
-
 
 def library_list(fs, args):
     lengths = [4, 8, 9, 8, 12, 9]
@@ -632,17 +626,16 @@ def get_parser():
 
 
 def parse_args(argv):
+    """Parse command line arguments"""
     parser = get_parser()
-
     args = parser.parse_args(argv)
-
-    if hasattr(args, "func"):
-        return args
-    if hasattr(args, "subparser"):
-        args.subparser.print_help()
-    else:
+    
+    # If no subcommand was given, print help and exit
+    if not hasattr(args, 'func'):
         parser.print_help()
         return None
+        
+    return args
 
 
 def args_to_config(args, config):
