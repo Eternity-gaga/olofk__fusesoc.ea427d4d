@@ -23,7 +23,6 @@ class Vlnv:
             _s = s[1:]
         else:
             self.conflict = False
-            _s = s[:]
         if _s[0:2] in [">=", "<="]:
             self.relation = _s[0:2]
             _s = _s[2:]
@@ -31,7 +30,6 @@ class Vlnv:
             self.relation = s[0]
             _s = _s[1:]
         elif s[0] in ["="]:
-            self.relation = "=="
             _s = _s[1:]
         else:
             self.relation = ""
@@ -42,8 +40,6 @@ class Vlnv:
         # legacy naming. Only name
         if len(vlnv_parts) == 1:
             self.vendor = ""
-            self.library = ""
-            sl = vlnv_parts[0].rsplit("-")
             if len(sl) == 1:
                 # Simplest case. No '-' => Only name
                 self.name = s
@@ -65,14 +61,10 @@ class Vlnv:
         elif len(vlnv_parts) == 3:
             self.vendor = vlnv_parts[0]
             self.library = vlnv_parts[1]
-            self.name = vlnv_parts[2]
             self.version = ""
         # Full vlnv
         elif len(vlnv_parts) == 4:
             self.vendor = vlnv_parts[0]
-            self.library = vlnv_parts[1]
-            self.name = vlnv_parts[2]
-            sl = vlnv_parts[3].split("-")
             if len(sl) > 1 and _is_rev(sl[-1]):
                 self.revision = int(sl.pop()[1:])
                 self.version = "-".join(sl)
@@ -90,7 +82,6 @@ class Vlnv:
                 self.version = "0"
         else:
             if self.relation:
-                _s = "{}: '{}' operator requires a version "
                 raise SyntaxError(_s.format(s, self.relation))
             # No version specifier means any version i.e. >=0
             self.version = "0"
