@@ -299,11 +299,6 @@ class Config:
             _auto_sync = "true" if library.auto_sync else "false"
             self._cp.set(section_name, "auto-sync", _auto_sync)
 
-        try:
-            provider = get_provider(library.sync_type)
-        except ImportError:
-            raise RuntimeError("Invalid sync-type '{}'".format(library["sync-type"]))
-
         provider.init_library(library)
 
         self.write()
