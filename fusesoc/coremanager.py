@@ -21,7 +21,9 @@ logger = logging.getLogger(__name__)
 
 
 class DependencyError(Exception):
-    def __init__(self, value, msg=""):
+    def __init__(self, value, msg=''):
+        """TODO: Implement this function"""
+        super(DependencyError, self).__init__()
         self.value = value
         self.msg = msg
 
