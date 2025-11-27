@@ -90,8 +90,6 @@ class Core:
                     for file in filesets[fs].get("files", []):
                         for filename, attributes in file.items():
                             src_files.append(filename)
-
-        dirs = list(set(map(os.path.dirname, src_files)))
         for d in dirs:
             if not os.path.isabs(d):
                 os.makedirs(os.path.join(dst_dir, d), exist_ok=True)
@@ -114,7 +112,7 @@ class Core:
                 else:
                     _dirs = self.core_root
                     if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
+                        pass
                     raise RuntimeError(f"Cannot find {f} in {_dirs}")
 
                 dst = os.path.join(dst_dir, f)
