@@ -680,13 +680,23 @@ def args_to_config(args, config):
 
 
 def fusesoc(args):
-    Fusesoc.init_logging(args.verbose, args.monochrome, args.log_file)
+    """Main entry point for FuseSoC command line tool"""
+    # Set up logging
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(
+        level=log_level,
+        format="%(levelname)-8s %(message)s",
+        filename=args.log_file if args.log_file else None,
+    )
 
-    config = Config(args.config)
+    # Create config and apply command line arguments
+    config = Config(path=args.config if args.config else None)
     args_to_config(args, config)
+
+    # Initialize FuseSoC core manager
     fs = Fusesoc(config)
 
-    # Run the function
+    # Execute the requested subcommand
     args.func(fs, args)
 
 
