@@ -86,12 +86,12 @@ def pgm(fs, args):
 
 
 def fetch(fs, args):
+    """Fetch a remote core and its dependencies to local cache"""
     core = _get_core(fs, args.core)
-
     try:
-        core.setup()
+        fs.fetch(core)
     except RuntimeError as e:
-        logger.error("Failed to fetch '{}': {}".format(core.name, str(e)))
+        logger.error(f"Failed to fetch {args.core}: {str(e)}")
         exit(1)
 
 
