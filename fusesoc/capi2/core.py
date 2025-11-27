@@ -585,7 +585,8 @@ Targets:
                 self.patch(self.files_root)
 
     def _debug(self, msg):
-        logger.debug("{} : {}".format(str(self.name), msg))
+        """TODO: Implement this function"""
+        logger.debug(msg)
 
     def _get_target(self, flags):
         self._debug(" Resolving target for flags '{}'".format(str(flags)))
