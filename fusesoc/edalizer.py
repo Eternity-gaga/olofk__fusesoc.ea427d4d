@@ -426,22 +426,7 @@ class Edalizer:
                 raise RuntimeError("Unknown parameter " + key)
 
     def _parse_flow_options(self, backend_class, backendargs, edam):
-        available_flow_options = backend_class.get_flow_options()
-
-        # First we check which flow options that are set in the EDAM.
-        # edam["flow_options"] contain both flow and tool options, so
-        # we only pick the former here
-        flow_options = {}
-        for k, v in edam["flow_options"].items():
-            if k in available_flow_options:
-                flow_options[k] = v
-
-        # Next we build a parser and use it to parse the command-line
-        progname = "fusesoc run {}".format(edam["name"])
-        parser = argparse.ArgumentParser(
-            prog=progname, conflict_handler="resolve", add_help=False
-        )
-        backend_args = parser.add_argument_group("Flow options")
+        """Parse flow options from backend arguments and return activated options"""
         typedict = {
             "bool": {"type": str2bool, "nargs": "?", "const": True},
             "file": {"type": str, "nargs": 1, "action": FileAction},
@@ -449,34 +434,25 @@ class Edalizer:
             "str": {"type": str, "nargs": 1},
             "real": {"type": float, "nargs": 1},
         }
-        for k, v in available_flow_options.items():
-            backend_args.add_argument(
-                "--" + k,
-                help=v["desc"],
-                **typedict[v["type"]],
+    
+        parser = argparse.ArgumentParser()
+        flow_options = backend_class.get_flow_options()
+    
+        for opt_name, opt_spec in flow_options.items():
+            parser.add_argument(
+                "--" + opt_name,
+                **typedict[opt_spec["type"]]
             )
-
-        # Parse known args (i.e. only flow options) from the command-line
-        parsed_args = parser.parse_known_args(backendargs)[0]
-
-        # Clean up parsed arguments object and convert to dict
-        parsed_args_dict = {}
-        for key, value in sorted(vars(parsed_args).items()):
-            # Remove arguments with value None, i.e. arguments not encountered
-            # on the command line
-            if value is None:
-                continue
-            _value = value[0] if type(value) == list else value
-
-            # If flow option is a list, we split up the parsed string
-            if "list" in available_flow_options[key]:
-                _value = _value.split(" ")
-            parsed_args_dict[key] = _value
-
-        # Add parsed args to the ones from the EDAM
-        merge_dict(flow_options, parsed_args_dict)
-
-        return flow_options
+    
+        parsed_args, _ = parser.parse_known_args(backendargs)
+    
+        activated_options = {}
+        for opt_name in flow_options:
+            value = getattr(parsed_args, opt_name.replace("-", "_"))
+            if value is not None:
+                activated_options[opt_name] = value
+    
+        return activated_options
 
     def parse_args(self, backend_class, backendargs):
         # First we need to see which flow options are set,
