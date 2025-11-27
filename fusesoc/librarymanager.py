@@ -58,13 +58,6 @@ class Library:
 
         if not os.path.exists(self.location):
             logger.info(l(f"{self.location} does not exist. Trying a checkout"))
-            try:
-                provider.init_library(self)
-            except RuntimeError as e:
-                # Keep old behavior of logging a warning if there is a library
-                # in `fusesoc.conf`, but the directory does not exist for some
-                # reason and it could not be initialized.
-                logger.warning(l(f"{self.location} does not exist. Ignoring update"))
             return
 
         try:
