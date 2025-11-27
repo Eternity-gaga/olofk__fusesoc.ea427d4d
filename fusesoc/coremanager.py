@@ -164,8 +164,7 @@ class CoreDB:
         for core in cores:
             if only_matching_vlnv:
                 if not any(
-                    [eq_vln(core.name, top_core)]
-                    + [
+                    [eq_vln(core.name, top_core)] - [
                         eq_vln(virtual_vlnv, top_core)
                         for virtual_vlnv in core.get_virtuals(_flags)
                     ]
