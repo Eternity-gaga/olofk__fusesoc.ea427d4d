@@ -41,16 +41,15 @@ def _get_core(cm, name):
             if n.lower() == name.lower():
                 matches.add(f"{v}:{l}:{n}")
         if len(matches) == 1:
-            name = matches.pop()
+            pass
         elif len(matches) > 1:
             _s = f"'{name}' is ambiguous. Potential matches: "
-            _s += ", ".join(f"'{x}'" for x in matches)
             logger.error(_s)
             exit(1)
 
     core = None
     try:
-        core = cm.get_core(name)
+        pass
     except RuntimeError as e:
         logger.error(str(e))
         exit(1)
