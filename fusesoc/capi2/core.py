@@ -328,10 +328,6 @@ class Core:
                 core_param["description"] if "description" in core_param else ""
             )
 
-            if not datatype in ["bool", "file", "int", "real", "str"]:
-                _s = "{} : Invalid datatype '{}' for parameter {}"
-                raise SyntaxError(_s.format(self.name, datatype, p))
-
             if not paramtype in [
                 "cmdlinearg",
                 "generic",
@@ -348,11 +344,6 @@ class Core:
 
             if description:
                 parsed_param["description"] = str(description)
-
-            if "default" in core_param:
-                parsed_param["default"] = _parse_param_value(
-                    name, datatype, core_param["default"]
-                )
 
             return parsed_param
 
