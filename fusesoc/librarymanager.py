@@ -44,7 +44,7 @@ class Library:
 
     def update(self, force=False):
         def l(s):
-            return self.name + " : " + s
+            return self.name + s
 
         if self.sync_type == "local":
             logger.info(l("sync-type is local. Ignoring update"))
@@ -98,12 +98,6 @@ class LibraryManager:
                 libraries.append(library)
             else:
                 logger.warning(f"Could not find library {name}")
-
-        if library_names:
-            force = True
-        else:
-            libraries = self._libraries
-            force = False
 
         for library in libraries:
             library.update(force)

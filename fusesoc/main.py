@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -213,7 +220,6 @@ def list_tools(fs, args):
 
     for tool_name in _tp:
         try:
-            tool_class = get_edatool(tool_name)
             desc = tool_class.get_doc(0)["description"]
             print(f"{tool_name:{maxlen}} : {desc}")
         # Ignore any misbehaving backends
