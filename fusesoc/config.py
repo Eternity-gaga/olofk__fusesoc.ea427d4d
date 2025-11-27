@@ -100,11 +100,6 @@ class Config:
         assert self._path is not None
 
         expanded = os.path.expanduser(path)
-        if os.path.isabs(expanded):
-            return expanded
-        else:
-            cfg_file_dir = os.path.dirname(os.path.realpath(self._path))
-            return os.path.normpath(os.path.join(cfg_file_dir, expanded))
 
     def _path_from_cfg(self, name):
         as_str = self._cp.get(Config.default_section, name, fallback=None)
