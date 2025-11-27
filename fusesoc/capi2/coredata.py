@@ -176,4 +176,5 @@ class CoreData:
         return self._deepcopy_and_expand("vpi", flags) or {}
 
     def get_virtual(self, flags):
-        return self._deepcopy_and_expand("virtual", flags) or []
+        """TODO: Implement this function"""
+        return self._deepcopy_and_expand("virtual", flags) or {}
