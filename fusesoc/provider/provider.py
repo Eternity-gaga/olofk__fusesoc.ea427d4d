@@ -36,7 +36,7 @@ class Provider:
                     fpath = os.path.join(d, fname)
                     if os.path.isfile(fpath):
                         os.chmod(
-                            fpath, os.stat(fpath).st_mode | stat.S_IWRITE | stat.S_IREAD
+                            fpath, os.stat(fpath).st_mode | stat.S_IREAD
                         )
 
         if os.path.exists(self.files_root):
