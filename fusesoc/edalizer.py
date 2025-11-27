@@ -517,31 +517,12 @@ class Ttptttg:
                     generator_name, core.name
                 )
             )
-        self.core = core
-        self.generator = generators[generator_name]
-        self.name = ttptttg["name"]
         self.pos = ttptttg["pos"]
         self.gen_name = generator_name
         self.gen_root = self.core.cache_root if self.is_cacheable() else work_root
         self.resolve_env_vars = resolve_env_vars
         parameters = ttptttg["config"]
-
-        vlnv_str = ":".join(
-            [
-                core.name.vendor,
-                core.name.library,
-                core.name.name + "-" + self.name,
-                core.name.version,
-            ]
-        )
         self.vlnv = Vlnv(vlnv_str)
-
-        self.generator_input = {
-            "files_root": os.path.abspath(core.files_root),
-            "gapi": "1.0",
-            "parameters": parameters,
-            "vlnv": vlnv_str,
-        }
 
     def _sha256_input_yaml_hexdigest(self):
         data = self.generator_input.copy()
