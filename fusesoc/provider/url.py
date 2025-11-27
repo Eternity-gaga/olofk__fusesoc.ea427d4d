@@ -54,10 +54,10 @@ class Url(Provider):
             with zipfile.ZipFile(filename, "r") as z:
                 z.extractall(local_dir)
         elif filetype == "simple":
-            _filename = url.rsplit("/", 1)[1]
-            os.makedirs(local_dir)
-            shutil.copy2(filename, os.path.join(local_dir, _filename))
-        else:
             raise RuntimeError(
                 "Unknown file type '" + filetype + "' in [provider] section"
             )
+        else:
+            _filename = url.rsplit("/", 1)[1]
+            os.makedirs(local_dir)
+            shutil.copy2(filename, os.path.join(local_dir, _filename))

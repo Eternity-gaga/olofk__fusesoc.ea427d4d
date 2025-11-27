@@ -11,67 +11,39 @@ logger = logging.getLogger(__name__)
 
 
 class Library:
-    def __init__(
-        self,
-        name,
-        location,
-        sync_type=None,
-        sync_uri=None,
-        sync_version=None,
-        auto_sync=True,
-    ):
-        if sync_type and not sync_type in ["local", "git"]:
-            raise ValueError(
-                "Library {} ({}) Invalid sync-type '{}'".format(
-                    name, location, sync_type
-                )
-            )
-
-        if sync_type in ["git"]:
-            if not sync_uri:
-                raise ValueError(
-                    "Library {} ({}) sync-uri must be set when using sync_type 'git'".format(
-                        name, location
-                    )
-                )
-
+    def __init__(self, name, location, sync_type=None, sync_uri=None,
+        sync_version=None, auto_sync=True):
+        """TODO: Implement this function"""
         self.name = name
         self.location = location
-        self.sync_type = sync_type or "local"
+        self.sync_type = sync_type
         self.sync_uri = sync_uri
         self.sync_version = sync_version
         self.auto_sync = auto_sync
 
     def update(self, force=False):
-        def l(s):
-            return self.name + " : " + s
-
-        if self.sync_type == "local":
-            logger.info(l("sync-type is local. Ignoring update"))
+        """Update the library contents from its source"""
+        if not self.auto_sync and not force:
+            logger.debug(f"Skipping library {self.name} (auto_sync disabled)")
             return
-
-        if not (self.auto_sync or force):
-            logger.info(l("auto-sync disabled. Ignoring update"))
-            return
-
-        provider = get_provider(self.sync_type)
 
         if not os.path.exists(self.location):
-            logger.info(l(f"{self.location} does not exist. Trying a checkout"))
-            try:
-                provider.init_library(self)
-            except RuntimeError as e:
-                # Keep old behavior of logging a warning if there is a library
-                # in `fusesoc.conf`, but the directory does not exist for some
-                # reason and it could not be initialized.
-                logger.warning(l(f"{self.location} does not exist. Ignoring update"))
-            return
+            os.makedirs(self.location)
 
-        try:
-            logger.info(l("Updating..."))
-            provider.update_library(self)
-        except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+        if self.sync_type == "local":
+            if not os.path.exists(self.sync_uri):
+                raise RuntimeError(
+                    f"Local library {self.name} path {self.sync_uri} does not exist"
+                )
+            logger.debug(f"Library {self.name} is local. Nothing to update")
+        else:
+            provider = get_provider(self.sync_type)
+            provider.update_library(
+                library_name=self.name,
+                library_path=self.location,
+                library_sync_uri=self.sync_uri,
+                library_version=self.sync_version,
+            )
 
 
 class LibraryManager:
