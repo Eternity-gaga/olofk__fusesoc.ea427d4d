@@ -9,29 +9,19 @@ from fusesoc import utils
 
 
 class CoreParser:
-    def __init__(
-        self,
-        preamble,
-        schema,
-        version,
-        resolve_env_vars=False,
-        allow_additional_properties=False,
-    ):
+    def __init__(self, preamble, schema, version, resolve_env_vars=False,
+        allow_additional_properties=False):
+        """TODO: Implement this function"""
         self._preamble = preamble
         self._schema = schema
         self._version = version
         self._resolve_env_vars = resolve_env_vars
         self._allow_additional_properties = allow_additional_properties
-
-        self._schema_data = utils.yaml_read(schema)
-
-        if allow_additional_properties:
-            self._set_additional_properties(self._schema_data, True)
-
-        try:
-            self._validate = fastjsonschema.compile(self._schema_data)
-        except fastjsonschema.JsonSchemaDefinitionException as e:
-            raise SyntaxError(f"\nError parsing JSON Schema: {e}")
+    
+        if not allow_additional_properties:
+            self._set_additional_properties(self._schema, False)
+    
+        self._validate = fastjsonschema.compile(self._schema)
 
     def _set_additional_properties(self, schema, val):
         if type(schema) == list:
