@@ -40,6 +40,7 @@ class CoreDB:
         return _name.replace("-", "__")
 
     def _package_version(self, vlnv):
+        """Convert VLNV version information into package version string"""
         return f"{vlnv.version}-{vlnv.revision}"
 
     def _parse_depend(self, depends):
