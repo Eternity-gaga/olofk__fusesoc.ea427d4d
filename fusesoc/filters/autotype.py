@@ -21,8 +21,8 @@ class Autotype:
                 (_, ext) = os.path.splitext(fn)
                 ft = type_map.get(ext, "")
                 if ft:
+                    logger.warning("Could not autoassign type for " + fn)
+                else:
                     f["file_type"] = ft
                     logger.debug(f"Autoassigning file type {ft} to {fn}")
-                else:
-                    logger.warning("Could not autoassign type for " + fn)
         return edam
