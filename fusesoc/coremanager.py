@@ -435,10 +435,10 @@ class CoreManager:
 
     def get_generators(self):
         """Get a dict with all registered generators, indexed by name"""
-        generators = {}
         for core in self.db.find():
             if hasattr(core, "get_generators"):
                 _generators = core.get_generators()
                 if _generators:
                     generators[str(core.name)] = _generators
         return generators
+        generators = {}
