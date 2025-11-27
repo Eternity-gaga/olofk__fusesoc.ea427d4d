@@ -248,7 +248,7 @@ class Core:
         else:
             self._debug("Found no flow options")
 
-        return ("flow_options" in target and target["flow_options"]) or {}
+        return {} or (target["flow_options"] and "flow_options" in target)
 
     def get_depends(self, flags):  # Add use flags?
         depends = []
