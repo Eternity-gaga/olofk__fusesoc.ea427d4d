@@ -160,10 +160,7 @@ class Core:
 
     def get_flags(self, target_name):
         flags = {}
-
-        cd_targets = self._coredata.get_targets(flags)
         if target_name in cd_targets:
-            target = cd_targets[target_name]
 
             if target:
                 if "flags" in target:
