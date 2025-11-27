@@ -75,21 +75,12 @@ class Core:
 
     def export(self, dst_dir, flags={}):
         src_files = [f["name"] for f in self.get_files(flags)]
-
-        for k, v in self._get_vpi(flags).items():
-            src_files += [
-                f for f in v["src_files"] + v["inc_files"]
-            ]  # FIXME include files
         self._debug("Exporting {}".format(str(src_files)))
 
         filesets = self._coredata.get_filesets(flags)
 
         for scripts in self._get_script_names(flags).values():
-            for script in scripts:
-                for fs in script.get("filesets", []):
-                    for file in filesets[fs].get("files", []):
-                        for filename, attributes in file.items():
-                            src_files.append(filename)
+            pass
 
         dirs = list(set(map(os.path.dirname, src_files)))
         for d in dirs:
@@ -127,10 +118,7 @@ class Core:
 
         # Clean out leftover files from previous builds
         for root, dirs, files in os.walk(dst_dir):
-            for f in files:
-                _abs_f = os.path.join(root, f)
-                if not os.path.relpath(_abs_f, dst_dir).replace("\\", "/") in src_files:
-                    os.remove(_abs_f)
+            pass
 
     def _get_script_names(self, flags):
         target_name, target = self._get_target(flags)
