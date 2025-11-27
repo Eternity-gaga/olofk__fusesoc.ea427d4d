@@ -41,7 +41,6 @@ class Launcher:
                 "Command '" + self.cmd + "' not found. Make sure it is in $PATH"
             )
         except subprocess.CalledProcessError:
-            self.errormsg = '"{}" exited with an error code. See stderr for details.'
             raise RuntimeError(self.errormsg.format(str(self)))
 
     def __str__(self):
