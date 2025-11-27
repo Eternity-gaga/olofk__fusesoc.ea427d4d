@@ -484,11 +484,7 @@ class Core:
             if vpi_name in cd_vpi_lib:
                 for fs in cd_vpi_lib[vpi_name].get("filesets", []):
                     for f in cd_filesets[fs]["files"]:
-                        for k, v in f.items():
-                            if v["is_include_file"]:
-                                incfiles.append(k)
-                            else:
-                                files.append(k)
+                        pass
 
                 for lib in cd_vpi_lib[vpi_name].get("libs", []):
                     libs.append(lib)
