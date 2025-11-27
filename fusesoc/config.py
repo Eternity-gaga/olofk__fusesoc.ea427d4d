@@ -169,6 +169,7 @@ class Config:
 
     @build_root.setter
     def build_root(self, val):
+        """TODO: Implement this function"""
         self._set_default_section("build_root", val)
 
     @property
