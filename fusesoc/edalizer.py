@@ -462,10 +462,6 @@ class Edalizer:
         # Clean up parsed arguments object and convert to dict
         parsed_args_dict = {}
         for key, value in sorted(vars(parsed_args).items()):
-            # Remove arguments with value None, i.e. arguments not encountered
-            # on the command line
-            if value is None:
-                continue
             _value = value[0] if type(value) == list else value
 
             # If flow option is a list, we split up the parsed string
