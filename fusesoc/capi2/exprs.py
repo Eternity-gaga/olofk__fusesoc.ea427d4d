@@ -43,15 +43,10 @@ from pyparsing import (
 
 def _cond_parse_action(string, location, tokens):
     """A parse action for conditional terms"""
-    # A conditional term (see _make_cond_parser) has 2 or 3 tokens, depending
-    # on whether it was negated or not.
-    assert len(tokens) in [2, 3]
-
-    return (
-        (True, tokens[1], tokens[2])
-        if len(tokens) == 3
-        else (False, tokens[0], tokens[1])
-    )
+    if tokens[0] == "!":
+        return (True, tokens[1], tokens[2:])
+    else:
+        return (False, tokens[0], tokens[1:])
 
 
 _PARSER = None
