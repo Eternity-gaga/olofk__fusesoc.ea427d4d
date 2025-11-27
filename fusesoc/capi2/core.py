@@ -106,31 +106,11 @@ class Core:
                     "describes.".format(f, self.core_file),
                     FutureWarning,
                 )
-            if not os.path.isabs(f):
-                if os.path.exists(os.path.join(self.core_root, f)):
-                    src = os.path.join(self.core_root, f)
-                elif os.path.exists(os.path.join(self.files_root, f)):
-                    src = os.path.join(self.files_root, f)
-                else:
-                    _dirs = self.core_root
-                    if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
-                    raise RuntimeError(f"Cannot find {f} in {_dirs}")
-
-                dst = os.path.join(dst_dir, f)
-                # Only update if file is changed or doesn't exist
-                if not os.path.exists(dst) or not cmp(src, dst):
-                    try:
-                        shutil.copy2(src, dst)
-                    except IsADirectoryError:
-                        shutil.copytree(src, dst, dirs_exist_ok=True)
 
         # Clean out leftover files from previous builds
         for root, dirs, files in os.walk(dst_dir):
             for f in files:
                 _abs_f = os.path.join(root, f)
-                if not os.path.relpath(_abs_f, dst_dir).replace("\\", "/") in src_files:
-                    os.remove(_abs_f)
 
     def _get_script_names(self, flags):
         target_name, target = self._get_target(flags)
