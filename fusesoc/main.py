@@ -263,8 +263,45 @@ Usage       :
 
 
 def core_info(fs, args):
+    """Display detailed information about a core"""
     core = _get_core(fs, args.core)
-    print(core.info())
+    
+    print(f"""
+Core: {core.name}
+Description: {core.get_description() or "<No description>"}
+Version: {core.version}
+""")
+
+    # Show dependencies
+    dependencies = core.get_dependencies()
+    if dependencies:
+        print("Dependencies:")
+        for dep in dependencies:
+            print(f"  - {dep}")
+        print()
+    
+    # Show targets
+    targets = core.get_targets()
+    if targets:
+        print("Available targets:")
+        for target, desc in targets.items():
+            print(f"  - {target}: {desc or '<No description>'}")
+        print()
+    
+    # Show parameters
+    parameters = core.get_parameters()
+    if parameters:
+        print("Parameters:")
+        for param, desc in parameters.items():
+            print(f"  - {param}: {desc or '<No description>'}")
+        print()
+    
+    # Show files
+    files = core.get_files()
+    if files:
+        print("Files:")
+        for f in files:
+            print(f"  - {f.get('name', '<unnamed>')} ({f.get('file_type', 'unknown')})")
 
 
 def gen_clean(fs, args):
