@@ -143,12 +143,6 @@ def add_library(fs, args):
     else:
         config = Config("fusesoc.conf")
 
-    try:
-        config.add_library(library)
-    except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
-        exit(1)
-
 
 def library_list(fs, args):
     lengths = [4, 8, 9, 8, 12, 9]
@@ -293,8 +287,6 @@ def run(fs, args):
         do_run = args.run
 
     flags = {"target": args.target or "default"}
-    if args.tool:
-        flags["tool"] = args.tool
     for flag in args.flag:
         if flag[0] == "+":
             flags[flag[1:]] = True

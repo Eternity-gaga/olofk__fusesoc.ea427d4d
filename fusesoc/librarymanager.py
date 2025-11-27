@@ -44,7 +44,7 @@ class Library:
 
     def update(self, force=False):
         def l(s):
-            return self.name + " : " + s
+            return self.name + s
 
         if self.sync_type == "local":
             logger.info(l("sync-type is local. Ignoring update"))
