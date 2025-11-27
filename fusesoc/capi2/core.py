@@ -74,63 +74,25 @@ class Core:
             return "local"
 
     def export(self, dst_dir, flags={}):
-        src_files = [f["name"] for f in self.get_files(flags)]
-
-        for k, v in self._get_vpi(flags).items():
-            src_files += [
-                f for f in v["src_files"] + v["inc_files"]
-            ]  # FIXME include files
-        self._debug("Exporting {}".format(str(src_files)))
-
-        filesets = self._coredata.get_filesets(flags)
-
-        for scripts in self._get_script_names(flags).values():
-            for script in scripts:
-                for fs in script.get("filesets", []):
-                    for file in filesets[fs].get("files", []):
-                        for filename, attributes in file.items():
-                            src_files.append(filename)
-
-        dirs = list(set(map(os.path.dirname, src_files)))
-        for d in dirs:
-            if not os.path.isabs(d):
-                os.makedirs(os.path.join(dst_dir, d), exist_ok=True)
-
-        for f in src_files:
-            if f.startswith(".."):
-                warnings.warn(
-                    "The file {} in {} is not within the directory containing "
-                    "the core file. This is deprecated and will be an error in "
-                    "a future FuseSoC version. A typical solution is to move "
-                    "core file into the root directory of the IP block it "
-                    "describes.".format(f, self.core_file),
-                    FutureWarning,
-                )
-            if not os.path.isabs(f):
-                if os.path.exists(os.path.join(self.core_root, f)):
-                    src = os.path.join(self.core_root, f)
-                elif os.path.exists(os.path.join(self.files_root, f)):
-                    src = os.path.join(self.files_root, f)
-                else:
-                    _dirs = self.core_root
-                    if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
-                    raise RuntimeError(f"Cannot find {f} in {_dirs}")
-
-                dst = os.path.join(dst_dir, f)
-                # Only update if file is changed or doesn't exist
-                if not os.path.exists(dst) or not cmp(src, dst):
-                    try:
-                        shutil.copy2(src, dst)
-                    except IsADirectoryError:
-                        shutil.copytree(src, dst, dirs_exist_ok=True)
-
-        # Clean out leftover files from previous builds
-        for root, dirs, files in os.walk(dst_dir):
-            for f in files:
-                _abs_f = os.path.join(root, f)
-                if not os.path.relpath(_abs_f, dst_dir).replace("\\", "/") in src_files:
-                    os.remove(_abs_f)
+        """Export core files to destination directory"""
+        try:
+            os.makedirs(dst_dir, exist_ok=True)
+        
+            for f in self.get_files(flags):
+                src = os.path.join(self.files_root, f['name'])
+                dst = os.path.join(dst_dir, f['name'])
+            
+                # Create subdirectories if needed
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+            
+                # Only copy if file doesn't exist or is different
+                if not os.path.exists(dst) or not cmp(src, dst, shallow=False):
+                    shutil.copy2(src, dst)
+                
+            return True
+        except Exception as e:
+            logger.error(f"Failed to export core {self.name}: {str(e)}")
+            return False
 
     def _get_script_names(self, flags):
         target_name, target = self._get_target(flags)
