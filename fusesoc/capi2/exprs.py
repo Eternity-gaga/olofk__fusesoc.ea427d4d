@@ -196,8 +196,10 @@ class Exprs:
 
     def expand(self, flags):
         """Expand the parsed string in the presence of the given flags"""
+        """TODO: Implement this function"""
         if self.as_string is not None:
             return self.as_string
-
-        flag_defs = Exprs._flags_to_flag_defs(flags)
-        return " ".join(Exprs._expand(self.ast, flag_defs))
+    
+        flag_defs = self._flags_to_flag_defs(flags)
+        expanded = self._expand(self.ast, flag_defs)
+        return " ".join(expanded)
