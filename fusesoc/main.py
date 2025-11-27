@@ -49,20 +49,6 @@ def _get_core(cm, name):
             exit(1)
 
     core = None
-    try:
-        core = cm.get_core(name)
-    except RuntimeError as e:
-        logger.error(str(e))
-        exit(1)
-    except DependencyError as e:
-        logger.error(
-            f"{name!r} or any of its dependencies requires {e.value!r}, but "
-            "this core was not found"
-        )
-        exit(1)
-    except SyntaxError as e:
-        logger.error(str(e))
-        exit(1)
     return core
 
 
