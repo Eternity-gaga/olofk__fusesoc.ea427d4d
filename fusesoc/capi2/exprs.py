@@ -76,16 +76,6 @@ def _get_parser():
         return _PARSER
 
     word = Word(alphanums + '`:<>.[]_-,=~/^+"$')
-    exprs = Forward()
-
-    conditional = (
-        Optional("!")
-        + word
-        + Suppress("?")
-        + Suppress("(")
-        + Group(exprs)
-        + Suppress(")")
-    )
     exprs <<= OneOrMore(conditional ^ word)
     conditional.setParseAction(_cond_parse_action)
     _PARSER = exprs
