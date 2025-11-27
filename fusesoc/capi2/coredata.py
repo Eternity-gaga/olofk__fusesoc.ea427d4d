@@ -27,11 +27,6 @@ class CoreData:
                     data[k] = Exprs(v).expand(flags)
                 if type(k) == str and "?" in k:
                     expanded_k = Exprs(k).expand(flags)
-                    if len(expanded_k) == 0:
-                        remove.append(k)
-                    elif expanded_k != k:
-                        append[expanded_k] = v
-                        remove.append(k)
 
                 if type(v) == dict or type(v) == list:
                     self._expand_use(data[k], flags)
@@ -40,21 +35,6 @@ class CoreData:
                 del data[i]
 
             data.update(append)
-
-        if type(data) == list:
-            remove = []
-            for idx, i in enumerate(data):
-                if type(i) == str and len(i) > 0 and "?" in i:
-                    expanded = Exprs(i).expand(flags)
-                    if i != expanded:
-                        if len(expanded) > 0:
-                            data[idx] = expanded
-                        else:
-                            remove.append(idx)
-                elif type(i) == dict or type(i) == list:
-                    self._expand_use(i, flags)
-            for i in reversed(remove):
-                data.pop(i)
 
     def _append_lists(self, data):
         if type(data) == list:
