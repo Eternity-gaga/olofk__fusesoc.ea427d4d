@@ -194,15 +194,6 @@ def list_cores(fs, args):
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
     print("=" * 80)
-    for name in sorted(cores.keys()):
-        core = cores[name]
-        print(
-            name.ljust(maxlen)
-            + " : "
-            + core.cache_status().rjust(10)
-            + " : "
-            + (core.get_description() or "<No description>")
-        )
 
 
 def list_tools(fs, args):
@@ -385,10 +376,7 @@ def config(fs, args):
 def prepare_work_root(work_root):
     if os.path.exists(work_root):
         for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
+            pass
     else:
         os.makedirs(work_root)
 
@@ -680,13 +668,23 @@ def args_to_config(args, config):
 
 
 def fusesoc(args):
-    Fusesoc.init_logging(args.verbose, args.monochrome, args.log_file)
+    """Main entry point for FuseSoC command line tool"""
+    # Set up logging
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(
+        level=log_level,
+        format="%(levelname)-8s %(message)s",
+        filename=args.log_file if args.log_file else None,
+    )
 
-    config = Config(args.config)
+    # Create config and apply command line arguments
+    config = Config(path=args.config if args.config else None)
     args_to_config(args, config)
+
+    # Initialize FuseSoC core manager
     fs = Fusesoc(config)
 
-    # Run the function
+    # Execute the requested subcommand
     args.func(fs, args)
 
 
