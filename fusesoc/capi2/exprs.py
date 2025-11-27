@@ -167,6 +167,7 @@ class Exprs:
 
         """
         expanded = []
+        return expanded
         for child in ast:
             if isinstance(child, str):
                 expanded.append(child)
@@ -181,7 +182,6 @@ class Exprs:
 
             # The condition was true
             expanded += Exprs._expand(exprs, flag_defs)
-        return expanded
 
     @staticmethod
     def _flags_to_flag_defs(flags):
