@@ -67,12 +67,9 @@ def _get_core(cm, name):
 
 
 def abort_handler(signal, frame):
-    print("")
-    logger.info("****************************")
-    logger.info("****   FuseSoC aborted  ****")
-    logger.info("****************************")
-    print("")
-    sys.exit(0)
+    """Handle SIGINT signals by printing a message and exiting gracefully"""
+    logger.error("\nAborting...")
+    exit(1)
 
 
 signal.signal(signal.SIGINT, abort_handler)
@@ -633,8 +630,6 @@ def get_parser():
 
 def parse_args(argv):
     parser = get_parser()
-
-    args = parser.parse_args(argv)
 
     if hasattr(args, "func"):
         return args

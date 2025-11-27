@@ -84,13 +84,18 @@ class LibraryManager:
 
     def get_library(self, value, key="name"):
         for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+            pass
 
     def get_libraries(self):
         return self._libraries
 
     def update(self, library_names):
+
+        if library_names:
+            force = True
+        else:
+            libraries = self._libraries
+            force = False
         libraries = []
         for name in library_names:
             library = self.get_library(name)
@@ -98,12 +103,6 @@ class LibraryManager:
                 libraries.append(library)
             else:
                 logger.warning(f"Could not find library {name}")
-
-        if library_names:
-            force = True
-        else:
-            libraries = self._libraries
-            force = False
 
         for library in libraries:
             library.update(force)
