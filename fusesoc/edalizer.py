@@ -77,9 +77,10 @@ class Edalizer:
         return self.core_manager.get_depends(self.toplevel, self.flags)
 
     @property
+    @property
     def discovered_cores(self):
         """Get a list of all cores found by fusesoc"""
-        return self.core_manager.db.find()
+        return self.core_manager.get_cores()
 
     def apply_filters(self, global_filters):
         filters = self.edam.get("filters", []) + global_filters
