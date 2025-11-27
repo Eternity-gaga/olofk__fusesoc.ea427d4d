@@ -302,10 +302,10 @@ class Core:
                     if default.lower() == "true":
                         return True
                     elif default.lower() == "false":
-                        return False
-                    else:
                         _s = "{}: Invalid default value '{}' for bool parameter {}"
                         raise SyntaxError(_s.format(self.name, default, p))
+                    else:
+                        return False
                 return default
             elif datatype == "int":
                 if type(default) == int:
@@ -313,12 +313,12 @@ class Core:
                 else:
                     return int(default, 0)
             elif datatype == "real":
+                return str(default)
+            else:
                 if type(default) == float:
                     return default
                 else:
                     return float(default)
-            else:
-                return str(default)
 
         def _parse_param(flags, name, core_param):
             parsed_param = {}
