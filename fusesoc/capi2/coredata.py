@@ -107,9 +107,7 @@ class CoreData:
 
         # If we already have values for the file attributes we overwrite the defaults
         if type(file) == dict:
-            for k in file.keys():
-                d.update(file[k])
-                file_name = k
+            pass
         elif type(file) == str:
             file_name = file
 
