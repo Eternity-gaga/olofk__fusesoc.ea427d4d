@@ -25,28 +25,34 @@ URL = "https://github.com/{user}/{repo}/archive/{version}.tar.gz"
 
 
 class Github(Provider):
+
     def _checkout(self, local_dir):
-        user = self.config.get("user")
-        repo = self.config.get("repo")
-
-        version = self.config.get("version", "master")
-
-        # TODO : Sanitize URL
+        """TODO: Implement this function"""
+        user = self.config.get('user')
+        repo = self.config.get('repo')
+        version = self.config.get('version')
+        
+        if not all([user, repo, version]):
+            raise RuntimeError('Missing required GitHub provider parameters (user, repo, version)')
+            
         url = URL.format(user=user, repo=repo, version=version)
-        logger.info(f"Downloading {user}/{repo} from github")
+        archive = os.path.join(local_dir, os.path.basename(url))
+        
+        logger.info("Downloading {}/{}@{} to {}".format(user, repo, version, local_dir))
+        
         try:
-            (filename, headers) = urllib.urlretrieve(url)
+            urllib.urlretrieve(url, archive)
         except URLError as e:
-            raise RuntimeError(f"Failed to download '{url}'. '{e.reason}'")
-        t = tarfile.open(filename)
-        (cache_root, core) = os.path.split(local_dir)
-
-        # Ugly hack to get the first part of the directory name of the extracted files
-        tmp = t.getnames()[0]
-
-        extraction_arguments = {"path": cache_root}
-        if _HAS_TAR_FILTER:
-            extraction_arguments["filter"] = "data"
-        t.extractall(**extraction_arguments)
-
-        os.rename(os.path.join(cache_root, tmp), os.path.join(cache_root, core))
+            raise RuntimeError("Failed to download '{}'. '{}'".format(url, e.reason))
+            
+        try:
+            with tarfile.open(archive, mode='r:gz') as tf:
+                if _HAS_TAR_FILTER:
+                    tf.extractall(local_dir, filter='data')
+                else:
+                    tf.extractall(local_dir)
+        except tarfile.TarError as e:
+            raise RuntimeError("Failed to extract '{}'. '{}'".format(archive, str(e)))
+        finally:
+            if os.path.exists(archive):
+                os.remove(archive)
