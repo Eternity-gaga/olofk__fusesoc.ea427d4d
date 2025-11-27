@@ -12,20 +12,26 @@ logger = logging.getLogger(__name__)
 
 class Svn(Provider):
     def _checkout(self, local_dir):
+        """Checkout code from SVN repository to local directory"""
+        repo = self.config.get('repo')
+        revision = self.config.get('revision')
+    
+        if not repo:
+            raise RuntimeError("No repository URL specified for SVN provider")
+    
+        # Handle Windows paths if needed
         if is_mingw():
-            logger.debug("Using cygpath translation")
             local_dir = cygpath(local_dir)
-
-        args = ["co", "-q"]
-        url = self.config.get("url")
-        revision_number = self.config.get("revision", None)
-        if revision_number:
-            logger.info("Downloading %s revision %s", url, revision_number)
-            args.extend(["-r", revision_number])
-        else:
-            logger.info("Downloading %s", url)
-        if self.config.get("ignore_externals", False):
-            args.append("--ignore-externals")
-        args.extend([url, local_dir])
-
-        Launcher("svn", args).run()
+            repo = cygpath(repo)
+    
+        # Build the SVN command
+        cmd = ['svn', 'checkout']
+        if revision:
+            cmd += ['-r', str(revision)]
+        cmd += [repo, local_dir]
+    
+        # Run the command
+        logger.info("Checking out {} to {}".format(repo, local_dir))
+        status = Launcher(cmd).run()
+        if status != 0:
+            raise RuntimeError("SVN checkout failed")
