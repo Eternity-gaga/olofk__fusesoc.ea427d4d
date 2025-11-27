@@ -166,7 +166,6 @@ class Exprs:
         Returns a (possibly empty) list of strings
 
         """
-        expanded = []
         for child in ast:
             if isinstance(child, str):
                 expanded.append(child)
