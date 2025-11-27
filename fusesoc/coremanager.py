@@ -30,32 +30,6 @@ class DependencyError(Exception):
 
 
 class CoreDB:
-    def __init__(self):
-        self._cores = {}
-        self._solver_cache = {}
-
-    # simplesat doesn't allow ':', '-' or leading '_'
-    def _package_name(self, vlnv):
-        _name = f"{vlnv.vendor}_{vlnv.library}_{vlnv.name}".lstrip("_")
-        return _name.replace("-", "__")
-
-    def _package_version(self, vlnv):
-        return f"{vlnv.version}-{vlnv.revision}"
-
-    def _parse_depend(self, depends):
-        # FIXME: Handle conflicts
-        deps = []
-        _s = "{} {} {}"
-        for d in depends:
-            for simple in d.simpleVLNVs():
-                deps.append(
-                    _s.format(
-                        self._package_name(simple),
-                        simple.relation,
-                        self._package_version(simple),
-                    )
-                )
-        return ", ".join(deps)
 
     def _parse_virtual(self, virtuals):
         package_names = []
@@ -64,54 +38,21 @@ class CoreDB:
                 package_names.append("{}".format(self._package_name(simple)))
         return ", ".join(package_names)
 
-    def add(self, core, library):
-        self._solver_cache_invalidate_all()
-
-        name = str(core.name)
-        logger.debug("Adding core " + name)
-        if name in self._cores:
-            _s = "Replacing {} in {} with the version found in {}"
-            logger.warning(
-                _s.format(name, self._cores[name]["core"].core_root, core.core_root)
-            )
-        self._cores[name] = {"core": core, "library": library}
-
-    def find(self, vlnv=None):
-        if vlnv:
-            found = self._solve(vlnv, only_matching_vlnv=True)[-1]
-        else:
-            found = list([core["core"] for core in self._cores.values()])
-        return found
+    def _solver_cache_store(self, key, value):
+        self._solver_cache[key] = value
 
     def _solver_cache_lookup(self, key):
         if key in self._solver_cache:
             return self._solver_cache[key]
         return False
 
-    def _solver_cache_store(self, key, value):
-        self._solver_cache[key] = value
-
-    def _solver_cache_invalidate(self, key):
-        if key in self._solver_cache:
-            del self._solver_cache[key]
-
-    def _solver_cache_invalidate_all(self):
+    # simplesat doesn't allow ':', '-' or leading '_'
+    def _package_name(self, vlnv):
+        _name = f"{vlnv.vendor}_{vlnv.library}_{vlnv.name}".lstrip("_")
+        return _name.replace("-", "__")
+    def __init__(self):
+        self._cores = {}
         self._solver_cache = {}
-
-    def _hash_flags_dict(self, flags):
-        """Hash the flags dict.
-
-        Python's mutable sequences, like dict, are not generally hashable. For
-        the dict we're using for the flags, we can simply implement hashing
-        ourselves without the need to worry about nested dicts.
-        """
-        h = 0
-        for pair in sorted(flags.items()):
-            h ^= hash(pair)
-        return h
-
-    def solve(self, top_core, flags):
-        return self._solve(top_core, flags)
 
     def _get_conflict_map(self):
         """Return a map of cores to their conflicts
@@ -141,6 +82,24 @@ class CoreDB:
         for real_pkg, conflict_set in conflict_map.items():
             conflict_set.remove(real_pkg)
         return conflict_map
+
+    def add(self, core, library):
+        self._solver_cache_invalidate_all()
+
+        name = str(core.name)
+        logger.debug("Adding core " + name)
+        if name in self._cores:
+            _s = "Replacing {} in {} with the version found in {}"
+            logger.warning(
+                _s.format(name, self._cores[name]["core"].core_root, core.core_root)
+            )
+        self._cores[name] = {"core": core, "library": library}
+
+    def solve(self, top_core, flags):
+        return self._solve(top_core, flags)
+
+    def _solver_cache_invalidate_all(self):
+        self._solver_cache = {}
 
     def _solve(self, top_core, flags={}, only_matching_vlnv=False):
         def eq_vln(this, that):
@@ -261,6 +220,47 @@ class CoreDB:
         self._solver_cache_store(solver_cache_key, result)
 
         return result
+
+    def _parse_depend(self, depends):
+        # FIXME: Handle conflicts
+        deps = []
+        _s = "{} {} {}"
+        for d in depends:
+            for simple in d.simpleVLNVs():
+                deps.append(
+                    _s.format(
+                        self._package_name(simple),
+                        simple.relation,
+                        self._package_version(simple),
+                    )
+                )
+        return ", ".join(deps)
+
+    def _package_version(self, vlnv):
+        return f"{vlnv.version}-{vlnv.revision}"
+
+    def _solver_cache_invalidate(self, key):
+        if key in self._solver_cache:
+            del self._solver_cache[key]
+
+    def find(self, vlnv=None):
+        if vlnv:
+            found = self._solve(vlnv, only_matching_vlnv=True)[-1]
+        else:
+            found = list([core["core"] for core in self._cores.values()])
+        return found
+
+    def _hash_flags_dict(self, flags):
+        """Hash the flags dict.
+
+        Python's mutable sequences, like dict, are not generally hashable. For
+        the dict we're using for the flags, we can simply implement hashing
+        ourselves without the need to worry about nested dicts.
+        """
+        h = 0
+        for pair in sorted(flags.items()):
+            h ^= hash(pair)
+        return h
 
 
 class CoreManager:
