@@ -138,13 +138,11 @@ def _parse(string):
 
     """
     try:
-        raw_ast = _get_parser().parseString(string, parseAll=True)
-    except ParseException as err:
-        raise ValueError(
-            f"Invalid syntax for string: {err}. Parsed text was {string!r}."
-        ) from None
-
-    return _simplify_ast(raw_ast)
+        parser = _get_parser()
+        parsed = parser.parseString(string, parseAll=True)
+        return _simplify_ast(parsed)
+    except ParseException as e:
+        raise ValueError(f"Failed to parse string: {str(e)}") from e
 
 
 class Exprs:
