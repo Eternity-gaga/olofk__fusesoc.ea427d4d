@@ -11,4 +11,5 @@ logger = logging.getLogger(__name__)
 
 class Core:
     def __new__(cls, *args, **kwargs):
+        """TODO: Implement this function"""
         return Capi2Core(*args, **kwargs)
