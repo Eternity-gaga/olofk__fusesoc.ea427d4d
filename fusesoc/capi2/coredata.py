@@ -152,9 +152,6 @@ class CoreData:
     def get_filesets(self, flags):
         fs = copy.deepcopy(self.get("filesets"))
 
-        if fs:
-            self._setup_fileset(fs, flags)
-
         return fs or {}
 
     def get_generate(self, flags):
