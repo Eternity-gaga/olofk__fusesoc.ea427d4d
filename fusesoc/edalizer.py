@@ -22,10 +22,17 @@ logger = logging.getLogger(__name__)
 
 class FileAction(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
-        path = os.path.expandvars(values[0])
-        path = os.path.expanduser(path)
-        path = os.path.abspath(path)
-        setattr(namespace, self.dest, [path])
+        """Process file arguments, converting relative paths to absolute and checking existence"""
+        if not isinstance(values, list):
+            values = [values]
+    
+        files = []
+        for value in values:
+            if not os.path.isfile(value):
+                parser.error(f"File {value} does not exist")
+            files.append(os.path.abspath(value))
+    
+        setattr(namespace, self.dest, files[0] if len(files) == 1 else files)
 
 
 def str2bool(v):
