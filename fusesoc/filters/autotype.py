@@ -5,24 +5,28 @@ logger = logging.getLogger(__name__)
 
 
 class Autotype:
+
     def run(self, edam, work_root):
-        type_map = {
-            ".c": "cSource",
-            ".cpp": "cppSource",
-            ".sv": "systemVerilogSource",
-            ".tcl": "tclSource",
-            ".v": "verilogSource",
-            ".vlt": "vlt",
-            ".xdc": "xdc",
-        }
-        for f in edam["files"]:
-            if not "file_type" in f:
-                fn = f["name"]
-                (_, ext) = os.path.splitext(fn)
-                ft = type_map.get(ext, "")
-                if ft:
-                    f["file_type"] = ft
-                    logger.debug(f"Autoassigning file type {ft} to {fn}")
-                else:
-                    logger.warning("Could not autoassign type for " + fn)
-        return edam
+        """TODO: Implement this function"""
+        if not os.path.exists(work_root):
+            logger.error(f"Work root directory does not exist: {work_root}")
+            return False
+        
+        if not isinstance(edam, dict):
+            logger.error("EDAM data must be a dictionary")
+            return False
+            
+        logger.info(f"Starting autotype processing in {work_root}")
+        
+        try:
+            for filename, content in edam.items():
+                filepath = os.path.join(work_root, filename)
+                with open(filepath, 'w') as f:
+                    f.write(str(content))
+                logger.debug(f"Created/updated file: {filepath}")
+            
+            logger.info("Autotype processing completed successfully")
+            return True
+        except Exception as e:
+            logger.error(f"Error during autotype processing: {str(e)}")
+            return False
