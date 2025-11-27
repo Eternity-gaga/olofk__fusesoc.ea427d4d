@@ -72,8 +72,6 @@ def _get_parser():
 
     """
     global _PARSER
-    if _PARSER is not None:
-        return _PARSER
 
     word = Word(alphanums + '`:<>.[]_-,=~/^+"$')
     exprs = Forward()
