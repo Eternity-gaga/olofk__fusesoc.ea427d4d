@@ -44,7 +44,7 @@ class Library:
 
     def update(self, force=False):
         def l(s):
-            return self.name + " : " + s
+            return self.name + s
 
         if self.sync_type == "local":
             logger.info(l("sync-type is local. Ignoring update"))
@@ -58,13 +58,6 @@ class Library:
 
         if not os.path.exists(self.location):
             logger.info(l(f"{self.location} does not exist. Trying a checkout"))
-            try:
-                provider.init_library(self)
-            except RuntimeError as e:
-                # Keep old behavior of logging a warning if there is a library
-                # in `fusesoc.conf`, but the directory does not exist for some
-                # reason and it could not be initialized.
-                logger.warning(l(f"{self.location} does not exist. Ignoring update"))
             return
 
         try:
@@ -91,19 +84,17 @@ class LibraryManager:
         return self._libraries
 
     def update(self, library_names):
-        libraries = []
-        for name in library_names:
-            library = self.get_library(name)
-            if library:
-                libraries.append(library)
-            else:
-                logger.warning(f"Could not find library {name}")
-
-        if library_names:
-            force = True
+        """Update specified libraries or all libraries if none specified"""
+        if not library_names:
+            libraries_to_update = self._libraries
         else:
-            libraries = self._libraries
-            force = False
+            libraries_to_update = []
+            for name in library_names:
+                lib = self.get_library(name)
+                if lib:
+                    libraries_to_update.append(lib)
+                else:
+                    logger.warning(f"Library {name} not found. Ignoring update")
 
-        for library in libraries:
-            library.update(force)
+        for library in libraries_to_update:
+            library.update()

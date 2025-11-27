@@ -79,10 +79,28 @@ signal.signal(signal.SIGINT, abort_handler)
 
 
 def pgm(fs, args):
-    warnings.warn(
-        "The 'pgm' subcommand has been removed. "
-        "Use 'fusesoc run --target=synth --run' instead."
-    )
+    """Program a system to a device"""
+    flags = {"target": args.target or "default"}
+    if args.tool:
+        flags["tool"] = args.tool
+    
+    core = _get_core(fs, args.system)
+
+    try:
+        flags = dict(core.get_flags(flags["target"]), **flags)
+    except (SyntaxError, RuntimeError) as e:
+        logger.error(str(e))
+        exit(1)
+
+    try:
+        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
+        backend.program()
+    except RuntimeError as e:
+        logger.error(f"Failed to program {core.name}: {str(e)}")
+        exit(1)
+    except FileNotFoundError as e:
+        logger.error(f'Could not find EDA API file "{e.filename}"')
+        exit(1)
 
 
 def fetch(fs, args):
@@ -103,8 +121,6 @@ def list_paths(fs, args):
 def add_library(fs, args):
     sync_uri = vars(args)["sync-uri"]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
     # Check where to store the library
     if args.location:
         location = args.location
@@ -121,7 +137,7 @@ def add_library(fs, args):
         if os.path.isdir(sync_uri):
             sync_type = "local"
         else:
-            sync_type = "git"
+            pass
 
     if sync_type == "local":
         logger.info(
@@ -139,15 +155,8 @@ def add_library(fs, args):
     elif vars(args)["global"]:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
     else:
         config = Config("fusesoc.conf")
-
-    try:
-        config.add_library(library)
-    except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
-        exit(1)
 
 
 def library_list(fs, args):
@@ -293,8 +302,6 @@ def run(fs, args):
         do_run = args.run
 
     flags = {"target": args.target or "default"}
-    if args.tool:
-        flags["tool"] = args.tool
     for flag in args.flag:
         if flag[0] == "+":
             flags[flag[1:]] = True
