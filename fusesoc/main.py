@@ -79,10 +79,28 @@ signal.signal(signal.SIGINT, abort_handler)
 
 
 def pgm(fs, args):
-    warnings.warn(
-        "The 'pgm' subcommand has been removed. "
-        "Use 'fusesoc run --target=synth --run' instead."
-    )
+    """Program a system to a device"""
+    flags = {"target": args.target or "default"}
+    if args.tool:
+        flags["tool"] = args.tool
+    
+    core = _get_core(fs, args.system)
+
+    try:
+        flags = dict(core.get_flags(flags["target"]), **flags)
+    except (SyntaxError, RuntimeError) as e:
+        logger.error(str(e))
+        exit(1)
+
+    try:
+        edam_file, backend = fs.get_backend(core, flags, args.backendargs)
+        backend.program()
+    except RuntimeError as e:
+        logger.error(f"Failed to program {core.name}: {str(e)}")
+        exit(1)
+    except FileNotFoundError as e:
+        logger.error(f'Could not find EDA API file "{e.filename}"')
+        exit(1)
 
 
 def fetch(fs, args):
@@ -212,13 +230,7 @@ def list_tools(fs, args):
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
+        pass
 
 
 def gen_list(fs, args):
