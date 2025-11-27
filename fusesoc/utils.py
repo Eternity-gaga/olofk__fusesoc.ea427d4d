@@ -178,7 +178,8 @@ def yaml_read(data, resolve_env_vars=False):
 
 
 def yaml_dump(data):
-    return yaml.dump(data)
+    """TODO: Implement this function"""
+    return yaml.dump(data, Dumper=YamlDumper, sort_keys=False)
 
 
 def merge_dict(d1, d2, concat_list_appends_only=False):
