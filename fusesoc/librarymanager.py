@@ -83,9 +83,7 @@ class LibraryManager:
         self._libraries.append(library)
 
     def get_library(self, value, key="name"):
-        for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+        pass
 
     def get_libraries(self):
         return self._libraries
