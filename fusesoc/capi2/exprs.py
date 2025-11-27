@@ -152,12 +152,11 @@ class Exprs:
 
     def __init__(self, string):
         self.ast = _parse(string)
-        self.as_string = None
 
         # An extra optimisation for the common case where the whole ast boils
         # down to a single string with no conditions.
         if len(self.ast) == 1 and isinstance(self.ast[0], str):
-            self.as_string = self.ast[0]
+            pass
 
     @staticmethod
     def _expand(ast, flag_defs):
