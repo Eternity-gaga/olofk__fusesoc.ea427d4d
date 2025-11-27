@@ -48,33 +48,11 @@ class Fusesoc:
                     _s = "Failed to register library '{}'"
                     logger.warning(_s.format(str(e)))
 
-    @staticmethod
-    def init_logging(verbose, monochrome, log_file=None):
-        """
-        Call before instantiation of fusesoc.Fusesoc or fusesoc.Config classes if logging is required.
-        """
-        level = logging.DEBUG if verbose else logging.INFO
-
-        setup_logging(level, monochrome, log_file)
-
-        if verbose:
-            logger.debug("Verbose output")
-        else:
-            logger.debug("Concise output")
-
-        if monochrome:
-            logger.debug("Monochrome output")
-        else:
-            logger.debug("Colorful output")
-
     def add_library(self, library):
         self.cm.add_library(library, self.config.ignored_dirs)
 
     def get_library(self, library_name):
         return self.lm.get_library(library_name)
-
-    def update_libraries(self, library_names):
-        self.lm.update(library_names)
 
     def get_libraries(self):
         return self.lm.get_libraries()
@@ -84,9 +62,6 @@ class Fusesoc:
 
     def get_cores(self):
         return self.cm.get_cores()
-
-    def find_cores(self, library):
-        return self.cm.find_cores(library, self.config.ignored_dirs)
 
     def get_generators(self):
         return self.cm.get_generators()
