@@ -46,8 +46,6 @@ class Generator:
                 self.targets[target] = {}
             if not "parameters" in self.targets[target]:
                 self.targets[target]["parameters"] = []
-            if not parameter in self.targets[target]["parameters"]:
-                self.targets[target]["parameters"].append(parameter)
 
     def write(self):
         coredata = {
