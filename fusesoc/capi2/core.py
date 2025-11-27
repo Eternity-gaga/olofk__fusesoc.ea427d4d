@@ -143,16 +143,6 @@ class Core:
 
                 if scripts:
                     hooks[hook] = []
-                    for script in scripts:
-                        if not script in cd_scripts:
-                            raise SyntaxError(
-                                "Script '{}', requested by target '{}', was not found".format(
-                                    script, target_name
-                                )
-                            )
-
-                        cd_scripts[script]["name"] = script
-                        hooks[hook].append(cd_scripts[script])
 
         return hooks
 
