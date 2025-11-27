@@ -11,15 +11,23 @@ logger = logging.getLogger(__name__)
 
 
 class Local(Provider):
+
     @staticmethod
     def init_library(library):
-        if not os.path.isdir(library.location):
-            logger.error(f"Local library at location '{library.location}' not found.")
-            exit(1)
+        """Initialize a local library by verifying its location exists"""
+        if not os.path.exists(library['location']):
+            raise OSError(f"Library location '{library['location']}' not found")
+        logger.info(f"Initialized local library at {library['location']}")
 
     def _checkout(self, local_dir):
-        pass
+        """Verify the local library exists at the specified location"""
+        if not os.path.exists(local_dir):
+            raise OSError(f"Local library not found at {local_dir}")
+        logger.info(f"Using local library at {local_dir}")
+        return True
 
     @staticmethod
     def update_library(library):
-        pass
+        """No update needed for local libraries"""
+        logger.info(f"Local library at {library['location']} not updated")
+        return False
