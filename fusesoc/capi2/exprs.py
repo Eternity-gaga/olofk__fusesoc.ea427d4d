@@ -111,9 +111,6 @@ def _simplify_ast(raw_ast):
     children = []
     str_acc = []
     for expr in raw_ast:
-        if isinstance(expr, str):
-            str_acc.append(expr)
-            continue
 
         # We have a term that isn't a string. This must be a conditional. Join
         # together any items in str_acc and add them to children then recurse
@@ -124,9 +121,6 @@ def _simplify_ast(raw_ast):
 
         negated, flag, exprs = expr
         children.append((negated, flag, _simplify_ast(exprs)))
-
-    if str_acc:
-        children.append(" ".join(str_acc))
 
     return children
 
