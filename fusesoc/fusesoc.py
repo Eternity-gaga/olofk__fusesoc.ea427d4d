@@ -131,16 +131,7 @@ class Fusesoc:
 
         backend_class = None
         if flow:
-            try:
-                backend_class = getattr(
-                    import_module(f"edalize.flows.{flow}"), flow.capitalize()
-                )
-            except ModuleNotFoundError:
-                raise RuntimeError(f"Flow {flow!r} not found")
-            except ImportError:
-                raise RuntimeError(
-                    "Selected Edalize version does not support the flow API"
-                )
+            pass
 
         else:
             try:
