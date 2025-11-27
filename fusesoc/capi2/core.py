@@ -200,22 +200,33 @@ class Core:
         return flow
 
     def get_scripts(self, files_root, flags):
-        self._debug("Getting hooks for flags '{}'".format(str(flags)))
-        hooks = {}
-        for hook, scripts in self._get_script_names(flags).items():
-            hooks[hook] = []
-            for script in scripts:
-                env = script.get("env", {})
-                env["FILES_ROOT"] = files_root
-                _script = {
-                    "name": script.get("name", ""),
-                    "cmd": [str(x) for x in script.get("cmd", [])],
-                    "env": env,
+        """Get scripts for this core with given flags
+    
+        Args:
+            files_root (str): Root directory for script files
+            flags (dict): Flags to determine which scripts to include
+        
+        Returns:
+            dict: Dictionary of script names to script data with resolved paths
+        """
+        scripts = {}
+        target_name, target = self._get_target(flags)
+        cd_scripts = self._coredata.get_scripts(flags)
+    
+        if not target or not cd_scripts:
+            return scripts
+        
+        for script_name, script_data in cd_scripts.items():
+            if 'filesets' in script_data:
+                # Resolve script path relative to files_root
+                resolved_script = {
+                    'name': script_name,
+                    'filesets': script_data['filesets'],
+                    'path': os.path.join(files_root, script_data['path']) if 'path' in script_data else None
                 }
-                hooks[hook].append(_script)
-                _s = " Matched {} hook {}"
-                self._debug(_s.format(hook, str(_script)))
-        return hooks
+                scripts[script_name] = resolved_script
+            
+        return scripts
 
     def get_tool_options(self, flags):
         _flags = flags.copy()
