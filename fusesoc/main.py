@@ -636,14 +636,6 @@ def parse_args(argv):
 
     args = parser.parse_args(argv)
 
-    if hasattr(args, "func"):
-        return args
-    if hasattr(args, "subparser"):
-        args.subparser.print_help()
-    else:
-        parser.print_help()
-        return None
-
 
 def args_to_config(args, config):
     if hasattr(args, "resolve_env_vars_early") and args.resolve_env_vars_early:
