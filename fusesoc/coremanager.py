@@ -382,9 +382,15 @@ class CoreManager:
             return -1
 
     def _load_cores(self, library, ignored_dirs):
-        found_cores = self.find_cores(library, ignored_dirs)
-        for core in found_cores:
-            self.db.add(core, library)
+        """Load and register cores from a library directory
+    
+        Args:
+            library: The library object containing the location to search
+            ignored_dirs: Directories that should be ignored when searching for cores
+        """
+        cores = self.find_cores(library, ignored_dirs)
+        for core in cores:
+            self.db.add(core, library.name)
 
     def add_library(self, library, ignored_dirs):
         """Register a library"""
