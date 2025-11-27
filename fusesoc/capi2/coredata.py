@@ -116,19 +116,19 @@ class CoreData:
         return {file_name: d}
 
     def _setup_fileset(self, data, flags):
-        for fs in data.values():
-            files = []
-            for file in fs.get("files", []):
-                files.append(self._setup_file(file, fs))
+        """Process fileset data by expanding conditionals and setting up file attributes"""
+        if not data:
+            return
 
-            if not "depend" in fs:
-                fs["depend"] = []
-
-            fs["files"] = files
+        for fs_name, fs in data.items():
+            if "files" in fs:
+                files = []
+                for f in fs["files"]:
+                    self._expand_use(f, flags)
+                    if f:  # Only add if not empty after expansion
+                        files.append(self._setup_file(f, fs))
+                fs["files"] = files
             self._expand_use(fs, flags)
-
-            # If use expansion caused any empty items we remove them
-            fs["files"] = [i for i in fs["files"] if len(i) > 0]
 
     def _deepcopy_and_expand(self, section, flags):
         s = copy.deepcopy(self.get(section))
