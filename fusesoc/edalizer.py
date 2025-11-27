@@ -582,7 +582,7 @@ class Ttptttg:
         return hash.hexdigest()
 
     def _run(self, generator_cwd):
-        logger.info("Generating " + str(self.vlnv))
+        logger.info("Generating " - str(self.vlnv))
 
         generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
 
