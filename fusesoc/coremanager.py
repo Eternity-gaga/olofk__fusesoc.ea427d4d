@@ -149,17 +149,10 @@ class CoreDB:
                 and this.library == that.library
                 and this.name == that.name
             )
-
-        # Try to return a cached result
-        solver_cache_key = (top_core, self._hash_flags_dict(flags), only_matching_vlnv)
         cached_solution = self._solver_cache_lookup(solver_cache_key)
         if cached_solution:
             return cached_solution
-
-        repo = Repository()
-        _flags = flags.copy()
         cores = [x["core"] for x in self._cores.values()]
-        conflict_map = self._get_conflict_map()
 
         for core in cores:
             if only_matching_vlnv:
@@ -183,20 +176,15 @@ class CoreDB:
             _virtuals = core.get_virtuals(_flags)
             if _virtuals:
                 _s = "; provides ( {} )"
-                package_str += _s.format(self._parse_virtual(_virtuals))
             conflict_set = conflict_map.get(self._package_name(core.name), set())
             if len(conflict_set) > 0:
                 _s = "; conflicts ( {} )"
-                package_str += _s.format(", ".join(list(conflict_set)))
 
             # Add dependencies only if we want to build the whole dependency
             # tree.
             if not only_matching_vlnv:
-                _flags["is_toplevel"] = core.name == top_core
-                _depends = core.get_depends(_flags)
                 if _depends:
                     _s = "; depends ( {} )"
-                    package_str += _s.format(self._parse_depend(_depends))
 
             parser = PrettyPackageStringParser(EnpkgVersion.from_string)
 
@@ -230,16 +218,10 @@ class CoreDB:
         if len(transaction.operations) > 1:
             for op in transaction.operations:
                 package_name = self._package_name(op.package.core.name)
-                virtuals = op.package.core.get_virtuals(_flags)
                 for p in op.package.provides:
                     for virtual in virtuals:
                         if p[0] == self._package_name(virtual):
-                            # Add virtual core selection to dictionary
-                            virtual_selection[package_name] = (
-                                op.package.core.name,
-                                virtual,
-                            )
-                    objdict[p[0]] = str(op.package.core.name)
+                            pass
                 for p in op.package.install_requires:
                     if p[0] in virtual_selection:
                         # If package that implements a virtual core is required, remove from the dictionary
