@@ -188,14 +188,7 @@ class Edalizer:
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if not os.path.exists(dst) or not cmp(src, dst):
-            try:
-                shutil.copy2(src, dst)
-            except IsADirectoryError:
-                shutil.copytree(
-                    src,
-                    dst,
-                    dirs_exist_ok=True,
-                )
+            pass
 
     def create_edam(self):
         first_snippets = []
