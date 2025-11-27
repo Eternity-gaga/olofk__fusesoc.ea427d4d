@@ -43,35 +43,28 @@ class Library:
         self.auto_sync = auto_sync
 
     def update(self, force=False):
-        def l(s):
-            return self.name + " : " + s
-
-        if self.sync_type == "local":
-            logger.info(l("sync-type is local. Ignoring update"))
+        """Update the library contents from its source"""
+        if not self.auto_sync and not force:
+            logger.debug(f"Skipping library {self.name} (auto_sync disabled)")
             return
-
-        if not (self.auto_sync or force):
-            logger.info(l("auto-sync disabled. Ignoring update"))
-            return
-
-        provider = get_provider(self.sync_type)
 
         if not os.path.exists(self.location):
-            logger.info(l(f"{self.location} does not exist. Trying a checkout"))
-            try:
-                provider.init_library(self)
-            except RuntimeError as e:
-                # Keep old behavior of logging a warning if there is a library
-                # in `fusesoc.conf`, but the directory does not exist for some
-                # reason and it could not be initialized.
-                logger.warning(l(f"{self.location} does not exist. Ignoring update"))
-            return
+            os.makedirs(self.location)
 
-        try:
-            logger.info(l("Updating..."))
-            provider.update_library(self)
-        except RuntimeError as e:
-            logger.error(l("Failed to update library: " + str(e)))
+        if self.sync_type == "local":
+            if not os.path.exists(self.sync_uri):
+                raise RuntimeError(
+                    f"Local library {self.name} path {self.sync_uri} does not exist"
+                )
+            logger.debug(f"Library {self.name} is local. Nothing to update")
+        else:
+            provider = get_provider(self.sync_type)
+            provider.update_library(
+                library_name=self.name,
+                library_path=self.location,
+                library_sync_uri=self.sync_uri,
+                library_version=self.sync_version,
+            )
 
 
 class LibraryManager:
@@ -98,12 +91,6 @@ class LibraryManager:
                 libraries.append(library)
             else:
                 logger.warning(f"Could not find library {name}")
-
-        if library_names:
-            force = True
-        else:
-            libraries = self._libraries
-            force = False
 
         for library in libraries:
             library.update(force)

@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -207,8 +214,6 @@ def list_cores(fs, args):
 
 def list_tools(fs, args):
     from edalize.edatool import get_edatool, walk_tool_packages
-
-    _tp = list(walk_tool_packages())
     maxlen = max(map(len, _tp))
 
     for tool_name in _tp:
@@ -219,6 +224,8 @@ def list_tools(fs, args):
         # Ignore any misbehaving backends
         except Exception:
             pass
+
+    _tp = list(walk_tool_packages())
 
 
 def gen_list(fs, args):
@@ -243,23 +250,6 @@ def gen_list(fs, args):
 
 def gen_show(fs, args):
     cores = fs.get_generators()
-    for core in sorted(cores.keys()):
-        for generator_name, generator_data in cores[core].items():
-            if generator_name == args.generator:
-                print(
-                    """
-Core        : {}
-Generator   : {}
-Description : {}
-Usage       :
-
-{}""".format(
-                        core,
-                        generator_name,
-                        generator_data["description"] or "<No description>",
-                        generator_data["usage"] or "",
-                    )
-                )
 
 
 def core_info(fs, args):
