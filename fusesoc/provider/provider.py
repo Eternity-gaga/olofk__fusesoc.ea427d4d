@@ -43,24 +43,6 @@ class Provider:
             _make_tree_writable(self.files_root)
             shutil.rmtree(self.files_root)
 
-    def fetch(self):
-        status = self.status()
-        if status == "empty":
-            self._checkout(self.files_root)
-            _fetched = True
-        elif status == "outofdate":
-            self.clean_cache()
-            self._checkout(self.files_root)
-            _fetched = True
-        elif status == "downloaded":
-            _fetched = False
-        else:
-            raise RuntimeError(
-                "Provider status is: '" + status + "'. This shouldn't happen"
-            )
-        if _fetched:
-            self._patch()
-
     def _patch(self):
         for f in self.patches:
             patch_file = os.path.abspath(os.path.join(self.core_root, f))
