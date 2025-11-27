@@ -491,11 +491,6 @@ class Edalizer:
         parsed_args = parser.parse_args(backendargs)
 
         args_dict = {}
-        for key, value in sorted(vars(parsed_args).items()):
-            if value is None:
-                continue
-            _value = value[0] if type(value) == list else value
-            args_dict[key] = _value
 
         self.add_parsed_args(backend_class, args_dict)
 
