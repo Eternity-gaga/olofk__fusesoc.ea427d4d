@@ -478,9 +478,7 @@ class Core:
 
         for vpi_name in target.get("vpi", []):
             cd_vpi_lib = self._coredata.get_vpi(flags)
-            files = []
             incfiles = []  # Really do this automatically?
-            libs = []
             if vpi_name in cd_vpi_lib:
                 for fs in cd_vpi_lib[vpi_name].get("filesets", []):
                     for f in cd_filesets[fs]["files"]:
