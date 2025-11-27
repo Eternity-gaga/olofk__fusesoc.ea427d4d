@@ -23,11 +23,10 @@ logger = logging.getLogger(__name__)
 
 class Fusesoc:
     def __init__(self, config):
+        """Initialize Fusesoc with configuration"""
         self.config = config
-
-        self.lm = LibraryManager(config.library_root)
-        self.cm = CoreManager(self.config, library_manager=self.lm)
-
+        self.lm = LibraryManager(self.config.library_root)
+        self.cm = CoreManager(self.lm)
         self._register_libraries()
 
     def _register_libraries(self):
