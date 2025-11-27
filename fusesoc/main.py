@@ -634,8 +634,6 @@ def get_parser():
 def parse_args(argv):
     parser = get_parser()
 
-    args = parser.parse_args(argv)
-
     if hasattr(args, "func"):
         return args
     if hasattr(args, "subparser"):
