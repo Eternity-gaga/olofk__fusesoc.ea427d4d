@@ -33,11 +33,6 @@ class Url(Provider):
             import ssl
 
             ssl._create_default_https_context = ssl._create_unverified_context
-
-        if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
-            opener.addheaders = [("User-agent", user_agent)]
-            urllib.install_opener(opener)
         try:
             (filename, headers) = urllib.urlretrieve(url)
         except (URLError, HTTPError) as e:
