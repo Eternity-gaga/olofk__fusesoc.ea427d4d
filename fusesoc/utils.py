@@ -158,10 +158,26 @@ def yaml_fwrite(filepath, content, preamble=""):
 
 
 def yaml_fread(filepath, resolve_env_vars=False, remove_preamble=False):
-    with open(filepath) as f:
-        if remove_preamble:
-            f.readline()
-        return yaml_read(f.read(), resolve_env_vars)
+    """TODO: Implement this function"""
+    with open(filepath, 'r') as f:
+        content = f.read()
+    
+    if remove_preamble:
+        # Find the first line that starts a YAML document (not a comment)
+        lines = content.splitlines()
+        for i, line in enumerate(lines):
+            if line.strip() and not line.strip().startswith('#'):
+                content = '\n'.join(lines[i:])
+                break
+    
+    if resolve_env_vars:
+        content = os.path.expandvars(content)
+    
+    try:
+        data = yaml.load(content, Loader=YamlLoader)
+        return data
+    except (yaml.parser.ParserError, yaml.scanner.ScannerError) as e:
+        raise SyntaxError(str(e))
 
 
 def yaml_read(data, resolve_env_vars=False):
