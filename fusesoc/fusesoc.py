@@ -120,10 +120,10 @@ class Fusesoc:
         work_root = self.get_work_root(core, flags)
 
         if not self.config.no_export:
+            export_root = None
+        else:
             export_root = os.path.join(work_root, "src")
             logger.debug(f"Setting export_root to {export_root}")
-        else:
-            export_root = None
 
         edam_file = os.path.join(work_root, core.name.sanitized_name + ".eda.yml")
 
