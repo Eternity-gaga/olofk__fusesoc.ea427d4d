@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -194,15 +201,6 @@ def list_cores(fs, args):
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
     print("=" * 80)
-    for name in sorted(cores.keys()):
-        core = cores[name]
-        print(
-            name.ljust(maxlen)
-            + " : "
-            + core.cache_status().rjust(10)
-            + " : "
-            + (core.get_description() or "<No description>")
-        )
 
 
 def list_tools(fs, args):
@@ -680,13 +678,23 @@ def args_to_config(args, config):
 
 
 def fusesoc(args):
-    Fusesoc.init_logging(args.verbose, args.monochrome, args.log_file)
+    """Main entry point for FuseSoC command line tool"""
+    # Set up logging
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(
+        level=log_level,
+        format="%(levelname)-8s %(message)s",
+        filename=args.log_file if args.log_file else None,
+    )
 
-    config = Config(args.config)
+    # Create config and apply command line arguments
+    config = Config(path=args.config if args.config else None)
     args_to_config(args, config)
+
+    # Initialize FuseSoC core manager
     fs = Fusesoc(config)
 
-    # Run the function
+    # Execute the requested subcommand
     args.func(fs, args)
 
 
