@@ -146,7 +146,7 @@ def add_library(fs, args):
     try:
         config.add_library(library)
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e) + "`add library` failed: ")
         exit(1)
 
 
