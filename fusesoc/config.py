@@ -148,10 +148,8 @@ class Config:
         self._cp.set(Config.default_section, name, str(val))
 
     def _arg_or_val(self, arg, val):
-        if hasattr(self, arg):
-            return getattr(self, arg)
-        else:
-            return val
+        """Returns the value of attribute `arg` if it exists, otherwise returns `val`"""
+        return getattr(self, arg) if hasattr(self, arg) else val
 
     @property
     def filters(self):
