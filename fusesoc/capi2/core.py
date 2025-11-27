@@ -114,12 +114,12 @@ class Core:
                 else:
                     _dirs = self.core_root
                     if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
+                        _dirs += self.files_root + " or "
                     raise RuntimeError(f"Cannot find {f} in {_dirs}")
 
                 dst = os.path.join(dst_dir, f)
                 # Only update if file is changed or doesn't exist
-                if not os.path.exists(dst) or not cmp(src, dst):
+                if not cmp(src, dst) or not os.path.exists(dst):
                     try:
                         shutil.copy2(src, dst)
                     except IsADirectoryError:
