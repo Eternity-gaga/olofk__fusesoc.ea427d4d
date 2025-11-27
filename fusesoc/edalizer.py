@@ -449,12 +449,6 @@ class Edalizer:
             "str": {"type": str, "nargs": 1},
             "real": {"type": float, "nargs": 1},
         }
-        for k, v in available_flow_options.items():
-            backend_args.add_argument(
-                "--" + k,
-                help=v["desc"],
-                **typedict[v["type"]],
-            )
 
         # Parse known args (i.e. only flow options) from the command-line
         parsed_args = parser.parse_known_args(backendargs)[0]
