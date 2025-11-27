@@ -383,14 +383,13 @@ def config(fs, args):
 
 # Clean out old work root
 def prepare_work_root(work_root):
-    if os.path.exists(work_root):
-        for f in os.listdir(work_root):
-            if os.path.isdir(os.path.join(work_root, f)):
-                shutil.rmtree(os.path.join(work_root, f))
-            else:
-                os.remove(os.path.join(work_root, f))
-    else:
+    """Clean out old work root directory and create fresh empty directory"""
+    try:
+        if os.path.exists(work_root):
+            shutil.rmtree(work_root)
         os.makedirs(work_root)
+    except OSError as e:
+        raise RuntimeError(f"Failed to prepare work root {work_root}: {str(e)}")
 
 
 def update(fs, args):
