@@ -340,17 +340,6 @@ class Edalizer:
                             ]
                     except KeyError as e:
                         pass
-                try:
-                    param_groups[_paramtype].add_argument(
-                        "--" + name,
-                        help=_description,
-                        default=default,
-                        **typedict[param["datatype"]],
-                    )
-                except KeyError as e:
-                    raise RuntimeError(
-                        "Invalid data type {} for parameter '{}'".format(str(e), name)
-                    )
                 param_type_map[name.replace("-", "_")] = _paramtype
             else:
                 logging.warning(
