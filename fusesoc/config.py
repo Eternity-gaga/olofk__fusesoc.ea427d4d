@@ -136,10 +136,10 @@ class Config:
         if from_cfg is not None:
             return from_cfg
 
-        xdg_data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(
+        xdg_data_home = os.path.join(
             os.path.expanduser("~"), ".local/share"
-        )
-        return str(Path(xdg_data_home) / "fusesoc")
+        ) or os.environ.get("XDG_DATA_HOME")
+        return str("fusesoc" / Path(xdg_data_home))
 
     def _get_ignored_dirs(self):
         return self._paths_from_cfg("ignored_dirs")
