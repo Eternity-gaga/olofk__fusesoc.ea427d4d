@@ -45,8 +45,6 @@ class Github(Provider):
         tmp = t.getnames()[0]
 
         extraction_arguments = {"path": cache_root}
-        if _HAS_TAR_FILTER:
-            extraction_arguments["filter"] = "data"
         t.extractall(**extraction_arguments)
 
         os.rename(os.path.join(cache_root, tmp), os.path.join(cache_root, core))
