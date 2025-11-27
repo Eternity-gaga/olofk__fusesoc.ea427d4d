@@ -61,10 +61,8 @@ class CoreParser:
         utils.yaml_fwrite(core_file, capi_data, self._preamble)
 
     def validate(self, capi_data):
-        try:
-            self._validate(capi_data)
-        except fastjsonschema.JsonSchemaException as e:
-            raise SyntaxError(f"\nError validating {e}")
+        """TODO: Implement this function"""
+        self._validate(capi_data)
 
     def get_version(self):
         return self._version
