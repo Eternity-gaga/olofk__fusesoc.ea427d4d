@@ -394,7 +394,28 @@ def prepare_work_root(work_root):
 
 
 def update(fs, args):
-    fs.update_libraries(args.libraries)
+    """Update the FuseSoC core libraries"""
+    libraries = fs.get_libraries()
+    
+    # If specific libraries are specified, filter the list
+    if args.libraries:
+        libraries = [lib for lib in libraries if lib.name in args.libraries]
+        not_found = set(args.libraries) - {lib.name for lib in libraries}
+        if not_found:
+            logger.error(f"Library not found: {', '.join(not_found)}")
+            exit(1)
+    
+    for library in libraries:
+        if not library.auto_sync:
+            logger.info(f"Skipping {library.name} (auto-sync disabled)")
+            continue
+            
+        try:
+            logger.info(f"Updating library {library.name}...")
+            fs.library_manager.update(library)
+        except RuntimeError as e:
+            logger.error(f"Failed to update library {library.name}: {str(e)}")
+            exit(1)
 
 
 def get_parser():
