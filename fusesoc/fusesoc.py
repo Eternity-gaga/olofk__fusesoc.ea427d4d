@@ -74,6 +74,7 @@ class Fusesoc:
         return self.lm.get_library(library_name)
 
     def update_libraries(self, library_names):
+        """Update the specified libraries by fetching their latest contents"""
         self.lm.update(library_names)
 
     def get_libraries(self):
