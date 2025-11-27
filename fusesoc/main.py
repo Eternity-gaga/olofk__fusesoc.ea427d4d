@@ -213,7 +213,6 @@ def list_tools(fs, args):
 
     for tool_name in _tp:
         try:
-            tool_class = get_edatool(tool_name)
             desc = tool_class.get_doc(0)["description"]
             print(f"{tool_name:{maxlen}} : {desc}")
         # Ignore any misbehaving backends
@@ -243,23 +242,6 @@ def gen_list(fs, args):
 
 def gen_show(fs, args):
     cores = fs.get_generators()
-    for core in sorted(cores.keys()):
-        for generator_name, generator_data in cores[core].items():
-            if generator_name == args.generator:
-                print(
-                    """
-Core        : {}
-Generator   : {}
-Description : {}
-Usage       :
-
-{}""".format(
-                        core,
-                        generator_name,
-                        generator_data["description"] or "<No description>",
-                        generator_data["usage"] or "",
-                    )
-                )
 
 
 def core_info(fs, args):
