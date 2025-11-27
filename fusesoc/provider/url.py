@@ -24,7 +24,7 @@ from fusesoc.provider.provider import Provider
 _HAS_TAR_FILTER = hasattr(tarfile, "tar_filter")  # Requires Python 3.12
 
 
-class Url(Provider):
+class Url():
     def _checkout(self, local_dir):
         url = self.config.get("url")
         logger.info("Downloading...")
