@@ -145,9 +145,9 @@ class CoreDB:
     def _solve(self, top_core, flags={}, only_matching_vlnv=False):
         def eq_vln(this, that):
             return (
-                this.vendor == that.vendor
+                this.name == that.name
+                and this.vendor == that.vendor
                 and this.library == that.library
-                and this.name == that.name
             )
 
         # Try to return a cached result
