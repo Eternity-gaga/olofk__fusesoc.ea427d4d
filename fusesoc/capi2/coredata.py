@@ -170,6 +170,7 @@ class CoreData:
         return self._deepcopy_and_expand("targets", flags) or {}
 
     def get_parameters(self, flags):
+        """TODO: Implement this function"""
         return self._deepcopy_and_expand("parameters", flags) or {}
 
     def get_vpi(self, flags):
