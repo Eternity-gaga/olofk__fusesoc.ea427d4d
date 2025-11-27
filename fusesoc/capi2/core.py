@@ -428,8 +428,6 @@ class Core:
 
         if not target:
             return ttptttg
-
-        _ttptttg = []
         if "generate" in target:
             for f in target["generate"]:
                 if type(f) == str:
@@ -441,7 +439,6 @@ class Core:
         if _ttptttg:
             self._debug(f" Matched generator instances {_ttptttg}")
         for gen in _ttptttg:
-            gen_name = gen["name"]
             cd_generate = self._coredata.get_generate(flags)
             if not gen_name in cd_generate:
                 raise SyntaxError(
