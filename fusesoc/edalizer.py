@@ -550,7 +550,18 @@ class Ttptttg:
         return hashlib.sha256(utils.yaml_dump(data).encode()).hexdigest()
 
     def _sha256_file_input_hexdigest(self):
-        input_files = []
+
+        for f in input_files:
+            if type(f) == list:
+                files = f
+            else:
+                files = [f]
+            for ff in files:
+                abs_f = os.path.join(self.generator_input["files_root"], ff)
+                try:
+                    hash.update(pathlib.Path(abs_f).read_bytes())
+                except Exception as e:
+                    raise RuntimeError("Unable to hash file: " + str(e))
         logger.debug(
             "Configured file_input_parameters: "
             + self.generator["file_input_parameters"]
@@ -565,21 +576,10 @@ class Ttptttg:
 
         logger.debug("Found input files: " + str(input_files))
 
-        hash = hashlib.sha256()
-
-        for f in input_files:
-            if type(f) == list:
-                files = f
-            else:
-                files = [f]
-            for ff in files:
-                abs_f = os.path.join(self.generator_input["files_root"], ff)
-                try:
-                    hash.update(pathlib.Path(abs_f).read_bytes())
-                except Exception as e:
-                    raise RuntimeError("Unable to hash file: " + str(e))
-
         return hash.hexdigest()
+        input_files = []
+
+        hash = hashlib.sha256()
 
     def _run(self, generator_cwd):
         logger.info("Generating " + str(self.vlnv))
