@@ -646,37 +646,16 @@ def parse_args(argv):
 
 
 def args_to_config(args, config):
-    if hasattr(args, "resolve_env_vars_early") and args.resolve_env_vars_early:
-        setattr(config, "args_resolve_env_vars_early", args.resolve_env_vars_early)
-
-    if (
-        hasattr(args, "allow_additional_properties")
-        and args.allow_additional_properties
-    ):
-        setattr(
-            config, "args_allow_additional_properties", args.allow_additional_properties
-        )
-
-    if args.verbose:
-        setattr(config, "args_verbose", args.verbose)
-
-    if hasattr(args, "no_export") and args.no_export:
-        setattr(config, "args_no_export", args.no_export)
-
-    if hasattr(args, "build_root") and args.build_root and len(args.build_root) > 0:
-        setattr(config, "args_build_root", args.build_root)
-
-    if hasattr(args, "work_root") and args.work_root and len(args.work_root) > 0:
-        setattr(config, "args_work_root", args.work_root)
-
-    if hasattr(args, "cores_root") and args.cores_root and len(args.cores_root) > 0:
-        setattr(config, "args_cores_root", args.cores_root)
-
-    if hasattr(args, "system_name") and args.system_name and len(args.system_name) > 0:
-        setattr(config, "args_system_name", args.system_name)
-
-    if hasattr(args, "filter"):
-        config.args_filters = args.filter
+    """Transfer command line arguments to the configuration object"""
+    if hasattr(args, 'cores_root') and args.cores_root:
+        for root in args.cores_root:
+            config.add_cores_root(root)
+    if hasattr(args, 'monochrome'):
+        config.monochrome = args.monochrome
+    if hasattr(args, 'verbose'):
+        config.verbose = args.verbose
+    if hasattr(args, 'log_file') and args.log_file:
+        config.log_file = args.log_file
 
 
 def fusesoc(args):
