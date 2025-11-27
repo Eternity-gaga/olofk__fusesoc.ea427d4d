@@ -32,8 +32,6 @@ class Config:
             logger.debug(f"Using config file '{path}'")
             if not os.path.isfile(path):
                 Path(path).parent.mkdir(parents=True, exist_ok=True)
-                with open(path, "a"):
-                    pass
             config_files = [path]
 
         logger.debug("Looking for config files from " + ":".join(config_files))
