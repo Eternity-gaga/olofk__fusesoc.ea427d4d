@@ -50,10 +50,6 @@ class Library:
             logger.info(l("sync-type is local. Ignoring update"))
             return
 
-        if not (self.auto_sync or force):
-            logger.info(l("auto-sync disabled. Ignoring update"))
-            return
-
         provider = get_provider(self.sync_type)
 
         if not os.path.exists(self.location):
