@@ -264,17 +264,6 @@ class CoreDB:
 
 
 class CoreManager:
-    def __init__(self, config, library_manager=None):
-        self.config = config
-        self.db = CoreDB()
-        self._lm = (
-            LibraryManager(config.library_root)
-            if library_manager == None
-            else library_manager
-        )
-        self.core2parser = Core2Parser(
-            config.resolve_env_vars_early, config.allow_additional_properties
-        )
 
     def find_cores(self, library, ignored_dirs):
         found_cores = []
@@ -343,6 +332,11 @@ class CoreManager:
                         logger.warning(e)
         return found_cores
 
+    def _load_cores(self, library, ignored_dirs):
+        found_cores = self.find_cores(library, ignored_dirs)
+        for core in found_cores:
+            self.db.add(core, library)
+
     def _detect_capi_version(self, core_file) -> int:
         """Detect the CAPI version in a .core file
 
@@ -381,11 +375,6 @@ class CoreManager:
             logger.warning(error_msg)
             return -1
 
-    def _load_cores(self, library, ignored_dirs):
-        found_cores = self.find_cores(library, ignored_dirs)
-        for core in found_cores:
-            self.db.add(core, library)
-
     def add_library(self, library, ignored_dirs):
         """Register a library"""
         abspath = os.path.abspath(os.path.expanduser(library.location))
@@ -397,6 +386,16 @@ class CoreManager:
 
         self._load_cores(library, ignored_dirs)
         self._lm.add_library(library)
+
+    def get_generators(self):
+        """Get a dict with all registered generators, indexed by name"""
+        generators = {}
+        for core in self.db.find():
+            if hasattr(core, "get_generators"):
+                _generators = core.get_generators()
+                if _generators:
+                    generators[str(core.name)] = _generators
+        return generators
 
     def get_libraries(self):
         """Get all registered libraries"""
@@ -423,22 +422,23 @@ class CoreManager:
         logger.debug(" with dependencies " + ", ".join([str(c.name) for c in deps]))
         return deps
 
-    def get_cores(self):
-        """Get a dict with all cores, indexed by the core name"""
-        return {str(x.name): x for x in self.db.find()}
-
     def get_core(self, name):
         """Get a core with a given name"""
         c = self.db.find(name)
         c.name.relation = "=="
         return c
 
-    def get_generators(self):
-        """Get a dict with all registered generators, indexed by name"""
-        generators = {}
-        for core in self.db.find():
-            if hasattr(core, "get_generators"):
-                _generators = core.get_generators()
-                if _generators:
-                    generators[str(core.name)] = _generators
-        return generators
+    def get_cores(self):
+        """Get a dict with all cores, indexed by the core name"""
+        return {str(x.name): x for x in self.db.find()}
+    def __init__(self, config, library_manager=None):
+        self.config = config
+        self.db = CoreDB()
+        self._lm = (
+            LibraryManager(config.library_root)
+            if library_manager == None
+            else library_manager
+        )
+        self.core2parser = Core2Parser(
+            config.resolve_env_vars_early, config.allow_additional_properties
+        )
