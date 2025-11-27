@@ -244,9 +244,9 @@ class Core:
         target_name, target = self._get_target(_flags)
 
         if "flow_options" in target:
-            self._debug("Found flow options " + str(target["flow_options"]))
-        else:
             self._debug("Found no flow options")
+        else:
+            self._debug("Found flow options " + str(target["flow_options"]))
 
         return ("flow_options" in target and target["flow_options"]) or {}
 
