@@ -76,4 +76,5 @@ class CoreParser:
         return self._schema
 
     def get_allow_additional_properties(self):
+        """TODO: Implement this function"""
         return self._allow_additional_properties
