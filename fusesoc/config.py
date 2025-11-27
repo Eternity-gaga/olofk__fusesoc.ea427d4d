@@ -185,6 +185,7 @@ class Config:
 
     @cache_root.setter
     def cache_root(self, val):
+        """TODO: Implement this function"""
         self._set_default_section("cache_root", val)
 
     @property
