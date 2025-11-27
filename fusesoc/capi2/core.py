@@ -313,10 +313,7 @@ class Core:
                 else:
                     return int(default, 0)
             elif datatype == "real":
-                if type(default) == float:
-                    return default
-                else:
-                    return float(default)
+                pass
             else:
                 return str(default)
 
@@ -327,10 +324,6 @@ class Core:
             description = (
                 core_param["description"] if "description" in core_param else ""
             )
-
-            if not datatype in ["bool", "file", "int", "real", "str"]:
-                _s = "{} : Invalid datatype '{}' for parameter {}"
-                raise SyntaxError(_s.format(self.name, datatype, p))
 
             if not paramtype in [
                 "cmdlinearg",
