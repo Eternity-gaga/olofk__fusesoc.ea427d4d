@@ -265,16 +265,16 @@ class CoreDB:
 
 class CoreManager:
     def __init__(self, config, library_manager=None):
+        """Initialize the CoreManager with configuration and optional library manager
+    
+        Args:
+            config: Configuration object containing settings
+            library_manager: Optional LibraryManager instance. If None, a new one will be created.
+        """
         self.config = config
         self.db = CoreDB()
-        self._lm = (
-            LibraryManager(config.library_root)
-            if library_manager == None
-            else library_manager
-        )
-        self.core2parser = Core2Parser(
-            config.resolve_env_vars_early, config.allow_additional_properties
-        )
+        self.core2parser = Core2Parser()
+        self._lm = library_manager if library_manager is not None else LibraryManager()
 
     def find_cores(self, library, ignored_dirs):
         found_cores = []
