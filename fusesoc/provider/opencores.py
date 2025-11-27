@@ -14,29 +14,25 @@ REPO_PATH = "http://opencores.org/ocsvn/{}/{}/{}"
 
 
 class Opencores(Provider):
+
     def _checkout(self, local_dir):
-        repo_name = self.config.get("repo_name")
-        repo_path = REPO_PATH.format(repo_name, repo_name, self.config.get("repo_root"))
-        revision_number = self.config.get("revision")
-        logger.info("Downloading " + repo_name + " from OpenCores")
-
+        """Checkout code from OpenCores repository using SVN"""
+        repo_name = self.config.get('repo_name')
+        repo_root = self.config.get('repo_root')
+        repo_path = self.config.get('repo_path', 'trunk')
+        
+        if not repo_name or not repo_root:
+            raise RuntimeError("Missing required configuration for OpenCores provider. Need 'repo_name' and 'repo_root'")
+        
+        repo_url = REPO_PATH.format(repo_name, repo_root, repo_path)
+        
         if is_mingw():
-            logger.debug("Using cygpath translation")
+            repo_url = cygpath(repo_url)
             local_dir = cygpath(local_dir)
-
-        Launcher(
-            "svn",
-            [
-                "co",
-                "-q",
-                "--no-auth-cache",
-                "-r",
-                revision_number,
-                "--username",
-                "orpsoc",
-                "--password",
-                "orpsoc",
-                repo_path,
-                local_dir,
-            ],
-        ).run()
+        
+        # Use -q for quiet mode to reduce output
+        args = ['svn', 'checkout', '-q', repo_url, local_dir]
+        
+        status = Launcher(args).run()
+        if status != 0:
+            raise RuntimeError("Failed to checkout OpenCores repository")
