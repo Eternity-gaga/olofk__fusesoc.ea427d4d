@@ -67,12 +67,9 @@ def _get_core(cm, name):
 
 
 def abort_handler(signal, frame):
-    print("")
-    logger.info("****************************")
-    logger.info("****   FuseSoC aborted  ****")
-    logger.info("****************************")
-    print("")
-    sys.exit(0)
+    """Handle SIGINT signals by printing a message and exiting gracefully"""
+    logger.error("\nAborting...")
+    exit(1)
 
 
 signal.signal(signal.SIGINT, abort_handler)
@@ -242,7 +239,6 @@ def gen_list(fs, args):
 
 
 def gen_show(fs, args):
-    cores = fs.get_generators()
     for core in sorted(cores.keys()):
         for generator_name, generator_data in cores[core].items():
             if generator_name == args.generator:
@@ -317,11 +313,7 @@ def run(fs, args):
     # Unconditionally clean out the work root on fresh builds
     # if we use the old tool API
     if do_configure and not core.get_flow(flags):
-        try:
-            prepare_work_root(fs.get_work_root(core, flags))
-        except RuntimeError as e:
-            logger.error(e)
-            exit(1)
+        pass
 
     # Frontend/backend separation
 
