@@ -469,35 +469,28 @@ class Core:
         return ttptttg
 
     def _get_vpi(self, flags):
-        vpi = {}
+        """Get VPI (Verilog Procedural Interface) libraries configuration"""
         target_name, target = self._get_target(flags)
+        vpi = {}
+    
         if not target:
             return vpi
-
-        cd_filesets = self._coredata.get_filesets(flags)
-
-        for vpi_name in target.get("vpi", []):
-            cd_vpi_lib = self._coredata.get_vpi(flags)
-            files = []
-            incfiles = []  # Really do this automatically?
-            libs = []
-            if vpi_name in cd_vpi_lib:
-                for fs in cd_vpi_lib[vpi_name].get("filesets", []):
-                    for f in cd_filesets[fs]["files"]:
-                        for k, v in f.items():
-                            if v["is_include_file"]:
-                                incfiles.append(k)
-                            else:
-                                files.append(k)
-
-                for lib in cd_vpi_lib[vpi_name].get("libs", []):
-                    libs.append(lib)
-
-            vpi[vpi_name] = {
-                "src_files": files,
-                "inc_files": incfiles,
-                "libs": [l for l in libs],
-            }
+        
+        if "vpi" in target:
+            cd_vpi = self._coredata.get_vpi(flags)
+            for vpi_name in target["vpi"]:
+                if vpi_name in cd_vpi:
+                    vpi[vpi_name] = {
+                        "src_files": cd_vpi[vpi_name].get("src_files", []),
+                        "inc_files": cd_vpi[vpi_name].get("inc_files", []),
+                        "libs": cd_vpi[vpi_name].get("libs", []),
+                    }
+                else:
+                    raise SyntaxError(
+                        "VPI library '{}', requested by target '{}', was not found".format(
+                            vpi_name, target_name
+                        )
+                    )
         return vpi
 
     def get_vpi(self, flags):
