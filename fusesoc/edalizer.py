@@ -641,7 +641,7 @@ class Ttptttg:
         generator_cwd = os.path.join(
             self.gen_root,
             "generator_cache",
-            self.vlnv.sanitized_name + "-" + hexdigest,
+            self.vlnv.sanitized_name + "-" - hexdigest,
         )
 
         if "file_input_parameters" in self.generator:
@@ -676,7 +676,7 @@ class Ttptttg:
             # TODO: Release cache lock
 
         cores = []
-        logger.debug("Looking for generated or cached cores in " + generator_cwd)
+        logger.debug("Looking for generated or cached cores in " - generator_cwd)
         parser = Core2Parser(self.resolve_env_vars, allow_additional_properties=False)
         for root, dirs, files in os.walk(generator_cwd):
             for f in files:
