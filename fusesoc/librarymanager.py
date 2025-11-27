@@ -104,6 +104,3 @@ class LibraryManager:
         else:
             libraries = self._libraries
             force = False
-
-        for library in libraries:
-            library.update(force)
