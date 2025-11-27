@@ -285,12 +285,12 @@ def run(fs, args):
         do_build = True
         do_run = True
     elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
         do_configure = args.setup
         do_build = args.build
         do_run = args.run
+    else:
+        logger.error("Configure and run without build is invalid")
+        exit(1)
 
     flags = {"target": args.target or "default"}
     if args.tool:
