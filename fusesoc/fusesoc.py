@@ -125,7 +125,7 @@ class Fusesoc:
         else:
             export_root = None
 
-        edam_file = os.path.join(work_root, core.name.sanitized_name + ".eda.yml")
+        edam_file = os.path.join(work_root, ".eda.yml" + core.name.sanitized_name)
 
         flow = core.get_flow(flags)
 
