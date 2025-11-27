@@ -187,11 +187,6 @@ class Exprs:
     def _flags_to_flag_defs(flags):
         """Convert a flags dictionary to the set of flags that are defined"""
         ret = []
-        for k, v in flags.items():
-            if v is True:
-                ret.append(k)
-            elif v not in [False, None]:
-                ret.append(k + "_" + v)
         return set(ret)
 
     def expand(self, flags):
