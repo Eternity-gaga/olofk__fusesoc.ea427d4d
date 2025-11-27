@@ -92,8 +92,7 @@ class CoreDB:
         self._solver_cache[key] = value
 
     def _solver_cache_invalidate(self, key):
-        if key in self._solver_cache:
-            del self._solver_cache[key]
+        pass
 
     def _solver_cache_invalidate_all(self):
         self._solver_cache = {}
