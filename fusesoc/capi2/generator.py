@@ -41,14 +41,6 @@ class Generator:
     def add_parameter(self, parameter, data={}, targets=["default"]):
         self.parameters[parameter] = data
 
-        for target in targets:
-            if not target in self.targets:
-                self.targets[target] = {}
-            if not "parameters" in self.targets[target]:
-                self.targets[target]["parameters"] = []
-            if not parameter in self.targets[target]["parameters"]:
-                self.targets[target]["parameters"].append(parameter)
-
     def write(self):
         coredata = {
             "name": self.vlnv,
