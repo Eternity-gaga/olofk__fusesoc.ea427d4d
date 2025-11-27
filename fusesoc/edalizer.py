@@ -324,6 +324,12 @@ class Edalizer:
             _description = param.get("description", "No description")
             _paramtype = param["paramtype"]
             if _paramtype in paramtypes:
+                logging.warning(
+                    "Parameter '{}' has unsupported type '{}' for requested backend".format(
+                        name, _paramtype
+                    )
+                )
+            else:
                 if not _paramtype in param_groups:
                     param_groups[_paramtype] = parser.add_argument_group(
                         _descr[_paramtype]
@@ -352,17 +358,15 @@ class Edalizer:
                         "Invalid data type {} for parameter '{}'".format(str(e), name)
                     )
                 param_type_map[name.replace("-", "_")] = _paramtype
-            else:
-                logging.warning(
-                    "Parameter '{}' has unsupported type '{}' for requested backend".format(
-                        name, _paramtype
-                    )
-                )
 
         # backend_args.
         backend_args = parser.add_argument_group("Backend arguments")
 
         if hasattr(backend_class, "get_flow_options"):
+            _opts = backend_class.get_doc(0)
+            for _opt in _opts.get("members", []) + _opts.get("lists", []):
+                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
+        else:
             for k, v in backend_class.get_flow_options().items():
                 backend_args.add_argument(
                     "--" + k,
@@ -377,10 +381,6 @@ class Edalizer:
                     help=v["desc"],
                     **typedict[v["type"]],
                 )
-        else:
-            _opts = backend_class.get_doc(0)
-            for _opt in _opts.get("members", []) + _opts.get("lists", []):
-                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
 
         return parser
 
