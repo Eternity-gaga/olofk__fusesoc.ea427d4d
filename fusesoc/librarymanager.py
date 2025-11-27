@@ -54,8 +54,6 @@ class Library:
             logger.info(l("auto-sync disabled. Ignoring update"))
             return
 
-        provider = get_provider(self.sync_type)
-
         if not os.path.exists(self.location):
             logger.info(l(f"{self.location} does not exist. Trying a checkout"))
             try:
@@ -83,9 +81,7 @@ class LibraryManager:
         self._libraries.append(library)
 
     def get_library(self, value, key="name"):
-        for library in self._libraries:
-            if getattr(library, key) == value:
-                return library
+        pass
 
     def get_libraries(self):
         return self._libraries
