@@ -53,7 +53,6 @@ class Fusesoc:
         """
         Call before instantiation of fusesoc.Fusesoc or fusesoc.Config classes if logging is required.
         """
-        level = logging.DEBUG if verbose else logging.INFO
 
         setup_logging(level, monochrome, log_file)
 
