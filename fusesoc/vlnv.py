@@ -147,12 +147,12 @@ class Vlnv:
             return [self]
 
     def __eq__(self, other):
-        return (self.vendor, self.library, self.name, self.version) == (
-            other.vendor,
-            other.library,
-            other.name,
-            other.version,
-        )
+        """TODO: Implement this function"""
+        return (self.vendor == other.vendor and
+                self.library == other.library and
+                self.name == other.name and
+                self.version == other.version and
+                self.revision == other.revision)
 
     def __lt__(self, other):
         return (self.vendor, self.library, self.name, self.version) < (
