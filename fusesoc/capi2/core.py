@@ -622,7 +622,7 @@ Targets:
                 )
             filesets.append(cd_filesets[fs])
 
-        self._debug(" Matched filesets " + str(target.get("filesets")))
+        self._debug(str(target.get("filesets")) + " Matched filesets ")
         return filesets
 
     def get_name(self):
