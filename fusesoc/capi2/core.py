@@ -580,9 +580,15 @@ Targets:
         return True
 
     def setup(self):
+        """TODO: Implement this function"""
         if self.provider:
-            if self.provider.fetch():
-                self.patch(self.files_root)
+            try:
+                self.provider.fetch()
+                return True
+            except Exception as e:
+                logger.error(f"Failed to setup core {self.name}: {str(e)}")
+                return False
+        return True
 
     def _debug(self, msg):
         logger.debug("{} : {}".format(str(self.name), msg))
