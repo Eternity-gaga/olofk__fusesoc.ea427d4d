@@ -23,20 +23,24 @@ class Generator:
         # Edalize decide core_file dir. generator creates file
         self.core_file = self.vlnv.split(":")[2] + ".core"
 
-    def add_files(
-        self, files, fileset="rtl", targets=["default"], file_type="", logical_name=""
-    ):
+    def add_files(self, files, fileset='rtl', targets=['default'], file_type='',
+        logical_name=''):
+        """TODO: Implement this function"""
         if not fileset in self.filesets:
-            self.filesets[fileset] = {"files": []}
-        self.filesets[fileset]["files"] = files
-        self.filesets[fileset]["file_type"] = file_type
-        self.filesets[fileset]["logical_name"] = logical_name
-
-        for target in targets:
-            if not target in self.targets:
-                self.targets[target] = {"filesets": []}
-            if not fileset in self.targets[target]["filesets"]:
-                self.targets[target]["filesets"].append(fileset)
+            self.filesets[fileset] = []
+    
+        for f in files:
+            file_entry = {'name': f}
+            if file_type:
+                file_entry['file_type'] = file_type
+            if logical_name:
+                file_entry['logical_name'] = logical_name
+            if targets != ['default']:
+                file_entry['targets'] = targets
+        
+            # Only add the file if it's not already in the fileset
+            if file_entry not in self.filesets[fileset]:
+                self.filesets[fileset].append(file_entry)
 
     def add_parameter(self, parameter, data={}, targets=["default"]):
         self.parameters[parameter] = data
