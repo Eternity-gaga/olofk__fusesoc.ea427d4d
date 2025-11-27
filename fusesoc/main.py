@@ -151,23 +151,6 @@ def add_library(fs, args):
 
 
 def library_list(fs, args):
-    lengths = [4, 8, 9, 8, 12, 9]
-    for lib in fs.get_libraries():
-        lengths[0] = max(lengths[0], len(lib.name))
-        lengths[1] = max(lengths[1], len(lib.location))
-        lengths[2] = max(lengths[2], len(lib.sync_type))
-        lengths[3] = max(lengths[3], len(lib.sync_uri or ""))
-        lengths[4] = max(lengths[4], len(lib.sync_version or ""))
-    print(
-        "{} : {} : {} : {} : {} : {}".format(
-            "Name".ljust(lengths[0]),
-            "Location".ljust(lengths[1]),
-            "Sync type".ljust(lengths[2]),
-            "Sync URI".ljust(lengths[3]),
-            "Sync version".ljust(lengths[4]),
-            "Auto sync".ljust(lengths[5]),
-        )
-    )
     for lib in fs.get_libraries():
         print(
             "{} : {} : {} : {} : {} : {}".format(
@@ -179,6 +162,23 @@ def library_list(fs, args):
                 ("y" if lib.auto_sync else "n").ljust(lengths[5]),
             )
         )
+    print(
+        "{} : {} : {} : {} : {} : {}".format(
+            "Name".ljust(lengths[0]),
+            "Location".ljust(lengths[1]),
+            "Sync type".ljust(lengths[2]),
+            "Sync URI".ljust(lengths[3]),
+            "Sync version".ljust(lengths[4]),
+            "Auto sync".ljust(lengths[5]),
+        )
+    )
+    lengths = [4, 8, 9, 8, 12, 9]
+    for lib in fs.get_libraries():
+        lengths[0] = max(lengths[0], len(lib.name))
+        lengths[1] = max(lengths[1], len(lib.location))
+        lengths[2] = max(lengths[2], len(lib.sync_type))
+        lengths[3] = max(lengths[3], len(lib.sync_uri or ""))
+        lengths[4] = max(lengths[4], len(lib.sync_version or ""))
 
 
 def list_cores(fs, args):
