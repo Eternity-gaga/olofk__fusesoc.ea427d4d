@@ -633,64 +633,20 @@ class Ttptttg:
         Returns:
             list: Cores created by the generator
         """
+        generator_cwd = os.path.join(self.gen_root, "gen_" + self.name)
+        self._run(generator_cwd)
 
-        hexdigest = self._sha256_input_yaml_hexdigest()
-
-        logger.debug("Generator parameters hash: " + hexdigest)
-
-        generator_cwd = os.path.join(
-            self.gen_root,
-            "generator_cache",
-            self.vlnv.sanitized_name + "-" + hexdigest,
-        )
-
-        if "file_input_parameters" in self.generator:
-            # If file_input_parameters has been configured in the generator
-            # parameters will be iterated to look for files to add to the
-            # input files hash calculation.
-            file_input_hash = self._sha256_file_input_hexdigest()
-            generator_cwd = os.path.join(generator_cwd, file_input_hash)
-            logger.debug("Generator input files hash: " + file_input_hash)
-
-        logger.debug("Generator cwd: " + generator_cwd)
-
-        if os.path.lexists(generator_cwd) and not os.path.isdir(generator_cwd):
+        generator_output_file = os.path.join(generator_cwd, self.name + "_output.yml")
+        if not os.path.exists(generator_output_file):
             raise RuntimeError(
-                "Unable to create generator working directory since it already exists and is not a directory: "
-                + generator_cwd
-                + "\n"
-                + "Remove it manually or run 'fusesoc gen clean'"
+                f"Generator {self.gen_name} did not produce expected output file {generator_output_file}"
             )
 
-        if self.is_input_cacheable() and os.path.isdir(generator_cwd):
-            logger.info("Found cached output for " + str(self.vlnv))
-        else:
-            # TODO: Acquire a lock here to ensure that we are the only users
-            if self.is_generator_cacheable():
-                logger.warning(
-                    "Support for generator-side cachable cores are deprecated and will be removed"
-                )
-            else:
-                shutil.rmtree(generator_cwd, ignore_errors=True)
-            self._run(generator_cwd)
-            # TODO: Release cache lock
-
+        output = utils.yaml_fread(generator_output_file)
         cores = []
-        logger.debug("Looking for generated or cached cores in " + generator_cwd)
-        parser = Core2Parser(self.resolve_env_vars, allow_additional_properties=False)
-        for root, dirs, files in os.walk(generator_cwd):
-            for f in files:
-                if f.endswith(".core"):
-                    try:
-                        cores.append(
-                            Core(
-                                parser,
-                                os.path.join(root, f),
-                                generated=True,
-                            )
-                        )
-                    except SyntaxError as e:
-                        w = "Failed to parse generated core file " + f + ": " + e.msg
-                        raise RuntimeError(w)
-        logger.debug("Found " + ", ".join(str(c.name) for c in cores))
+        for core_data in output.get("cores", []):
+            core_file = os.path.join(generator_cwd, core_data["file"])
+            core = Core(core_file, self.resolve_env_vars)
+            cores.append(core)
+
         return cores
