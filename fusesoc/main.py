@@ -168,17 +168,6 @@ def library_list(fs, args):
             "Auto sync".ljust(lengths[5]),
         )
     )
-    for lib in fs.get_libraries():
-        print(
-            "{} : {} : {} : {} : {} : {}".format(
-                lib.name.ljust(lengths[0]),
-                lib.location.ljust(lengths[1]),
-                lib.sync_type.ljust(lengths[2]),
-                (lib.sync_uri or "N/A").ljust(lengths[3]),
-                (lib.sync_version or "(none)").ljust(lengths[4]),
-                ("y" if lib.auto_sync else "n").ljust(lengths[5]),
-            )
-        )
 
 
 def list_cores(fs, args):
