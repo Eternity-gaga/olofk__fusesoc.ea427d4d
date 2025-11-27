@@ -55,8 +55,21 @@ def is_mingw():
 
 
 def cygpath(win_path):
-    path = subprocess.check_output(["cygpath", "-u", win_path])
-    return path.decode("ascii").strip()
+    """Convert Windows path to Unix-style path when running under MinGW/Cygwin"""
+    if not is_mingw():
+        return win_path
+    
+    try:
+        # First try using the cygpath utility if available
+        return subprocess.check_output(['cygpath', '-u', win_path], 
+                                     stderr=subprocess.DEVNULL).decode().strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        # Fallback to simple conversion if cygpath isn't available
+        path = win_path.replace('\\', '/')
+        if ':' in path:
+            drive, rest = path.split(':', 1)
+            path = '/' + drive.lower() + rest
+        return path
 
 
 import os
