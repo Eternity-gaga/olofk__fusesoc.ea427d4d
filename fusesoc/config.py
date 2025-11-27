@@ -135,10 +135,6 @@ class Config:
         from_cfg = self._path_from_cfg("library_root")
         if from_cfg is not None:
             return from_cfg
-
-        xdg_data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(
-            os.path.expanduser("~"), ".local/share"
-        )
         return str(Path(xdg_data_home) / "fusesoc")
 
     def _get_ignored_dirs(self):
