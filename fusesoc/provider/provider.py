@@ -45,19 +45,6 @@ class Provider:
 
     def fetch(self):
         status = self.status()
-        if status == "empty":
-            self._checkout(self.files_root)
-            _fetched = True
-        elif status == "outofdate":
-            self.clean_cache()
-            self._checkout(self.files_root)
-            _fetched = True
-        elif status == "downloaded":
-            _fetched = False
-        else:
-            raise RuntimeError(
-                "Provider status is: '" + status + "'. This shouldn't happen"
-            )
         if _fetched:
             self._patch()
 
