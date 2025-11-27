@@ -623,7 +623,37 @@ class Ttptttg:
         return self.is_input_cacheable() or self.is_generator_cacheable()
 
     def acquire_cache_lock(self):
-        have_lock = False
+        """Acquire a lock for the generator cache directory to prevent concurrent access.
+    
+        Returns:
+            bool: True if lock was acquired, False if lock is already held by another process
+        """
+        lock_file = os.path.join(self.gen_root, "generator_cache", ".lock")
+        try:
+            # Create parent directories if they don't exist
+            os.makedirs(os.path.dirname(lock_file), exist_ok=True)
+        
+            # Try to create and lock the file
+            fd = os.open(lock_file, os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            with os.fdopen(fd, 'w') as f:
+                f.write(str(os.getpid()))
+            return True
+        except FileExistsError:
+            # Lock already exists
+            try:
+                with open(lock_file, 'r') as f:
+                    pid = f.read()
+                # Check if the process that created the lock is still running
+                if os.path.exists(f"/proc/{pid}"):
+                    return False
+                else:
+                    # Process is dead, remove stale lock
+                    os.unlink(lock_file)
+                    return self.acquire_cache_lock()
+            except Exception:
+                return False
+        except Exception:
+            return False
         # while not have_lock:
         #    if
 
