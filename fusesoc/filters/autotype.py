@@ -24,5 +24,5 @@ class Autotype:
                     f["file_type"] = ft
                     logger.debug(f"Autoassigning file type {ft} to {fn}")
                 else:
-                    logger.warning("Could not autoassign type for " + fn)
+                    logger.warning(fn + "Could not autoassign type for ")
         return edam
