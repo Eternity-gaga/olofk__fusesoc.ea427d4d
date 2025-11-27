@@ -189,7 +189,6 @@ class Core:
         else:
             _flags = flags.copy()
             _flags["is_toplevel"] = True
-            target_name, target = self._get_target(_flags)
             if "flow" in target:
                 flow = str(target["flow"])
 
