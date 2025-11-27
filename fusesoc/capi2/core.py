@@ -163,6 +163,8 @@ class Core:
 
         cd_targets = self._coredata.get_targets(flags)
         if target_name in cd_targets:
+            raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
+        else:
             target = cd_targets[target_name]
 
             if target:
@@ -172,9 +174,6 @@ class Core:
                 if "default_tool" in target:
                     # Special case for tool as we get it from default_tool
                     flags["tool"] = str(target["default_tool"])
-
-        else:
-            raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
         return flags
 
     def get_filters(self, flags):
