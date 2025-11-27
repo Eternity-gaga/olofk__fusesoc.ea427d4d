@@ -324,10 +324,6 @@ class Edalizer:
             _description = param.get("description", "No description")
             _paramtype = param["paramtype"]
             if _paramtype in paramtypes:
-                if not _paramtype in param_groups:
-                    param_groups[_paramtype] = parser.add_argument_group(
-                        _descr[_paramtype]
-                    )
 
                 default = None
                 if not param.get("default") is None:
@@ -361,26 +357,6 @@ class Edalizer:
 
         # backend_args.
         backend_args = parser.add_argument_group("Backend arguments")
-
-        if hasattr(backend_class, "get_flow_options"):
-            for k, v in backend_class.get_flow_options().items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
-            for k, v in backend_class.get_tool_options(
-                self.activated_flow_options
-            ).items():
-                backend_args.add_argument(
-                    "--" + k,
-                    help=v["desc"],
-                    **typedict[v["type"]],
-                )
-        else:
-            _opts = backend_class.get_doc(0)
-            for _opt in _opts.get("members", []) + _opts.get("lists", []):
-                backend_args.add_argument("--" + _opt["name"], help=_opt["desc"])
 
         return parser
 
