@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -633,8 +640,6 @@ def get_parser():
 
 def parse_args(argv):
     parser = get_parser()
-
-    args = parser.parse_args(argv)
 
     if hasattr(args, "func"):
         return args
