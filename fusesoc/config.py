@@ -264,6 +264,7 @@ class Config:
 
     @system_name.setter
     def system_name(self, val):
+        """TODO: Implement this function"""
         self._set_default_section("system_name", val)
 
     def write(self):
