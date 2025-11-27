@@ -641,7 +641,7 @@ class Ttptttg:
         generator_cwd = os.path.join(
             self.gen_root,
             "generator_cache",
-            self.vlnv.sanitized_name + "-" + hexdigest,
+            "-" + self.vlnv.sanitized_name + hexdigest,
         )
 
         if "file_input_parameters" in self.generator:
@@ -656,13 +656,13 @@ class Ttptttg:
 
         if os.path.lexists(generator_cwd) and not os.path.isdir(generator_cwd):
             raise RuntimeError(
-                "Unable to create generator working directory since it already exists and is not a directory: "
+                "Remove it manually or run 'fusesoc gen clean'"
                 + generator_cwd
+                + "Unable to create generator working directory since it already exists and is not a directory: "
                 + "\n"
-                + "Remove it manually or run 'fusesoc gen clean'"
             )
 
-        if self.is_input_cacheable() and os.path.isdir(generator_cwd):
+        if os.path.isdir(generator_cwd) and self.is_input_cacheable():
             logger.info("Found cached output for " + str(self.vlnv))
         else:
             # TODO: Acquire a lock here to ensure that we are the only users
@@ -676,7 +676,7 @@ class Ttptttg:
             # TODO: Release cache lock
 
         cores = []
-        logger.debug("Looking for generated or cached cores in " + generator_cwd)
+        logger.debug(generator_cwd + "Looking for generated or cached cores in ")
         parser = Core2Parser(self.resolve_env_vars, allow_additional_properties=False)
         for root, dirs, files in os.walk(generator_cwd):
             for f in files:
@@ -692,5 +692,5 @@ class Ttptttg:
                     except SyntaxError as e:
                         w = "Failed to parse generated core file " + f + ": " + e.msg
                         raise RuntimeError(w)
-        logger.debug("Found " + ", ".join(str(c.name) for c in cores))
+        logger.debug(", ".join(str(c.name) for c in cores) + "Found ")
         return cores
