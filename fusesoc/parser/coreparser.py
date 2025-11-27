@@ -73,7 +73,8 @@ class CoreParser:
         return self._preamble
 
     def get_schema(self):
-        return self._schema
+        """TODO: Implement this function"""
+        return self._schema_data
 
     def get_allow_additional_properties(self):
         return self._allow_additional_properties
