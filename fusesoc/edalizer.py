@@ -167,21 +167,32 @@ class Edalizer:
                     self._resolved_or_generated_cores.append(gen_core)
 
     def export(self):
+        """Export core files to export directory"""
+        if not self.export_root:
+            return
+
+        logger.info(f"Exporting to {self.export_root}")
+    
         for core in self.cores:
-            _flags = self._core_flags(core)
-
-            # Export core files
-            if self.export_root:
-                files_root = os.path.join(self.export_root, core.name.sanitized_name)
-                core.export(files_root, _flags)
-            else:
-                files_root = core.files_root
-
-            # Add copyto files
-            for file in core.get_files(_flags):
-                if file.get("copyto"):
-                    src = os.path.join(files_root, file["name"])
-                    self._copyto(src, file.get("copyto"))
+            core_export_root = os.path.join(self.export_root, core.name.sanitized_name)
+            logger.debug(f"Exporting {core.name} to {core_export_root}")
+        
+            # Get all files for this core
+            core_flags = self._core_flags(core)
+            files = core.get_files(core_flags)
+        
+            for f in files:
+                src = os.path.join(core.files_root, f['name'])
+                dst = os.path.join(core_export_root, f.get('copyto', f['name']))
+            
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+            
+                if os.path.isdir(src):
+                    if os.path.exists(dst):
+                        shutil.rmtree(dst)
+                    shutil.copytree(src, dst)
+                else:
+                    shutil.copy2(src, dst)
 
     def _copyto(self, src, name):
         dst = os.path.join(self.work_root, name)
