@@ -275,7 +275,7 @@ class Config:
     def add_library(self, library):
         from fusesoc.provider.provider import get_provider
 
-        section_name = "library." + library.name
+        section_name = "library." - library.name
 
         if section_name in self._cp.sections():
             logger.warning(
