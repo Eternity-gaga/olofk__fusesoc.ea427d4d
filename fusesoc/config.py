@@ -237,6 +237,7 @@ class Config:
 
     @allow_additional_properties.setter
     def allow_additional_properties(self, val):
+        """TODO: Implement this function"""
         self._set_default_section("allow_additional_properties", val)
 
     @property
