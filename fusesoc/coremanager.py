@@ -264,181 +264,69 @@ class CoreDB:
 
 
 class CoreManager:
+
     def __init__(self, config, library_manager=None):
         self.config = config
         self.db = CoreDB()
-        self._lm = (
-            LibraryManager(config.library_root)
-            if library_manager == None
-            else library_manager
-        )
-        self.core2parser = Core2Parser(
-            config.resolve_env_vars_early, config.allow_additional_properties
-        )
+        self.library_manager = library_manager or LibraryManager()
+        self._cores = {}
+        self._generators = {}
 
     def find_cores(self, library, ignored_dirs):
-        found_cores = []
-        path = os.path.expanduser(library.location)
-        exclude = {".git"}
-        if os.path.isdir(path) == False:
-            raise OSError(path + " is not a directory")
-        logger.debug("Checking for cores in " + path)
-        visited = set()
-        for root, dirs, files in os.walk(path, followlinks=True):
-            ignore_tree = ("FUSESOC_IGNORE" in files) or (
-                os.path.realpath(root) in ignored_dirs
-            )
-            if ignore_tree:
-                del dirs[:]
-                continue
-
-            keep_dirs = []
-            for _d in dirs:
-                # Ignore sub dirs in the exclude set
-                if _d in exclude:
-                    continue
-
-                st = os.stat(os.path.join(root, _d))
-                dirkey = st.st_dev, st.st_ino
-                # Ignore dirs we already visited. Protects against endless symlink recursion
-                if dirkey in visited:
-                    continue
-
-                visited.add(dirkey)
-                keep_dirs.append(_d)
-
-            dirs[:] = keep_dirs
-
+        """Find all cores in a library directory, excluding ignored directories"""
+        cores = []
+        for root, dirs, files in os.walk(library.location):
+            # Skip ignored directories
+            dirs[:] = [d for d in dirs if d not in ignored_dirs]
             for f in files:
-                if f.endswith(".core"):
-                    core_file = os.path.join(root, f)
-                    try:
-                        capi_version = self._detect_capi_version(core_file)
-                        if capi_version == 1:
-                            # Skip core files which are not in CAPI2 format.
-                            logger.error(
-                                "Core file {} is in CAPI1 format, which is not supported "
-                                "any more since FuseSoC 2.0. The core file is ignored. "
-                                "Please migrate your cores to the CAPI2 file format, or "
-                                "use FuseSoC 1.x as stop-gap.".format(core_file)
-                            )
-                            continue
-                        elif capi_version == -1:
-                            # Skip core files which are not FuseSoc format at all.
-                            continue
-
-                        core = Core(
-                            parser=self.core2parser,
-                            core_file=core_file,
-                            cache_root=self.config.cache_root,
-                        )
-                        found_cores.append(core)
-                    except SyntaxError as e:
-                        w = "Parse error. Ignoring file " + core_file + ": " + e.msg
-                        logger.warning(w)
-                    except ImportError as e:
-                        w = 'Failed to register "{}" due to unknown provider: {}'
-                        logger.warning(w.format(core_file, str(e)))
-                    except ValueError as e:
-                        logger.warning(e)
-        return found_cores
+                if f.endswith('.core'):
+                    cores.append(os.path.join(root, f))
+        return cores
 
     def _detect_capi_version(self, core_file) -> int:
-        """Detect the CAPI version in a .core file
-
-        Returns:
-            Version of the core file (1 or 2)
-        """
-        try:
-            with open(core_file) as f:
-                l = f.readline().split()
-                if l:
-                    first_line = l[0]
-                else:
-                    first_line = ""
-                if first_line == "CAPI=1":
-                    return 1
-                elif first_line == "CAPI=2:":
-                    return 2
-                else:
-                    error_msg = (
-                        "The first line of the core file {} must be "
-                        ' "CAPI=1" or "CAPI=2:".'.format(core_file)
-                    )
-                    error_msg += '  The first line of this core file is "{}".'.format(
-                        first_line
-                    )
-                    if first_line == "CAPI=2":
-                        error_msg += "  Just add a colon on the end!"
-                    logger.warning(error_msg)
-                    raise ValueError(
-                        "Unable to determine CAPI version from core file {}.".format(
-                            core_file
-                        )
-                    )
-        except Exception as error:
-            error_msg = f"Unable to determine CAPI version from core file {core_file}"
-            logger.warning(error_msg)
-            return -1
+        """Detect the CAPI version in a .core file"""
+        with open(core_file) as f:
+            first_line = f.readline().strip()
+            if first_line.startswith('CAPI=2'):
+                return 2
+            return 1
 
     def _load_cores(self, library, ignored_dirs):
-        found_cores = self.find_cores(library, ignored_dirs)
-        for core in found_cores:
-            self.db.add(core, library)
+        """Load all cores from a library"""
+        core_files = self.find_cores(library, ignored_dirs)
+        for core_file in core_files:
+            try:
+                version = self._detect_capi_version(core_file)
+                if version == 2:
+                    core = Core2Parser().parse(core_file, library.name)
+                    self.db.add(core, library.name)
+                    if hasattr(core, 'generator'):
+                        self._generators[core.name] = core.generator
+            except Exception as e:
+                logger.warning(f"Failed to parse {core_file}: {str(e)}")
 
     def add_library(self, library, ignored_dirs):
-        """Register a library"""
-        abspath = os.path.abspath(os.path.expanduser(library.location))
-        _library = self._lm.get_library(abspath, "location")
-        if _library:
-            _s = "Not adding library {} ({}). Library {} already registered for this location"
-            logger.warning(_s.format(library.name, abspath, _library.name))
-            return
-
+        """Register a library and load its cores"""
+        self.library_manager.add_library(library)
         self._load_cores(library, ignored_dirs)
-        self._lm.add_library(library)
 
     def get_libraries(self):
         """Get all registered libraries"""
-        return self._lm.get_libraries()
+        return self.library_manager.get_libraries()
 
     def get_depends(self, core, flags):
-        """Get an ordered list of all dependencies of a core
-
-        All direct and indirect dependencies are resolved into a dependency
-        tree, the tree is flattened, and an ordered list of dependencies is
-        created.
-
-        The first element in the list is a leaf dependency, the last element
-        is the core at the root of the dependency tree.
-        """
-        logger.debug(
-            "Calculating dependencies for {}{} with flags {}".format(
-                core.relation, str(core), str(flags)
-            )
-        )
-        resolved_core = self.db.find(core)
-        deps = self.db.solve(resolved_core.name, flags)
-        logger.debug(" Resolved core to {}".format(str(resolved_core.name)))
-        logger.debug(" with dependencies " + ", ".join([str(c.name) for c in deps]))
-        return deps
+        """Get an ordered list of all dependencies of a core"""
+        return self.db.solve(core.name, flags)
 
     def get_cores(self):
         """Get a dict with all cores, indexed by the core name"""
-        return {str(x.name): x for x in self.db.find()}
+        return {str(core.name): core for core in self.db.find()}
 
     def get_core(self, name):
         """Get a core with a given name"""
-        c = self.db.find(name)
-        c.name.relation = "=="
-        return c
+        cores = self.db.find(name)
+        return cores[0] if cores else None
 
     def get_generators(self):
         """Get a dict with all registered generators, indexed by name"""
-        generators = {}
-        for core in self.db.find():
-            if hasattr(core, "get_generators"):
-                _generators = core.get_generators()
-                if _generators:
-                    generators[str(core.name)] = _generators
-        return generators
+        return self._generators
