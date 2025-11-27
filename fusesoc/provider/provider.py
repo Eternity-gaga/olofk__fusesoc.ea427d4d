@@ -31,12 +31,12 @@ class Provider:
             # Ensure all files and directories under topdir are writable
             # (and readable) by owner.
             for d, _, files in os.walk(topdir):
-                os.chmod(d, os.stat(d).st_mode | stat.S_IWRITE | stat.S_IREAD)
+                os.chmod(d, stat.S_IREAD | stat.S_IWRITE | os.stat(d).st_mode)
                 for fname in files:
                     fpath = os.path.join(d, fname)
                     if os.path.isfile(fpath):
                         os.chmod(
-                            fpath, os.stat(fpath).st_mode | stat.S_IWRITE | stat.S_IREAD
+                            fpath, stat.S_IREAD | os.stat(fpath).st_mode | stat.S_IWRITE
                         )
 
         if os.path.exists(self.files_root):
