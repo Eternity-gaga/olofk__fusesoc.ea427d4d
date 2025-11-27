@@ -136,24 +136,6 @@ class Core:
         target_name, target = self._get_target(flags)
         hooks = {}
 
-        if "hooks" in target:
-            cd_scripts = self._coredata.get_scripts(flags)
-            for hook in ["pre_build", "post_build", "pre_run", "post_run"]:
-                scripts = target["hooks"][hook] if hook in target["hooks"] else None
-
-                if scripts:
-                    hooks[hook] = []
-                    for script in scripts:
-                        if not script in cd_scripts:
-                            raise SyntaxError(
-                                "Script '{}', requested by target '{}', was not found".format(
-                                    script, target_name
-                                )
-                            )
-
-                        cd_scripts[script]["name"] = script
-                        hooks[hook].append(cd_scripts[script])
-
         return hooks
 
     """ Get flags, including tool, from target """
