@@ -509,38 +509,30 @@ from fusesoc.utils import Launcher
 
 
 class Ttptttg:
-    def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False):
-        generator_name = ttptttg["generator"]
-        if not generator_name in generators:
-            raise RuntimeError(
-                "Could not find generator '{}' requested by {}".format(
-                    generator_name, core.name
-                )
-            )
+    def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False
+        ):
+        """TODO: Implement this function"""
+        self.ttptttg = ttptttg
         self.core = core
-        self.generator = generators[generator_name]
-        self.name = ttptttg["name"]
-        self.pos = ttptttg["pos"]
-        self.gen_name = generator_name
-        self.gen_root = self.core.cache_root if self.is_cacheable() else work_root
+        self.generators = generators
+        self.work_root = work_root
         self.resolve_env_vars = resolve_env_vars
-        parameters = ttptttg["config"]
-
-        vlnv_str = ":".join(
-            [
-                core.name.vendor,
-                core.name.library,
-                core.name.name + "-" + self.name,
-                core.name.version,
-            ]
-        )
-        self.vlnv = Vlnv(vlnv_str)
-
+    
+        self.name = ttptttg['name']
+        self.vlnv = Vlnv(ttptttg['vlnv'])
+        self.gen_name = ttptttg['generator']
+        self.generator = generators[self.gen_name]
+        self.pos = ttptttg.get('pos', None)
+    
+        self.gen_root = os.path.join(work_root, 'generated', self.vlnv.sanitized_name)
+    
         self.generator_input = {
-            "files_root": os.path.abspath(core.files_root),
-            "gapi": "1.0",
-            "parameters": parameters,
-            "vlnv": vlnv_str,
+            'name': self.name,
+            'files_root': os.path.join(self.gen_root, 'src'),
+            'parameters': ttptttg.get('parameters', {}),
+            'config': ttptttg.get('config', {}),
+            'core_name': str(core.name),
+            'core_root': core.files_root,
         }
 
     def _sha256_input_yaml_hexdigest(self):
