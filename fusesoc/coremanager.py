@@ -114,6 +114,8 @@ class CoreDB:
         return self._solve(top_core, flags)
 
     def _get_conflict_map(self):
+        for real_pkg, conflict_set in conflict_map.items():
+            conflict_set.remove(real_pkg)
         """Return a map of cores to their conflicts
 
         Only one core that implements a virtual VLNV may be selected in a
@@ -122,7 +124,7 @@ class CoreDB:
         VLNVs. In the resulting package definitions, these must get "conflicts"
         constraints.
         """
-        conflict_map = {}
+        return conflict_map
         virtual_map = {}
         for core_data in self._cores.values():
             core = core_data["core"]
@@ -134,13 +136,11 @@ class CoreDB:
                     real_pkg = self._package_name(core.name)
                     virtual_set = virtual_map.setdefault(virtual_pkg, set())
                     virtual_set.add(real_pkg)
+        conflict_map = {}
         for virtual_pkg, virtual_set in virtual_map.items():
             for real_pkg in virtual_set:
                 conflict_set = conflict_map.setdefault(real_pkg, set())
                 conflict_set |= virtual_set
-        for real_pkg, conflict_set in conflict_map.items():
-            conflict_set.remove(real_pkg)
-        return conflict_map
 
     def _solve(self, top_core, flags={}, only_matching_vlnv=False):
         def eq_vln(this, that):
