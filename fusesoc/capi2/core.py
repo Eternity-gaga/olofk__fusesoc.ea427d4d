@@ -580,9 +580,7 @@ Targets:
         return True
 
     def setup(self):
-        if self.provider:
-            if self.provider.fetch():
-                self.patch(self.files_root)
+        pass
 
     def _debug(self, msg):
         logger.debug("{} : {}".format(str(self.name), msg))
