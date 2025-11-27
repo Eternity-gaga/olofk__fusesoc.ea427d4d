@@ -22,278 +22,39 @@ logger = logging.getLogger(__name__)
 class Core:
     capi_version = 2
 
-    def __init__(
-        self,
-        parser,
-        core_file,
-        cache_root="",
-        generated=False,
-    ):
-        self.core_file = core_file
+    """ Get flags, including tool, from target """
 
-        self.cache_root = cache_root
-
-        self.core_basename = os.path.basename(self.core_file)
-        self.core_root = os.path.dirname(self.core_file)
-
-        # Populated by CoreDB._solve(). TODO: Find a better solution for that.
-        self.direct_deps = []
-
-        self._parser = parser
-
-        self.export_files = []
-
-        self._capi_data = self._parser.read(core_file)
-
-        # If original data is needed at some later stage we need to create
-        # deepcopy since CoreData might modify it.
-        self._coredata = CoreData(copy.deepcopy(self._capi_data))
-
-        self.name = Vlnv(self._coredata.get_name())
-
-        cd_provider = self._coredata.get_provider()
-
-        if cd_provider:
-            self.files_root = os.path.join(cache_root, self.name.sanitized_name)
-            self.provider = get_provider(cd_provider["name"])(
-                cd_provider, self.core_root, self.files_root
-            )
-        else:
-            self.files_root = self.core_root
-            self.provider = None
-
-        self.is_generated = generated
+    def patch(self, dst_dir):
+        # FIXME: Use native python patch instead
+        patches = self.provider.patches
+        for f in patches:
+            patch_file = os.path.abspath(os.path.join(self.core_root, f))
+            if os.path.isfile(patch_file):
+                self._debug(
+                    "  applying patch file: "
+                    + patch_file
+                    + "\n"
+                    + "                   to: "
+                    + os.path.join(dst_dir)
+                )
+                try:
+                    utils.Launcher(
+                        "git",
+                        [
+                            "apply",
+                            "--unsafe-paths",
+                            "--directory",
+                            os.path.join(dst_dir),
+                            patch_file,
+                        ],
+                    ).run()
+                except OSError:
+                    print("Error: Failed to call external command 'patch'")
+                    return False
+        return True
 
     def __repr__(self):
         return str(self.name)
-
-    def cache_status(self):
-        if self.provider:
-            return self.provider.status()
-        else:
-            return "local"
-
-    def export(self, dst_dir, flags={}):
-        src_files = [f["name"] for f in self.get_files(flags)]
-
-        for k, v in self._get_vpi(flags).items():
-            src_files += [
-                f for f in v["src_files"] + v["inc_files"]
-            ]  # FIXME include files
-        self._debug("Exporting {}".format(str(src_files)))
-
-        filesets = self._coredata.get_filesets(flags)
-
-        for scripts in self._get_script_names(flags).values():
-            for script in scripts:
-                for fs in script.get("filesets", []):
-                    for file in filesets[fs].get("files", []):
-                        for filename, attributes in file.items():
-                            src_files.append(filename)
-
-        dirs = list(set(map(os.path.dirname, src_files)))
-        for d in dirs:
-            if not os.path.isabs(d):
-                os.makedirs(os.path.join(dst_dir, d), exist_ok=True)
-
-        for f in src_files:
-            if f.startswith(".."):
-                warnings.warn(
-                    "The file {} in {} is not within the directory containing "
-                    "the core file. This is deprecated and will be an error in "
-                    "a future FuseSoC version. A typical solution is to move "
-                    "core file into the root directory of the IP block it "
-                    "describes.".format(f, self.core_file),
-                    FutureWarning,
-                )
-            if not os.path.isabs(f):
-                if os.path.exists(os.path.join(self.core_root, f)):
-                    src = os.path.join(self.core_root, f)
-                elif os.path.exists(os.path.join(self.files_root, f)):
-                    src = os.path.join(self.files_root, f)
-                else:
-                    _dirs = self.core_root
-                    if self.files_root != self.core_root:
-                        _dirs += " or " + self.files_root
-                    raise RuntimeError(f"Cannot find {f} in {_dirs}")
-
-                dst = os.path.join(dst_dir, f)
-                # Only update if file is changed or doesn't exist
-                if not os.path.exists(dst) or not cmp(src, dst):
-                    try:
-                        shutil.copy2(src, dst)
-                    except IsADirectoryError:
-                        shutil.copytree(src, dst, dirs_exist_ok=True)
-
-        # Clean out leftover files from previous builds
-        for root, dirs, files in os.walk(dst_dir):
-            for f in files:
-                _abs_f = os.path.join(root, f)
-                if not os.path.relpath(_abs_f, dst_dir).replace("\\", "/") in src_files:
-                    os.remove(_abs_f)
-
-    def _get_script_names(self, flags):
-        target_name, target = self._get_target(flags)
-        hooks = {}
-
-        if "hooks" in target:
-            cd_scripts = self._coredata.get_scripts(flags)
-            for hook in ["pre_build", "post_build", "pre_run", "post_run"]:
-                scripts = target["hooks"][hook] if hook in target["hooks"] else None
-
-                if scripts:
-                    hooks[hook] = []
-                    for script in scripts:
-                        if not script in cd_scripts:
-                            raise SyntaxError(
-                                "Script '{}', requested by target '{}', was not found".format(
-                                    script, target_name
-                                )
-                            )
-
-                        cd_scripts[script]["name"] = script
-                        hooks[hook].append(cd_scripts[script])
-
-        return hooks
-
-    """ Get flags, including tool, from target """
-
-    def get_flags(self, target_name):
-        flags = {}
-
-        cd_targets = self._coredata.get_targets(flags)
-        if target_name in cd_targets:
-            target = cd_targets[target_name]
-
-            if target:
-                if "flags" in target:
-                    flags = target["flags"].copy()
-
-                if "default_tool" in target:
-                    # Special case for tool as we get it from default_tool
-                    flags["tool"] = str(target["default_tool"])
-
-        else:
-            raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
-        return flags
-
-    def get_filters(self, flags):
-        target_name, target = self._get_target(flags)
-        return target.get("filters", [])
-
-    def get_flow(self, flags):
-        self._debug("Getting flow for flags {}".format(str(flags)))
-        flow = None
-        if flags.get("flow"):
-            flow = flags["flow"]
-        else:
-            _flags = flags.copy()
-            _flags["is_toplevel"] = True
-            target_name, target = self._get_target(_flags)
-            if "flow" in target:
-                flow = str(target["flow"])
-
-        if flow:
-            self._debug(f" Matched flow {flow}")
-        else:
-            self._debug(" Matched no flow")
-        return flow
-
-    def get_scripts(self, files_root, flags):
-        self._debug("Getting hooks for flags '{}'".format(str(flags)))
-        hooks = {}
-        for hook, scripts in self._get_script_names(flags).items():
-            hooks[hook] = []
-            for script in scripts:
-                env = script.get("env", {})
-                env["FILES_ROOT"] = files_root
-                _script = {
-                    "name": script.get("name", ""),
-                    "cmd": [str(x) for x in script.get("cmd", [])],
-                    "env": env,
-                }
-                hooks[hook].append(_script)
-                _s = " Matched {} hook {}"
-                self._debug(_s.format(hook, str(_script)))
-        return hooks
-
-    def get_tool_options(self, flags):
-        _flags = flags.copy()
-
-        self._debug("Getting tool options for flags {}".format(str(_flags)))
-
-        target_name, target = self._get_target(_flags)
-        tool = flags["tool"]
-        options = (
-            target["tools"][tool]
-            if "tools" in target and tool in target["tools"]
-            else {}
-        )
-
-        if "tools" in target:
-            self._debug("Found tool options " + str(target["tools"]))
-        else:
-            self._debug("No tool options found")
-
-        return options
-
-    def get_flow_options(self, flags):
-        _flags = flags.copy()
-
-        self._debug("Getting flow options for flags {}".format(str(_flags)))
-        target_name, target = self._get_target(_flags)
-
-        if "flow_options" in target:
-            self._debug("Found flow options " + str(target["flow_options"]))
-        else:
-            self._debug("Found no flow options")
-
-        return ("flow_options" in target and target["flow_options"]) or {}
-
-    def get_depends(self, flags):  # Add use flags?
-        depends = []
-        self._debug("Getting dependencies for flags {}".format(str(flags)))
-        for fs in self._get_filesets(flags):
-            depends += [Vlnv(d) for d in fs["depend"]]
-        return depends
-
-    def get_files(self, flags):
-        src_files = []
-        for fs in self._get_filesets(flags):
-            src_files += fs["files"]
-
-        _src_files = []
-        for f in src_files:
-            for filename, attributes in f.items():
-                attributes["name"] = filename
-
-                # Remove all key-value-pairs with values that are either bool with
-                # value False or str of length 0
-                attributes = {
-                    k: v
-                    for k, v in attributes.items()
-                    if (type(v) == bool and v == True)
-                    or (type(v) == str and len(v)) > 0
-                    or (type(v) == list and len(v)) > 0
-                    or (type(v) == dict and len(v)) > 0
-                }
-
-                _src_files.append(attributes)
-        return _src_files
-
-    def get_generators(self, flags={}):
-        cd_generators = self._coredata.get_generators(flags)
-        generators = {}
-        for k, v in cd_generators.items():
-            v.update({"root": self.files_root})
-            generators[k] = v
-
-        return generators
-
-    def get_virtuals(self, flags={}):
-        """Get a list of "virtual" VLNVs provided by this core."""
-
-        return [Vlnv(x) for x in self._coredata.get_virtual(flags)]
 
     def get_parameters(self, flags={}, ext_parameters={}):
         def _parse_param_value(name, datatype, default):
@@ -407,6 +168,65 @@ class Core:
 
         return parameters
 
+    def export(self, dst_dir, flags={}):
+        src_files = [f["name"] for f in self.get_files(flags)]
+
+        for k, v in self._get_vpi(flags).items():
+            src_files += [
+                f for f in v["src_files"] + v["inc_files"]
+            ]  # FIXME include files
+        self._debug("Exporting {}".format(str(src_files)))
+
+        filesets = self._coredata.get_filesets(flags)
+
+        for scripts in self._get_script_names(flags).values():
+            for script in scripts:
+                for fs in script.get("filesets", []):
+                    for file in filesets[fs].get("files", []):
+                        for filename, attributes in file.items():
+                            src_files.append(filename)
+
+        dirs = list(set(map(os.path.dirname, src_files)))
+        for d in dirs:
+            if not os.path.isabs(d):
+                os.makedirs(os.path.join(dst_dir, d), exist_ok=True)
+
+        for f in src_files:
+            if f.startswith(".."):
+                warnings.warn(
+                    "The file {} in {} is not within the directory containing "
+                    "the core file. This is deprecated and will be an error in "
+                    "a future FuseSoC version. A typical solution is to move "
+                    "core file into the root directory of the IP block it "
+                    "describes.".format(f, self.core_file),
+                    FutureWarning,
+                )
+            if not os.path.isabs(f):
+                if os.path.exists(os.path.join(self.core_root, f)):
+                    src = os.path.join(self.core_root, f)
+                elif os.path.exists(os.path.join(self.files_root, f)):
+                    src = os.path.join(self.files_root, f)
+                else:
+                    _dirs = self.core_root
+                    if self.files_root != self.core_root:
+                        _dirs += " or " + self.files_root
+                    raise RuntimeError(f"Cannot find {f} in {_dirs}")
+
+                dst = os.path.join(dst_dir, f)
+                # Only update if file is changed or doesn't exist
+                if not os.path.exists(dst) or not cmp(src, dst):
+                    try:
+                        shutil.copy2(src, dst)
+                    except IsADirectoryError:
+                        shutil.copytree(src, dst, dirs_exist_ok=True)
+
+        # Clean out leftover files from previous builds
+        for root, dirs, files in os.walk(dst_dir):
+            for f in files:
+                _abs_f = os.path.join(root, f)
+                if not os.path.relpath(_abs_f, dst_dir).replace("\\", "/") in src_files:
+                    os.remove(_abs_f)
+
     def get_toplevel(self, flags):
         _flags = flags.copy()
         _flags["is_toplevel"] = True  # FIXME: Is this correct?
@@ -420,6 +240,151 @@ class Core:
         else:
             s = "{} : Target '{}' has no toplevel"
             raise SyntaxError(s.format(self.name, target_name))
+
+    def _get_filesets(self, flags):
+        self._debug("Getting filesets for flags '{}'".format(str(flags)))
+        target_name, target = self._get_target(flags)
+        if not target:
+            return []
+        filesets = []
+
+        cd_filesets = self._coredata.get_filesets(flags)
+
+        for fs in target.get("filesets", []):
+            if not fs in cd_filesets:
+                raise SyntaxError(
+                    "{} : Fileset '{}', requested by target '{}', was not found".format(
+                        self.name, fs, target_name
+                    )
+                )
+            filesets.append(cd_filesets[fs])
+
+        self._debug(" Matched filesets " + str(target.get("filesets")))
+        return filesets
+
+    def setup(self):
+        if self.provider:
+            if self.provider.fetch():
+                self.patch(self.files_root)
+
+    def get_flags(self, target_name):
+        flags = {}
+
+        cd_targets = self._coredata.get_targets(flags)
+        if target_name in cd_targets:
+            target = cd_targets[target_name]
+
+            if target:
+                if "flags" in target:
+                    flags = target["flags"].copy()
+
+                if "default_tool" in target:
+                    # Special case for tool as we get it from default_tool
+                    flags["tool"] = str(target["default_tool"])
+
+        else:
+            raise RuntimeError(f"'{self.name}' has no target '{target_name}'")
+        return flags
+
+    def get_files(self, flags):
+        src_files = []
+        for fs in self._get_filesets(flags):
+            src_files += fs["files"]
+
+        _src_files = []
+        for f in src_files:
+            for filename, attributes in f.items():
+                attributes["name"] = filename
+
+                # Remove all key-value-pairs with values that are either bool with
+                # value False or str of length 0
+                attributes = {
+                    k: v
+                    for k, v in attributes.items()
+                    if (type(v) == bool and v == True)
+                    or (type(v) == str and len(v)) > 0
+                    or (type(v) == list and len(v)) > 0
+                    or (type(v) == dict and len(v)) > 0
+                }
+
+                _src_files.append(attributes)
+        return _src_files
+
+    def get_flow(self, flags):
+        self._debug("Getting flow for flags {}".format(str(flags)))
+        flow = None
+        if flags.get("flow"):
+            flow = flags["flow"]
+        else:
+            _flags = flags.copy()
+            _flags["is_toplevel"] = True
+            target_name, target = self._get_target(_flags)
+            if "flow" in target:
+                flow = str(target["flow"])
+
+        if flow:
+            self._debug(f" Matched flow {flow}")
+        else:
+            self._debug(" Matched no flow")
+        return flow
+
+    def get_name(self):
+        return self.name
+
+    def _get_target(self, flags):
+        self._debug(" Resolving target for flags '{}'".format(str(flags)))
+
+        cd_target = self._coredata.get_targets(flags)
+        target_name = None
+        if flags.get("is_toplevel") and flags.get("target"):
+            target_name = flags.get("target")
+        else:
+            target_name = "default"
+
+        if target_name in cd_target:
+            self._debug(f" Matched target {target_name}")
+            return target_name, cd_target[target_name]
+        else:
+            self._debug("Matched no target")
+            return target_name, {}
+
+    def get_virtuals(self, flags={}):
+        """Get a list of "virtual" VLNVs provided by this core."""
+
+        return [Vlnv(x) for x in self._coredata.get_virtual(flags)]
+
+    def _debug(self, msg):
+        logger.debug("{} : {}".format(str(self.name), msg))
+
+    def get_filters(self, flags):
+        target_name, target = self._get_target(flags)
+        return target.get("filters", [])
+
+    def get_generators(self, flags={}):
+        cd_generators = self._coredata.get_generators(flags)
+        generators = {}
+        for k, v in cd_generators.items():
+            v.update({"root": self.files_root})
+            generators[k] = v
+
+        return generators
+
+    def get_vpi(self, flags):
+        self._debug(f"Getting VPI libraries for flags {flags}")
+        target_name, target = self._get_target(flags)
+        vpi = []
+        _vpi = self._get_vpi(flags)
+        self._debug(" Matched VPI libraries {}".format([v for v in _vpi]))
+        for k, v in sorted(_vpi.items()):
+            vpi.append(
+                {
+                    "name": k,
+                    "src_files": [f for f in v["src_files"]],
+                    "include_dirs": utils.unique_dirs(v["inc_files"]),
+                    "libs": v["libs"],
+                }
+            )
+        return vpi
 
     def get_ttptttg(self, flags):
         self._debug("Getting ttptttg for flags {}".format(str(flags)))
@@ -468,54 +433,65 @@ class Core:
             ttptttg.append(t)
         return ttptttg
 
-    def _get_vpi(self, flags):
-        vpi = {}
-        target_name, target = self._get_target(flags)
-        if not target:
-            return vpi
-
-        cd_filesets = self._coredata.get_filesets(flags)
-
-        for vpi_name in target.get("vpi", []):
-            cd_vpi_lib = self._coredata.get_vpi(flags)
-            files = []
-            incfiles = []  # Really do this automatically?
-            libs = []
-            if vpi_name in cd_vpi_lib:
-                for fs in cd_vpi_lib[vpi_name].get("filesets", []):
-                    for f in cd_filesets[fs]["files"]:
-                        for k, v in f.items():
-                            if v["is_include_file"]:
-                                incfiles.append(k)
-                            else:
-                                files.append(k)
-
-                for lib in cd_vpi_lib[vpi_name].get("libs", []):
-                    libs.append(lib)
-
-            vpi[vpi_name] = {
-                "src_files": files,
-                "inc_files": incfiles,
-                "libs": [l for l in libs],
-            }
-        return vpi
-
-    def get_vpi(self, flags):
-        self._debug(f"Getting VPI libraries for flags {flags}")
-        target_name, target = self._get_target(flags)
-        vpi = []
-        _vpi = self._get_vpi(flags)
-        self._debug(" Matched VPI libraries {}".format([v for v in _vpi]))
-        for k, v in sorted(_vpi.items()):
-            vpi.append(
-                {
-                    "name": k,
-                    "src_files": [f for f in v["src_files"]],
-                    "include_dirs": utils.unique_dirs(v["inc_files"]),
-                    "libs": v["libs"],
+    def get_scripts(self, files_root, flags):
+        self._debug("Getting hooks for flags '{}'".format(str(flags)))
+        hooks = {}
+        for hook, scripts in self._get_script_names(flags).items():
+            hooks[hook] = []
+            for script in scripts:
+                env = script.get("env", {})
+                env["FILES_ROOT"] = files_root
+                _script = {
+                    "name": script.get("name", ""),
+                    "cmd": [str(x) for x in script.get("cmd", [])],
+                    "env": env,
                 }
+                hooks[hook].append(_script)
+                _s = " Matched {} hook {}"
+                self._debug(_s.format(hook, str(_script)))
+        return hooks
+
+    def __init__(
+        self,
+        parser,
+        core_file,
+        cache_root="",
+        generated=False,
+    ):
+        self.core_file = core_file
+
+        self.cache_root = cache_root
+
+        self.core_basename = os.path.basename(self.core_file)
+        self.core_root = os.path.dirname(self.core_file)
+
+        # Populated by CoreDB._solve(). TODO: Find a better solution for that.
+        self.direct_deps = []
+
+        self._parser = parser
+
+        self.export_files = []
+
+        self._capi_data = self._parser.read(core_file)
+
+        # If original data is needed at some later stage we need to create
+        # deepcopy since CoreData might modify it.
+        self._coredata = CoreData(copy.deepcopy(self._capi_data))
+
+        self.name = Vlnv(self._coredata.get_name())
+
+        cd_provider = self._coredata.get_provider()
+
+        if cd_provider:
+            self.files_root = os.path.join(cache_root, self.name.sanitized_name)
+            self.provider = get_provider(cd_provider["name"])(
+                cd_provider, self.core_root, self.files_root
             )
-        return vpi
+        else:
+            self.files_root = self.core_root
+            self.provider = None
+
+        self.is_generated = generated
 
     def info(self):
         s = """CORE INFO
@@ -550,83 +526,107 @@ Targets:
             targets,
         )
 
-    def patch(self, dst_dir):
-        # FIXME: Use native python patch instead
-        patches = self.provider.patches
-        for f in patches:
-            patch_file = os.path.abspath(os.path.join(self.core_root, f))
-            if os.path.isfile(patch_file):
-                self._debug(
-                    "  applying patch file: "
-                    + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(dst_dir)
-                )
-                try:
-                    utils.Launcher(
-                        "git",
-                        [
-                            "apply",
-                            "--unsafe-paths",
-                            "--directory",
-                            os.path.join(dst_dir),
-                            patch_file,
-                        ],
-                    ).run()
-                except OSError:
-                    print("Error: Failed to call external command 'patch'")
-                    return False
-        return True
-
-    def setup(self):
-        if self.provider:
-            if self.provider.fetch():
-                self.patch(self.files_root)
-
-    def _debug(self, msg):
-        logger.debug("{} : {}".format(str(self.name), msg))
-
-    def _get_target(self, flags):
-        self._debug(" Resolving target for flags '{}'".format(str(flags)))
-
-        cd_target = self._coredata.get_targets(flags)
-        target_name = None
-        if flags.get("is_toplevel") and flags.get("target"):
-            target_name = flags.get("target")
-        else:
-            target_name = "default"
-
-        if target_name in cd_target:
-            self._debug(f" Matched target {target_name}")
-            return target_name, cd_target[target_name]
-        else:
-            self._debug("Matched no target")
-            return target_name, {}
-
-    def _get_filesets(self, flags):
-        self._debug("Getting filesets for flags '{}'".format(str(flags)))
+    def _get_vpi(self, flags):
+        vpi = {}
         target_name, target = self._get_target(flags)
         if not target:
-            return []
-        filesets = []
+            return vpi
 
         cd_filesets = self._coredata.get_filesets(flags)
 
-        for fs in target.get("filesets", []):
-            if not fs in cd_filesets:
-                raise SyntaxError(
-                    "{} : Fileset '{}', requested by target '{}', was not found".format(
-                        self.name, fs, target_name
-                    )
-                )
-            filesets.append(cd_filesets[fs])
+        for vpi_name in target.get("vpi", []):
+            cd_vpi_lib = self._coredata.get_vpi(flags)
+            files = []
+            incfiles = []  # Really do this automatically?
+            libs = []
+            if vpi_name in cd_vpi_lib:
+                for fs in cd_vpi_lib[vpi_name].get("filesets", []):
+                    for f in cd_filesets[fs]["files"]:
+                        for k, v in f.items():
+                            if v["is_include_file"]:
+                                incfiles.append(k)
+                            else:
+                                files.append(k)
 
-        self._debug(" Matched filesets " + str(target.get("filesets")))
-        return filesets
+                for lib in cd_vpi_lib[vpi_name].get("libs", []):
+                    libs.append(lib)
 
-    def get_name(self):
-        return self.name
+            vpi[vpi_name] = {
+                "src_files": files,
+                "inc_files": incfiles,
+                "libs": [l for l in libs],
+            }
+        return vpi
+
+    def cache_status(self):
+        if self.provider:
+            return self.provider.status()
+        else:
+            return "local"
+
+    def get_flow_options(self, flags):
+        _flags = flags.copy()
+
+        self._debug("Getting flow options for flags {}".format(str(_flags)))
+        target_name, target = self._get_target(_flags)
+
+        if "flow_options" in target:
+            self._debug("Found flow options " + str(target["flow_options"]))
+        else:
+            self._debug("Found no flow options")
+
+        return ("flow_options" in target and target["flow_options"]) or {}
+
+    def _get_script_names(self, flags):
+        target_name, target = self._get_target(flags)
+        hooks = {}
+
+        if "hooks" in target:
+            cd_scripts = self._coredata.get_scripts(flags)
+            for hook in ["pre_build", "post_build", "pre_run", "post_run"]:
+                scripts = target["hooks"][hook] if hook in target["hooks"] else None
+
+                if scripts:
+                    hooks[hook] = []
+                    for script in scripts:
+                        if not script in cd_scripts:
+                            raise SyntaxError(
+                                "Script '{}', requested by target '{}', was not found".format(
+                                    script, target_name
+                                )
+                            )
+
+                        cd_scripts[script]["name"] = script
+                        hooks[hook].append(cd_scripts[script])
+
+        return hooks
 
     def get_description(self):
         return self._coredata.get_description()
+
+    def get_depends(self, flags):  # Add use flags?
+        depends = []
+        self._debug("Getting dependencies for flags {}".format(str(flags)))
+        for fs in self._get_filesets(flags):
+            depends += [Vlnv(d) for d in fs["depend"]]
+        return depends
+
+    def get_tool_options(self, flags):
+        _flags = flags.copy()
+
+        self._debug("Getting tool options for flags {}".format(str(_flags)))
+
+        target_name, target = self._get_target(_flags)
+        tool = flags["tool"]
+        options = (
+            target["tools"][tool]
+            if "tools" in target and tool in target["tools"]
+            else {}
+        )
+
+        if "tools" in target:
+            self._debug("Found tool options " + str(target["tools"]))
+        else:
+            self._debug("No tool options found")
+
+        return options
