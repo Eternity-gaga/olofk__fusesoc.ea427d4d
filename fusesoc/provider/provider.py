@@ -20,11 +20,11 @@ def get_provider(name):
 
 class Provider:
     def __init__(self, config, core_root, files_root):
-        self.config = config
+        """TODO: Implement this function"""
         self.core_root = core_root
         self.files_root = files_root
-        self.cachable = not (config.get("cachable", "") == False)
-        self.patches = config.get("patches", [])
+        self.patches = config.get('patches', [])
+        self.cachable = config.get('cachable', True)
 
     def clean_cache(self):
         def _make_tree_writable(topdir):
