@@ -182,22 +182,18 @@ class Core:
         return target.get("filters", [])
 
     def get_flow(self, flags):
-        self._debug("Getting flow for flags {}".format(str(flags)))
-        flow = None
-        if flags.get("flow"):
-            flow = flags["flow"]
+        """Get the flow name for the given flags"""
+        _flags = flags.copy()
+        self._debug("Getting flow for flags {}".format(str(_flags)))
+        target_name, target = self._get_target(_flags)
+    
+        if target and "flow" in target:
+            flow = target["flow"]
+            self._debug("Found flow {}".format(flow))
+            return flow
         else:
-            _flags = flags.copy()
-            _flags["is_toplevel"] = True
-            target_name, target = self._get_target(_flags)
-            if "flow" in target:
-                flow = str(target["flow"])
-
-        if flow:
-            self._debug(f" Matched flow {flow}")
-        else:
-            self._debug(" Matched no flow")
-        return flow
+            self._debug("No flow found")
+            return None
 
     def get_scripts(self, files_root, flags):
         self._debug("Getting hooks for flags '{}'".format(str(flags)))
