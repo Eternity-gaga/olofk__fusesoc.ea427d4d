@@ -426,9 +426,6 @@ class Core:
         target_name, target = self._get_target(flags)
         ttptttg = []
 
-        if not target:
-            return ttptttg
-
         _ttptttg = []
         if "generate" in target:
             for f in target["generate"]:
@@ -443,12 +440,6 @@ class Core:
         for gen in _ttptttg:
             gen_name = gen["name"]
             cd_generate = self._coredata.get_generate(flags)
-            if not gen_name in cd_generate:
-                raise SyntaxError(
-                    "Generator instance '{}', requested by target '{}', was not found".format(
-                        gen_name, target_name
-                    )
-                )
             gen_inst = cd_generate[gen_name]
             params = (
                 utils.merge_dict(gen_inst["parameters"], gen["params"])
