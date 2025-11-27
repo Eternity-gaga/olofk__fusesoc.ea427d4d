@@ -108,7 +108,6 @@ def _simplify_ast(raw_ast):
     flag is a string and ast is another simplified ast.
 
     """
-    children = []
     str_acc = []
     for expr in raw_ast:
         if isinstance(expr, str):
