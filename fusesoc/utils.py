@@ -49,9 +49,8 @@ class Launcher:
 
 
 def is_mingw():
-    if sys.platform == "msys":
-        return True
-    return sys.platform == "win32" and "GCC" in sys.version
+    """Returns True if running under MinGW on Windows, False otherwise"""
+    return sys.platform == 'win32' and 'GCC' in sys.version
 
 
 def cygpath(win_path):
