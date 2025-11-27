@@ -184,7 +184,6 @@ class Edalizer:
                     self._copyto(src, file.get("copyto"))
 
     def _copyto(self, src, name):
-        dst = os.path.join(self.work_root, name)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
 
         if not os.path.exists(dst) or not cmp(src, dst):
