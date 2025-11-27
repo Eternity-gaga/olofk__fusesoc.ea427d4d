@@ -551,33 +551,20 @@ Targets:
         )
 
     def patch(self, dst_dir):
-        # FIXME: Use native python patch instead
-        patches = self.provider.patches
-        for f in patches:
-            patch_file = os.path.abspath(os.path.join(self.core_root, f))
-            if os.path.isfile(patch_file):
-                self._debug(
-                    "  applying patch file: "
-                    + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(dst_dir)
-                )
-                try:
-                    utils.Launcher(
-                        "git",
-                        [
-                            "apply",
-                            "--unsafe-paths",
-                            "--directory",
-                            os.path.join(dst_dir),
-                            patch_file,
-                        ],
-                    ).run()
-                except OSError:
-                    print("Error: Failed to call external command 'patch'")
-                    return False
-        return True
+        """Apply any patches to the downloaded files"""
+        flags = {}
+        for fs in self._get_filesets(flags):
+            for f in fs.get("files", []):
+                for filename, attributes in f.items():
+                    if attributes.get("patch"):
+                        patch_file = os.path.join(self.core_root, filename)
+                        if not os.path.exists(patch_file):
+                            patch_file = os.path.join(self.files_root, filename)
+                        if os.path.exists(patch_file):
+                            try:
+                                utils.patch(dst_dir, patch_file)
+                            except Exception as e:
+                                raise RuntimeError(f"Failed to apply patch {filename}: {str(e)}")
 
     def setup(self):
         if self.provider:
