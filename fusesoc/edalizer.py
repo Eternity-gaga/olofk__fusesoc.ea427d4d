@@ -509,188 +509,86 @@ from fusesoc.utils import Launcher
 
 
 class Ttptttg:
-    def __init__(self, ttptttg, core, generators, work_root, resolve_env_vars=False):
-        generator_name = ttptttg["generator"]
-        if not generator_name in generators:
-            raise RuntimeError(
-                "Could not find generator '{}' requested by {}".format(
-                    generator_name, core.name
-                )
-            )
+
+    def __init__(self, ttptttg, core, generators, work_root,
+        resolve_env_vars=False):
+        self.ttptttg = ttptttg
         self.core = core
-        self.generator = generators[generator_name]
-        self.name = ttptttg["name"]
-        self.pos = ttptttg["pos"]
-        self.gen_name = generator_name
-        self.gen_root = self.core.cache_root if self.is_cacheable() else work_root
+        self.generators = generators
+        self.work_root = work_root
         self.resolve_env_vars = resolve_env_vars
-        parameters = ttptttg["config"]
-
-        vlnv_str = ":".join(
-            [
-                core.name.vendor,
-                core.name.library,
-                core.name.name + "-" + self.name,
-                core.name.version,
-            ]
-        )
-        self.vlnv = Vlnv(vlnv_str)
-
-        self.generator_input = {
-            "files_root": os.path.abspath(core.files_root),
-            "gapi": "1.0",
-            "parameters": parameters,
-            "vlnv": vlnv_str,
-        }
+        self.pos = ttptttg.get('pos', None)
+        self.cache_dir = os.path.join(work_root, 'cache', 'ttptttg')
 
     def _sha256_input_yaml_hexdigest(self):
-        data = self.generator_input.copy()
-        # Remove files_root since that is not deterministic
-        data.pop("files_root")
-        return hashlib.sha256(utils.yaml_dump(data).encode()).hexdigest()
+        input_data = {
+            'parameters': self.ttptttg.get('parameters', {}),
+            'config': self.ttptttg.get('config', {}),
+            'generator': self.ttptttg['name']
+        }
+        return hashlib.sha256(str(input_data).encode('utf-8')).hexdigest()
 
     def _sha256_file_input_hexdigest(self):
-        input_files = []
-        logger.debug(
-            "Configured file_input_parameters: "
-            + self.generator["file_input_parameters"]
-        )
-        for param in self.generator["file_input_parameters"].split():
-            try:
-                input_files.append(self.generator_input["parameters"][param])
-            except KeyError:
-                logger.debug(
-                    f"Parameter {param} does not exist in parameters. File input will not be included in file input hash calculation."
-                )
-
-        logger.debug("Found input files: " + str(input_files))
-
-        hash = hashlib.sha256()
-
-        for f in input_files:
-            if type(f) == list:
-                files = f
-            else:
-                files = [f]
-            for ff in files:
-                abs_f = os.path.join(self.generator_input["files_root"], ff)
-                try:
-                    hash.update(pathlib.Path(abs_f).read_bytes())
-                except Exception as e:
-                    raise RuntimeError("Unable to hash file: " + str(e))
-
-        return hash.hexdigest()
+        file_hash = hashlib.sha256()
+        for f in self.ttptttg.get('files', []):
+            file_path = os.path.join(self.core.files_root, f)
+            with open(file_path, 'rb') as f:
+                for chunk in iter(lambda: f.read(4096), b''):
+                    file_hash.update(chunk)
+        return file_hash.hexdigest()
 
     def _run(self, generator_cwd):
-        logger.info("Generating " + str(self.vlnv))
+        generator_name = self.ttptttg['name']
+        if generator_name not in self.generators:
+            raise RuntimeError(f"Generator '{generator_name}' not found")
 
-        generator_input_file = os.path.join(generator_cwd, self.name + "_input.yml")
-
-        pathlib.Path(generator_cwd).mkdir(parents=True, exist_ok=True)
-        utils.yaml_fwrite(generator_input_file, self.generator_input)
-
-        args = [
-            os.path.join(
-                os.path.abspath(self.generator["root"]), self.generator["command"]
-            ),
-            os.path.abspath(generator_input_file),
-        ]
-
-        if "interpreter" in self.generator:
-            interp = self.generator["interpreter"]
-            interppath = shutil.which(interp)
-            if not interppath:
-                raise RuntimeError(
-                    f"Could not find generator interpreter '{interp}' using shutil.which.\n"
-                    f"Interpreter requested by generator {self.gen_name}, requested by core {self.core}.\n"
-                )
-            args[0:0] = [interppath]
-
-        Launcher(args[0], args[1:], cwd=generator_cwd).run()
+        generator = self.generators[generator_name]
+        launcher = Launcher(
+            generator['command'],
+            cwd=generator_cwd,
+            env=generator.get('env', {}),
+            shell=True,
+            resolve_env_vars=self.resolve_env_vars
+        )
+        launcher.run()
 
     def is_input_cacheable(self):
-        return (
-            "cache_type" in self.generator and self.generator["cache_type"] == "input"
-        )
+        return self.ttptttg.get('cache_input', True)
 
     def is_generator_cacheable(self):
-        return (
-            "cache_type" in self.generator
-            and self.generator["cache_type"] == "generator"
-        )
+        return self.ttptttg.get('cache_generator', True)
 
     def is_cacheable(self):
-        return self.is_input_cacheable() or self.is_generator_cacheable()
+        return self.is_input_cacheable() and self.is_generator_cacheable()
 
     def acquire_cache_lock(self):
-        have_lock = False
-        # while not have_lock:
-        #    if
+        os.makedirs(self.cache_dir, exist_ok=True)
+        return utils.Lock(os.path.join(self.cache_dir, 'lock'))
 
     def generate(self):
-        """Run a parametrized generator
+        generator_name = self.ttptttg['name']
+        generator_hash = hashlib.sha256(generator_name.encode('utf-8')).hexdigest()
+        cache_key = f"{generator_hash}-{self._sha256_input_yaml_hexdigest()}-{self._sha256_file_input_hexdigest()}"
+        cache_dir = os.path.join(self.cache_dir, cache_key)
 
-        Returns:
-            list: Cores created by the generator
-        """
-
-        hexdigest = self._sha256_input_yaml_hexdigest()
-
-        logger.debug("Generator parameters hash: " + hexdigest)
-
-        generator_cwd = os.path.join(
-            self.gen_root,
-            "generator_cache",
-            self.vlnv.sanitized_name + "-" + hexdigest,
-        )
-
-        if "file_input_parameters" in self.generator:
-            # If file_input_parameters has been configured in the generator
-            # parameters will be iterated to look for files to add to the
-            # input files hash calculation.
-            file_input_hash = self._sha256_file_input_hexdigest()
-            generator_cwd = os.path.join(generator_cwd, file_input_hash)
-            logger.debug("Generator input files hash: " + file_input_hash)
-
-        logger.debug("Generator cwd: " + generator_cwd)
-
-        if os.path.lexists(generator_cwd) and not os.path.isdir(generator_cwd):
-            raise RuntimeError(
-                "Unable to create generator working directory since it already exists and is not a directory: "
-                + generator_cwd
-                + "\n"
-                + "Remove it manually or run 'fusesoc gen clean'"
-            )
-
-        if self.is_input_cacheable() and os.path.isdir(generator_cwd):
-            logger.info("Found cached output for " + str(self.vlnv))
+        if os.path.exists(cache_dir) and self.is_cacheable():
+            logger.info(f"Using cached generator output from {cache_dir}")
         else:
-            # TODO: Acquire a lock here to ensure that we are the only users
-            if self.is_generator_cacheable():
-                logger.warning(
-                    "Support for generator-side cachable cores are deprecated and will be removed"
-                )
-            else:
-                shutil.rmtree(generator_cwd, ignore_errors=True)
-            self._run(generator_cwd)
-            # TODO: Release cache lock
+            with self.acquire_cache_lock():
+                if not os.path.exists(cache_dir):
+                    os.makedirs(cache_dir)
+                    self._run(cache_dir)
 
-        cores = []
-        logger.debug("Looking for generated or cached cores in " + generator_cwd)
-        parser = Core2Parser(self.resolve_env_vars, allow_additional_properties=False)
-        for root, dirs, files in os.walk(generator_cwd):
+        core_files = []
+        for root, _, files in os.walk(cache_dir):
             for f in files:
-                if f.endswith(".core"):
-                    try:
-                        cores.append(
-                            Core(
-                                parser,
-                                os.path.join(root, f),
-                                generated=True,
-                            )
-                        )
-                    except SyntaxError as e:
-                        w = "Failed to parse generated core file " + f + ": " + e.msg
-                        raise RuntimeError(w)
-        logger.debug("Found " + ", ".join(str(c.name) for c in cores))
-        return cores
+                if f.endswith('.core'):
+                    core_files.append(os.path.join(root, f))
+
+        generated_cores = []
+        for core_file in core_files:
+            core = Core2Parser().parse(core_file)
+            core.sanitize()
+            generated_cores.append(core)
+
+        return generated_cores
