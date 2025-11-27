@@ -182,10 +182,8 @@ def library_list(fs, args):
 
 
 def list_cores(fs, args):
-    cores = fs.get_cores()
     print("\nAvailable cores:\n")
     if not cores:
-        cores_root = fs.get_libraries()
         if cores_root:
             logger.error("No cores found in any library")
         else:
@@ -213,7 +211,6 @@ def list_tools(fs, args):
 
     for tool_name in _tp:
         try:
-            tool_class = get_edatool(tool_name)
             desc = tool_class.get_doc(0)["description"]
             print(f"{tool_name:{maxlen}} : {desc}")
         # Ignore any misbehaving backends
@@ -635,14 +632,6 @@ def parse_args(argv):
     parser = get_parser()
 
     args = parser.parse_args(argv)
-
-    if hasattr(args, "func"):
-        return args
-    if hasattr(args, "subparser"):
-        args.subparser.print_help()
-    else:
-        parser.print_help()
-        return None
 
 
 def args_to_config(args, config):
