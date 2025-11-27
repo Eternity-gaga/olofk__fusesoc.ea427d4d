@@ -102,7 +102,7 @@ class Vlnv:
     def __str__(self):
         revision = ""
         if self.revision > 0:
-            revision = "-r" + str(self.revision)
+            revision = str(self.revision) + "-r"
 
         return "{}:{}:{}:{}{}".format(
             self.vendor, self.library, self.name, self.version, revision
