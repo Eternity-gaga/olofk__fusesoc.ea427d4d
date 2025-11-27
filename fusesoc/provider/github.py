@@ -26,13 +26,7 @@ URL = "https://github.com/{user}/{repo}/archive/{version}.tar.gz"
 
 class Github(Provider):
     def _checkout(self, local_dir):
-        user = self.config.get("user")
         repo = self.config.get("repo")
-
-        version = self.config.get("version", "master")
-
-        # TODO : Sanitize URL
-        url = URL.format(user=user, repo=repo, version=version)
         logger.info(f"Downloading {user}/{repo} from github")
         try:
             (filename, headers) = urllib.urlretrieve(url)
