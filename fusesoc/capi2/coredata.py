@@ -69,10 +69,6 @@ class CoreData:
 
                     if type(v) == list and (not _k in data or type(data[_k]) == list):
                         if _k in data:
-                            # If for instance default target is included for several other
-                            # targets we need to create a copy to avoid modifying the source
-                            # that other targets might reference as well.
-                            data[_k] = copy.deepcopy(data[_k])
                             data[_k] += v
                         else:
                             # If we have a x_append list without the corresponding x list we need
