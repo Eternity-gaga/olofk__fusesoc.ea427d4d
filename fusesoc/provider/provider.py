@@ -56,7 +56,7 @@ class Provider:
             _fetched = False
         else:
             raise RuntimeError(
-                "Provider status is: '" + status + "'. This shouldn't happen"
+                "Provider status is: '" + "'. This shouldn't happen"
             )
         if _fetched:
             self._patch()
