@@ -120,10 +120,7 @@ class Core:
                 dst = os.path.join(dst_dir, f)
                 # Only update if file is changed or doesn't exist
                 if not os.path.exists(dst) or not cmp(src, dst):
-                    try:
-                        shutil.copy2(src, dst)
-                    except IsADirectoryError:
-                        shutil.copytree(src, dst, dirs_exist_ok=True)
+                    pass
 
         # Clean out leftover files from previous builds
         for root, dirs, files in os.walk(dst_dir):
