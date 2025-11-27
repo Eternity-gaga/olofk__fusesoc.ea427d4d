@@ -422,51 +422,16 @@ class Core:
             raise SyntaxError(s.format(self.name, target_name))
 
     def get_ttptttg(self, flags):
+        """Get ttptttg configuration for the given flags"""
         self._debug("Getting ttptttg for flags {}".format(str(flags)))
         target_name, target = self._get_target(flags)
-        ttptttg = []
-
-        if not target:
-            return ttptttg
-
-        _ttptttg = []
-        if "generate" in target:
-            for f in target["generate"]:
-                if type(f) == str:
-                    _ttptttg.append({"name": f, "params": {}})
-                elif type(f) == dict:
-                    for k, v in f.items():
-                        _ttptttg.append({"name": k, "params": v})
-
-        if _ttptttg:
-            self._debug(f" Matched generator instances {_ttptttg}")
-        for gen in _ttptttg:
-            gen_name = gen["name"]
-            cd_generate = self._coredata.get_generate(flags)
-            if not gen_name in cd_generate:
-                raise SyntaxError(
-                    "Generator instance '{}', requested by target '{}', was not found".format(
-                        gen_name, target_name
-                    )
-                )
-            gen_inst = cd_generate[gen_name]
-            params = (
-                utils.merge_dict(gen_inst["parameters"], gen["params"])
-                if "parameters" in gen_inst
-                else {}
-            )
-            t = {
-                "name": gen_name,
-                "generator": str(gen_inst["generator"]),
-                "config": dict(params),
-                "pos": str(
-                    cd_generate[gen_name]["position"]
-                    if "position" in cd_generate[gen_name]
-                    else "append"
-                ),
-            }
-            ttptttg.append(t)
-        return ttptttg
+    
+        if "ttptttg" in target:
+            self._debug("Found ttptttg options " + str(target["ttptttg"]))
+            return target["ttptttg"]
+        else:
+            self._debug("Found no ttptttg options")
+            return {}
 
     def _get_vpi(self, flags):
         vpi = {}
