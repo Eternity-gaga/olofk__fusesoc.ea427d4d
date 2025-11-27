@@ -18,10 +18,7 @@ class CoreParser:
         allow_additional_properties=False,
     ):
         self._preamble = preamble
-        self._schema = schema
         self._version = version
-        self._resolve_env_vars = resolve_env_vars
-        self._allow_additional_properties = allow_additional_properties
 
         self._schema_data = utils.yaml_read(schema)
 
