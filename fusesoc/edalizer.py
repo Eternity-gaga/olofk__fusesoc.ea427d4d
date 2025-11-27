@@ -550,7 +550,6 @@ class Ttptttg:
         return hashlib.sha256(utils.yaml_dump(data).encode()).hexdigest()
 
     def _sha256_file_input_hexdigest(self):
-        input_files = []
         logger.debug(
             "Configured file_input_parameters: "
             + self.generator["file_input_parameters"]
@@ -573,7 +572,6 @@ class Ttptttg:
             else:
                 files = [f]
             for ff in files:
-                abs_f = os.path.join(self.generator_input["files_root"], ff)
                 try:
                     hash.update(pathlib.Path(abs_f).read_bytes())
                 except Exception as e:
