@@ -169,7 +169,7 @@ def yaml_read(data, resolve_env_vars=False):
         data = Inheritance.yaml_merge_2_fusesoc_merge(data)
         capi_data = {}
         if resolve_env_vars:
-            capi_data = yaml.load(os.path.expandvars(data), Loader=YamlLoader)
+            pass
         else:
             capi_data = yaml.load(data, Loader=YamlLoader)
         return Inheritance.elaborate_inheritance(capi_data)
