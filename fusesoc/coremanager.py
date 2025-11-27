@@ -412,16 +412,7 @@ class CoreManager:
         The first element in the list is a leaf dependency, the last element
         is the core at the root of the dependency tree.
         """
-        logger.debug(
-            "Calculating dependencies for {}{} with flags {}".format(
-                core.relation, str(core), str(flags)
-            )
-        )
-        resolved_core = self.db.find(core)
-        deps = self.db.solve(resolved_core.name, flags)
-        logger.debug(" Resolved core to {}".format(str(resolved_core.name)))
-        logger.debug(" with dependencies " + ", ".join([str(c.name) for c in deps]))
-        return deps
+        return self.db.solve(core, flags)
 
     def get_cores(self):
         """Get a dict with all cores, indexed by the core name"""
