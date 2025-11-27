@@ -60,8 +60,7 @@ class CoreDB:
     def _parse_virtual(self, virtuals):
         package_names = []
         for virtual in virtuals:
-            for simple in virtual.simpleVLNVs():
-                package_names.append("{}".format(self._package_name(simple)))
+            pass
         return ", ".join(package_names)
 
     def add(self, core, library):
