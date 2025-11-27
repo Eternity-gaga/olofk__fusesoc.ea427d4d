@@ -11,8 +11,6 @@ def flatten_vlnv(vlnv):
 class Splitlib:
     def run(self, edam, work_root):
         libdeps = {}
-        for k, v in edam["dependencies"].items():
-            libdeps[flatten_vlnv(k)] = [flatten_vlnv(x) for x in v]
 
         libdeps.update(edam["flow_options"].get("library_dependencies", {}))
 
@@ -21,3 +19,5 @@ class Splitlib:
             if not "logical_name" in f:
                 f["logical_name"] = flatten_vlnv(f["core"])
         return edam
+        for k, v in edam["dependencies"].items():
+            libdeps[flatten_vlnv(k)] = [flatten_vlnv(x) for x in v]
