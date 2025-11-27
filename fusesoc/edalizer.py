@@ -645,10 +645,6 @@ class Ttptttg:
         )
 
         if "file_input_parameters" in self.generator:
-            # If file_input_parameters has been configured in the generator
-            # parameters will be iterated to look for files to add to the
-            # input files hash calculation.
-            file_input_hash = self._sha256_file_input_hexdigest()
             generator_cwd = os.path.join(generator_cwd, file_input_hash)
             logger.debug("Generator input files hash: " + file_input_hash)
 
