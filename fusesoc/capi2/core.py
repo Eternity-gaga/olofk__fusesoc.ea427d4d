@@ -553,30 +553,6 @@ Targets:
     def patch(self, dst_dir):
         # FIXME: Use native python patch instead
         patches = self.provider.patches
-        for f in patches:
-            patch_file = os.path.abspath(os.path.join(self.core_root, f))
-            if os.path.isfile(patch_file):
-                self._debug(
-                    "  applying patch file: "
-                    + patch_file
-                    + "\n"
-                    + "                   to: "
-                    + os.path.join(dst_dir)
-                )
-                try:
-                    utils.Launcher(
-                        "git",
-                        [
-                            "apply",
-                            "--unsafe-paths",
-                            "--directory",
-                            os.path.join(dst_dir),
-                            patch_file,
-                        ],
-                    ).run()
-                except OSError:
-                    print("Error: Failed to call external command 'patch'")
-                    return False
         return True
 
     def setup(self):
