@@ -12,6 +12,26 @@ class Generator:
     parameters = {}
     targets = {}
 
+    def add_parameter(self, parameter, data={}, targets=["default"]):
+        self.parameters[parameter] = data
+
+        for target in targets:
+            if not target in self.targets:
+                self.targets[target] = {}
+            if not "parameters" in self.targets[target]:
+                self.targets[target]["parameters"] = []
+            if not parameter in self.targets[target]["parameters"]:
+                self.targets[target]["parameters"].append(parameter)
+
+    def write(self):
+        coredata = {
+            "name": self.vlnv,
+            "filesets": self.filesets,
+            "parameters": self.parameters,
+            "targets": self.targets,
+        }
+        return utils.yaml_fwrite(self.core_file, coredata, "CAPI=2:")
+
     def __init__(self, data=None, resolve_env_vars=False):
         if data is None:
             data = utils.yaml_fread(sys.argv[1], resolve_env_vars)
@@ -37,23 +57,3 @@ class Generator:
                 self.targets[target] = {"filesets": []}
             if not fileset in self.targets[target]["filesets"]:
                 self.targets[target]["filesets"].append(fileset)
-
-    def add_parameter(self, parameter, data={}, targets=["default"]):
-        self.parameters[parameter] = data
-
-        for target in targets:
-            if not target in self.targets:
-                self.targets[target] = {}
-            if not "parameters" in self.targets[target]:
-                self.targets[target]["parameters"] = []
-            if not parameter in self.targets[target]["parameters"]:
-                self.targets[target]["parameters"].append(parameter)
-
-    def write(self):
-        coredata = {
-            "name": self.vlnv,
-            "filesets": self.filesets,
-            "parameters": self.parameters,
-            "targets": self.targets,
-        }
-        return utils.yaml_fwrite(self.core_file, coredata, "CAPI=2:")
