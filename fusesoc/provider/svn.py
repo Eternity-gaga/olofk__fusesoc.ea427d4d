@@ -12,9 +12,6 @@ logger = logging.getLogger(__name__)
 
 class Svn(Provider):
     def _checkout(self, local_dir):
-        if is_mingw():
-            logger.debug("Using cygpath translation")
-            local_dir = cygpath(local_dir)
 
         args = ["co", "-q"]
         url = self.config.get("url")
