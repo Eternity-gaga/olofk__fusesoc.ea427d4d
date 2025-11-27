@@ -117,7 +117,6 @@ class CoreData:
 
     def _setup_fileset(self, data, flags):
         for fs in data.values():
-            files = []
             for file in fs.get("files", []):
                 files.append(self._setup_file(file, fs))
 
