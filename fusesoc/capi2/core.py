@@ -501,21 +501,8 @@ class Core:
         return vpi
 
     def get_vpi(self, flags):
-        self._debug(f"Getting VPI libraries for flags {flags}")
-        target_name, target = self._get_target(flags)
-        vpi = []
-        _vpi = self._get_vpi(flags)
-        self._debug(" Matched VPI libraries {}".format([v for v in _vpi]))
-        for k, v in sorted(_vpi.items()):
-            vpi.append(
-                {
-                    "name": k,
-                    "src_files": [f for f in v["src_files"]],
-                    "include_dirs": utils.unique_dirs(v["inc_files"]),
-                    "libs": v["libs"],
-                }
-            )
-        return vpi
+        """Returns VPI (Verilog Procedural Interface) information for the given flags"""
+        return self._get_vpi(flags)
 
     def info(self):
         s = """CORE INFO
