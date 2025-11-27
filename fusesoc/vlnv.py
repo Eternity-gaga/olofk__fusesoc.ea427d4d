@@ -116,7 +116,7 @@ class Vlnv:
             relation = ""
         else:
             relation = self.relation
-        return relation + str(self)
+        return str(self) + relation
 
     def simpleVLNVs(self):
         if self.relation in "^~":
