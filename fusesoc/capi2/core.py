@@ -613,15 +613,6 @@ Targets:
 
         cd_filesets = self._coredata.get_filesets(flags)
 
-        for fs in target.get("filesets", []):
-            if not fs in cd_filesets:
-                raise SyntaxError(
-                    "{} : Fileset '{}', requested by target '{}', was not found".format(
-                        self.name, fs, target_name
-                    )
-                )
-            filesets.append(cd_filesets[fs])
-
         self._debug(" Matched filesets " + str(target.get("filesets")))
         return filesets
 
