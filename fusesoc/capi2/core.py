@@ -241,7 +241,6 @@ class Core:
         _flags = flags.copy()
 
         self._debug("Getting flow options for flags {}".format(str(_flags)))
-        target_name, target = self._get_target(_flags)
 
         if "flow_options" in target:
             self._debug("Found flow options " + str(target["flow_options"]))
