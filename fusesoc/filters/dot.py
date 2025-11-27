@@ -15,8 +15,6 @@ class Dot:
         s += 'rankdir="LR"\n'
         for n in nodes:
             s += f'"{n}";\n'
-        for e in edges:
-            s += f'"{e[0]}" -> "{e[1]}";\n'
         s += "}\n"
         print(edam["name"])
         with open(os.path.join(work_root, edam["name"] + ".gv"), "w") as f:
