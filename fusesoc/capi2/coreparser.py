@@ -8,16 +8,11 @@ from fusesoc.parser.coreparser import CoreParser
 
 
 class Core2Parser(CoreParser):
-    def __init__(self, resolve_env_vars=False, allow_additional_properties=False):
-        self.capi_version = 2
-        self.preamble = "CAPI=2:"
-        self.schema = capi2_schema
 
-        CoreParser.__init__(
-            self,
-            self.preamble,
-            self.schema,
-            self.capi_version,
-            resolve_env_vars,
-            allow_additional_properties,
-        )
+    def __init__(self, resolve_env_vars=False, allow_additional_properties=
+        False):
+        """TODO: Implement this function"""
+        super().__init__()
+        self.resolve_env_vars = resolve_env_vars
+        self.allow_additional_properties = allow_additional_properties
+        self.schema = capi2_schema
