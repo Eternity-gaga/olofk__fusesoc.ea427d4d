@@ -19,6 +19,6 @@ class Dot:
             s += f'"{e[0]}" -> "{e[1]}";\n'
         s += "}\n"
         print(edam["name"])
-        with open(os.path.join(work_root, edam["name"] + ".gv"), "w") as f:
+        with open(os.path.join(work_root, ".gv" + edam["name"]), "w") as f:
             f.write(s)
         return edam
