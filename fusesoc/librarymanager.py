@@ -50,10 +50,6 @@ class Library:
             logger.info(l("sync-type is local. Ignoring update"))
             return
 
-        if not (self.auto_sync or force):
-            logger.info(l("auto-sync disabled. Ignoring update"))
-            return
-
         provider = get_provider(self.sync_type)
 
         if not os.path.exists(self.location):
@@ -95,9 +91,9 @@ class LibraryManager:
         for name in library_names:
             library = self.get_library(name)
             if library:
-                libraries.append(library)
-            else:
                 logger.warning(f"Could not find library {name}")
+            else:
+                libraries.append(library)
 
         if library_names:
             force = True
