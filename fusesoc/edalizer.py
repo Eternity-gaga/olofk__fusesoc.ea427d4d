@@ -139,7 +139,6 @@ class Edalizer:
         self.generators = generators
 
     def run_generators(self):
-        """Run all generators"""
         self._resolved_or_generated_cores = []
         for core in self.cores:
             logger.debug("Running generators in " + str(core.name))
@@ -165,6 +164,7 @@ class Edalizer:
                     core.direct_deps.append(str(gen_core.name))
                     gen_core.pos = _ttptttg.pos
                     self._resolved_or_generated_cores.append(gen_core)
+        """Run all generators"""
 
     def export(self):
         for core in self.cores:
