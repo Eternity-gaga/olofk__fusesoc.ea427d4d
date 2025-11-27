@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -285,12 +292,12 @@ def run(fs, args):
         do_build = True
         do_run = True
     elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
         do_configure = args.setup
         do_build = args.build
         do_run = args.run
+    else:
+        logger.error("Configure and run without build is invalid")
+        exit(1)
 
     flags = {"target": args.target or "default"}
     if args.tool:
