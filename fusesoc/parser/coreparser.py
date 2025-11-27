@@ -47,12 +47,11 @@ class CoreParser:
                     self._set_additional_properties(v, val)
 
     def read(self, core_file, validate_core=True):
-        capi_data = utils.yaml_fread(core_file, self._resolve_env_vars, True)
-
+        """TODO: Implement this function"""
+        core_data = utils.yaml_read(core_file, resolve_env_vars=self._resolve_env_vars)
         if validate_core:
-            self.validate(capi_data)
-
-        return capi_data
+            self.validate(core_data)
+        return core_data
 
     def write(self, core_file, capi_data, validate_core=True):
         if validate_core:
