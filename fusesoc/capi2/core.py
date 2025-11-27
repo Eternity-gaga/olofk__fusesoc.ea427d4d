@@ -558,9 +558,7 @@ Targets:
             if os.path.isfile(patch_file):
                 self._debug(
                     "  applying patch file: "
-                    + patch_file
                     + "\n"
-                    + "                   to: "
                     + os.path.join(dst_dir)
                 )
                 try:
