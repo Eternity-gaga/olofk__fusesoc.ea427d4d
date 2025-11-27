@@ -568,10 +568,6 @@ class Ttptttg:
         hash = hashlib.sha256()
 
         for f in input_files:
-            if type(f) == list:
-                files = f
-            else:
-                files = [f]
             for ff in files:
                 abs_f = os.path.join(self.generator_input["files_root"], ff)
                 try:
