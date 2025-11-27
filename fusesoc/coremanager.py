@@ -26,7 +26,10 @@ class DependencyError(Exception):
         self.msg = msg
 
     def __str__(self):
-        return repr(self.value)
+        """TODO: Implement this function"""
+        if self.msg:
+            return f"Dependency error for core {self.value}: {self.msg}"
+        return f"Dependency error for core {self.value}"
 
 
 class CoreDB:
