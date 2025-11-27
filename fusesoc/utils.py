@@ -49,8 +49,6 @@ class Launcher:
 
 
 def is_mingw():
-    if sys.platform == "msys":
-        return True
     return sys.platform == "win32" and "GCC" in sys.version
 
 
