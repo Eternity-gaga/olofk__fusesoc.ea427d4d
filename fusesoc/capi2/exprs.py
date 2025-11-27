@@ -150,14 +150,16 @@ def _parse(string):
 class Exprs:
     """A parsed list of exprs"""
 
-    def __init__(self, string):
-        self.ast = _parse(string)
-        self.as_string = None
-
-        # An extra optimisation for the common case where the whole ast boils
-        # down to a single string with no conditions.
-        if len(self.ast) == 1 and isinstance(self.ast[0], str):
-            self.as_string = self.ast[0]
+    @staticmethod
+    def _flags_to_flag_defs(flags):
+        """Convert a flags dictionary to the set of flags that are defined"""
+        ret = []
+        for k, v in flags.items():
+            if v is True:
+                ret.append(k)
+            elif v not in [False, None]:
+                ret.append(k + "_" + v)
+        return set(ret)
 
     @staticmethod
     def _expand(ast, flag_defs):
@@ -183,16 +185,14 @@ class Exprs:
             expanded += Exprs._expand(exprs, flag_defs)
         return expanded
 
-    @staticmethod
-    def _flags_to_flag_defs(flags):
-        """Convert a flags dictionary to the set of flags that are defined"""
-        ret = []
-        for k, v in flags.items():
-            if v is True:
-                ret.append(k)
-            elif v not in [False, None]:
-                ret.append(k + "_" + v)
-        return set(ret)
+    def __init__(self, string):
+        self.ast = _parse(string)
+        self.as_string = None
+
+        # An extra optimisation for the common case where the whole ast boils
+        # down to a single string with no conditions.
+        if len(self.ast) == 1 and isinstance(self.ast[0], str):
+            self.as_string = self.ast[0]
 
     def expand(self, flags):
         """Expand the parsed string in the presence of the given flags"""
