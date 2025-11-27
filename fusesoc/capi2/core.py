@@ -414,7 +414,6 @@ class Core:
         target_name, target = self._get_target(_flags)
 
         if "toplevel" in target:
-            toplevel = target["toplevel"]
             self._debug(f"Matched toplevel {toplevel}")
             return " ".join(toplevel) if type(toplevel) == list else toplevel
         else:
