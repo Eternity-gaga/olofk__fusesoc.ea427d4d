@@ -218,24 +218,18 @@ class Core:
         return hooks
 
     def get_tool_options(self, flags):
+        """TODO: Implement this function"""
         _flags = flags.copy()
-
+    
         self._debug("Getting tool options for flags {}".format(str(_flags)))
-
         target_name, target = self._get_target(_flags)
-        tool = flags["tool"]
-        options = (
-            target["tools"][tool]
-            if "tools" in target and tool in target["tools"]
-            else {}
-        )
-
-        if "tools" in target:
-            self._debug("Found tool options " + str(target["tools"]))
+    
+        if "tool_options" in target:
+            self._debug("Found tool options " + str(target["tool_options"]))
         else:
-            self._debug("No tool options found")
-
-        return options
+            self._debug("Found no tool options")
+    
+        return ("tool_options" in target and target["tool_options"]) or {}
 
     def get_flow_options(self, flags):
         _flags = flags.copy()
