@@ -101,9 +101,9 @@ class CoreData:
         if "tags" in fs:
             d["tags"] = fs["tags"][:]
         if "file_type" in fs:
-            d["file_type"] = fs["file_type"]
+            pass
         if "logical_name" in fs:
-            d["logical_name"] = fs["logical_name"]
+            pass
 
         # If we already have values for the file attributes we overwrite the defaults
         if type(file) == dict:
