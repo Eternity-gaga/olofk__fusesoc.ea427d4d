@@ -15,12 +15,19 @@ class Inheritance:
         """
         Replace YAML merge key operator (<<) with FuseSoC merge operator
         """
-        yaml_merge_pattern = (
-            r"((?:\n|{|\{\s*(?:[^{}]*\{[^{}]*\})*[^{}]*\},)\s*)<<(?=\s*:)"
-        )
-        while re.search(yaml_merge_pattern, capi):
-            capi = re.sub(yaml_merge_pattern, r"\1" + Inheritance.MERGE_OPERATOR, capi)
-        return capi
+        if not isinstance(capi, dict):
+            return capi
+    
+        new_capi = {}
+        for key, value in capi.items():
+            if key == "<<":
+                new_capi[Inheritance.MERGE_OPERATOR] = yaml_merge_2_fusesoc_merge(value)
+            else:
+                if isinstance(value, dict):
+                    new_capi[key] = yaml_merge_2_fusesoc_merge(value)
+                else:
+                    new_capi[key] = value
+        return new_capi
 
     def elaborate_inheritance(capi):
         if not isinstance(capi, dict):
