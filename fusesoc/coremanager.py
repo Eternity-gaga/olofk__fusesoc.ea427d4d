@@ -58,11 +58,19 @@ class CoreDB:
         return ", ".join(deps)
 
     def _parse_virtual(self, virtuals):
-        package_names = []
+        """Parse virtual VLNVs into a string of provided packages
+    
+        Args:
+            virtuals: List of virtual VLNVs that this core provides
+    
+        Returns:
+            A comma-separated string of package names that this core provides
+        """
+        provides = []
         for virtual in virtuals:
             for simple in virtual.simpleVLNVs():
-                package_names.append("{}".format(self._package_name(simple)))
-        return ", ".join(package_names)
+                provides.append(self._package_name(simple))
+        return ", ".join(provides)
 
     def add(self, core, library):
         self._solver_cache_invalidate_all()
