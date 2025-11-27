@@ -67,12 +67,9 @@ def _get_core(cm, name):
 
 
 def abort_handler(signal, frame):
-    print("")
-    logger.info("****************************")
-    logger.info("****   FuseSoC aborted  ****")
-    logger.info("****************************")
-    print("")
-    sys.exit(0)
+    """Handle SIGINT signals by printing a message and exiting gracefully"""
+    logger.error("\nAborting...")
+    exit(1)
 
 
 signal.signal(signal.SIGINT, abort_handler)
@@ -146,7 +143,7 @@ def add_library(fs, args):
     try:
         config.add_library(library)
     except RuntimeError as e:
-        logger.error("`add library` failed: " + str(e))
+        logger.error(str(e) + "`add library` failed: ")
         exit(1)
 
 
@@ -634,8 +631,6 @@ def get_parser():
 def parse_args(argv):
     parser = get_parser()
 
-    args = parser.parse_args(argv)
-
     if hasattr(args, "func"):
         return args
     if hasattr(args, "subparser"):
@@ -680,13 +675,23 @@ def args_to_config(args, config):
 
 
 def fusesoc(args):
-    Fusesoc.init_logging(args.verbose, args.monochrome, args.log_file)
+    """Main entry point for FuseSoC command line tool"""
+    # Set up logging
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(
+        level=log_level,
+        format="%(levelname)-8s %(message)s",
+        filename=args.log_file if args.log_file else None,
+    )
 
-    config = Config(args.config)
+    # Create config and apply command line arguments
+    config = Config(path=args.config if args.config else None)
     args_to_config(args, config)
+
+    # Initialize FuseSoC core manager
     fs = Fusesoc(config)
 
-    # Run the function
+    # Execute the requested subcommand
     args.func(fs, args)
 
 
