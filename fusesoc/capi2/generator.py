@@ -13,15 +13,15 @@ class Generator:
     targets = {}
 
     def __init__(self, data=None, resolve_env_vars=False):
-        if data is None:
-            data = utils.yaml_fread(sys.argv[1], resolve_env_vars)
-
-        self.config = data.get("parameters")
-        self.files_root = data.get("files_root")
-        self.vlnv = data.get("vlnv")
-
-        # Edalize decide core_file dir. generator creates file
-        self.core_file = self.vlnv.split(":")[2] + ".core"
+        """TODO: Implement this function"""
+        self.filesets = {}
+        self.parameters = {}
+        self.targets = {}
+        if data is not None:
+            # Basic initialization from data if provided
+            self.filesets = data.get('filesets', {})
+            self.parameters = data.get('parameters', {})
+            self.targets = data.get('targets', {})
 
     def add_files(
         self, files, fileset="rtl", targets=["default"], file_type="", logical_name=""
