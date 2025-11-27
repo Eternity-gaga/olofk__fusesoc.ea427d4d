@@ -479,13 +479,6 @@ class Edalizer:
         return flow_options
 
     def parse_args(self, backend_class, backendargs):
-        # First we need to see which flow options are set,
-        # in order to know which tool options that are relevant
-        # for this configuration of the flow
-        if hasattr(backend_class, "get_flow_options"):
-            self.activated_flow_options = self._parse_flow_options(
-                backend_class, backendargs, self.edam
-            )
 
         parser = self._build_parser(backend_class, self.edam)
         parsed_args = parser.parse_args(backendargs)
