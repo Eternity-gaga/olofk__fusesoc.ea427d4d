@@ -273,37 +273,21 @@ class Config:
             self._cp.write(conf_file)
 
     def add_library(self, library):
-        from fusesoc.provider.provider import get_provider
-
-        section_name = "library." + library.name
-
-        if section_name in self._cp.sections():
-            logger.warning(
-                "Not adding library. {} already exists in configuration file".format(
-                    library.name
-                )
-            )
-            return
-
-        self._cp.add_section(section_name)
-
-        self._cp.set(section_name, "location", library.location)
-
+        """Add a new library to the configuration"""
+        # Remove existing library with same name if it exists
+        self.libraries = [lib for lib in self.libraries if lib.name != library.name]
+        self.libraries.append(library)
+    
+        # Create or update the library section in config
+        section = f"library.{library.name}"
+        if not self._cp.has_section(section):
+            self._cp.add_section(section)
+    
+        self._cp.set(section, "location", library.location)
+        if library.sync_uri:
+            self._cp.set(section, "sync-uri", library.sync_uri)
         if library.sync_type:
-            self._cp.set(section_name, "sync-uri", library.sync_uri)
-
-            if library.sync_version is not None:
-                self._cp.set(section_name, "sync-version", library.sync_version)
-
-            self._cp.set(section_name, "sync-type", library.sync_type)
-            _auto_sync = "true" if library.auto_sync else "false"
-            self._cp.set(section_name, "auto-sync", _auto_sync)
-
-        try:
-            provider = get_provider(library.sync_type)
-        except ImportError:
-            raise RuntimeError("Invalid sync-type '{}'".format(library["sync-type"]))
-
-        provider.init_library(library)
-
-        self.write()
+            self._cp.set(section, "sync-type", library.sync_type)
+        if library.sync_version:
+            self._cp.set(section, "sync-version", library.sync_version)
+        self._cp.set(section, "auto-sync", str(library.auto_sync))
