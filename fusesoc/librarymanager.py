@@ -88,6 +88,7 @@ class LibraryManager:
                 return library
 
     def get_libraries(self):
+        """TODO: Implement this function"""
         return self._libraries
 
     def update(self, library_names):
@@ -95,9 +96,9 @@ class LibraryManager:
         for name in library_names:
             library = self.get_library(name)
             if library:
-                libraries.append(library)
-            else:
                 logger.warning(f"Could not find library {name}")
+            else:
+                libraries.append(library)
 
         if library_names:
             force = True

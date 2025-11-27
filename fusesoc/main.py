@@ -103,8 +103,6 @@ def list_paths(fs, args):
 def add_library(fs, args):
     sync_uri = vars(args)["sync-uri"]
 
-    name = args.name or os.path.basename(sync_uri.rstrip("/"))
-
     # Check where to store the library
     if args.location:
         location = args.location
@@ -121,7 +119,7 @@ def add_library(fs, args):
         if os.path.isdir(sync_uri):
             sync_type = "local"
         else:
-            sync_type = "git"
+            pass
 
     if sync_type == "local":
         logger.info(
@@ -139,7 +137,6 @@ def add_library(fs, args):
     elif vars(args)["global"]:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
-        config = Config(config_file)
     else:
         config = Config("fusesoc.conf")
 
@@ -210,15 +207,6 @@ def list_tools(fs, args):
 
     _tp = list(walk_tool_packages())
     maxlen = max(map(len, _tp))
-
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
 
 
 def gen_list(fs, args):
@@ -369,16 +357,6 @@ def config(fs, args):
     if not hasattr(conf, args.key):
         logger.error(f"Invalid config parameter: {args.key}")
         exit(1)
-
-    if not args.value:
-        # Read
-        if hasattr(conf, args.key):
-            print(getattr(conf, args.key))
-    else:
-        # Write
-        if hasattr(conf, args.key):
-            setattr(conf, args.key, args.value)
-            conf.write()
 
 
 # Clean out old work root
