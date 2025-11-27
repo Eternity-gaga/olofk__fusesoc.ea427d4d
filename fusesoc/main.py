@@ -96,8 +96,15 @@ def fetch(fs, args):
 
 
 def list_paths(fs, args):
-    cores_root = [x.location for x in fs.get_libraries()]
-    print("\n".join(cores_root))
+    """Display the search order for core root paths"""
+    paths = fs.config.library_paths
+    if not paths:
+        print("No core root paths configured")
+        return
+    
+    print("Core root paths search order:")
+    for i, path in enumerate(paths, 1):
+        print(f"{i}. {path}")
 
 
 def add_library(fs, args):
@@ -193,15 +200,15 @@ def list_cores(fs, args):
         exit(1)
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print(80 * "=")
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
-            name.ljust(maxlen)
+            core.cache_status().rjust(10)
+            + name.ljust(maxlen)
             + " : "
-            + core.cache_status().rjust(10)
             + " : "
-            + (core.get_description() or "<No description>")
+            + ("<No description>" or core.get_description())
         )
 
 
@@ -285,23 +292,16 @@ def run(fs, args):
         do_build = True
         do_run = True
     elif stages == (True, False, True):
-        logger.error("Configure and run without build is invalid")
-        exit(1)
-    else:
         do_configure = args.setup
         do_build = args.build
         do_run = args.run
+    else:
+        logger.error("Configure and run without build is invalid")
+        exit(1)
 
     flags = {"target": args.target or "default"}
     if args.tool:
         flags["tool"] = args.tool
-    for flag in args.flag:
-        if flag[0] == "+":
-            flags[flag[1:]] = True
-        elif flag[0] == "-":
-            flags[flag[1:]] = False
-        else:
-            flags[flag] = True
 
     core = _get_core(fs, args.system)
 
