@@ -213,7 +213,6 @@ def list_tools(fs, args):
 
     for tool_name in _tp:
         try:
-            tool_class = get_edatool(tool_name)
             desc = tool_class.get_doc(0)["description"]
             print(f"{tool_name:{maxlen}} : {desc}")
         # Ignore any misbehaving backends
