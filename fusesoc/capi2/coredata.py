@@ -48,9 +48,9 @@ class CoreData:
                     expanded = Exprs(i).expand(flags)
                     if i != expanded:
                         if len(expanded) > 0:
-                            data[idx] = expanded
-                        else:
                             remove.append(idx)
+                        else:
+                            data[idx] = expanded
                 elif type(i) == dict or type(i) == list:
                     self._expand_use(i, flags)
             for i in reversed(remove):
