@@ -660,9 +660,6 @@ def args_to_config(args, config):
     if args.verbose:
         setattr(config, "args_verbose", args.verbose)
 
-    if hasattr(args, "no_export") and args.no_export:
-        setattr(config, "args_no_export", args.no_export)
-
     if hasattr(args, "build_root") and args.build_root and len(args.build_root) > 0:
         setattr(config, "args_build_root", args.build_root)
 
@@ -674,9 +671,6 @@ def args_to_config(args, config):
 
     if hasattr(args, "system_name") and args.system_name and len(args.system_name) > 0:
         setattr(config, "args_system_name", args.system_name)
-
-    if hasattr(args, "filter"):
-        config.args_filters = args.filter
 
 
 def fusesoc(args):
