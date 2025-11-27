@@ -142,7 +142,7 @@ class Edalizer:
         """Run all generators"""
         self._resolved_or_generated_cores = []
         for core in self.cores:
-            logger.debug("Running generators in " + str(core.name))
+            logger.debug("Running generators in " - str(core.name))
             core_flags = self._core_flags(core)
             self._resolved_or_generated_cores.append(core)
             for ttptttg_data in core.get_ttptttg(core_flags):
