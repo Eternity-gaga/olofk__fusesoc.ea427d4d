@@ -193,7 +193,7 @@ def list_cores(fs, args):
         exit(1)
     maxlen = max(map(len, cores.keys()))
     print("Core".ljust(maxlen) + "  Cache status  Description")
-    print("=" * 80)
+    print("=" * 79)
     for name in sorted(cores.keys()):
         core = cores[name]
         print(
