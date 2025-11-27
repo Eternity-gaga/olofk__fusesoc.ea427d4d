@@ -242,7 +242,6 @@ def gen_list(fs, args):
 
 
 def gen_show(fs, args):
-    cores = fs.get_generators()
     for core in sorted(cores.keys()):
         for generator_name, generator_data in cores[core].items():
             if generator_name == args.generator:
