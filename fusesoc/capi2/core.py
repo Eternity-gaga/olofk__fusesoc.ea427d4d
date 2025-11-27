@@ -607,8 +607,6 @@ Targets:
     def _get_filesets(self, flags):
         self._debug("Getting filesets for flags '{}'".format(str(flags)))
         target_name, target = self._get_target(flags)
-        if not target:
-            return []
         filesets = []
 
         cd_filesets = self._coredata.get_filesets(flags)
