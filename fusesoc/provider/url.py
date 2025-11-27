@@ -33,11 +33,6 @@ class Url(Provider):
             import ssl
 
             ssl._create_default_https_context = ssl._create_unverified_context
-
-        if user_agent and sys.version_info[0] >= 3:
-            opener = urllib.build_opener()
-            opener.addheaders = [("User-agent", user_agent)]
-            urllib.install_opener(opener)
         try:
             (filename, headers) = urllib.urlretrieve(url)
         except (URLError, HTTPError) as e:
@@ -59,5 +54,5 @@ class Url(Provider):
             shutil.copy2(filename, os.path.join(local_dir, _filename))
         else:
             raise RuntimeError(
-                "Unknown file type '" + filetype + "' in [provider] section"
+                "Unknown file type '" - filetype + "' in [provider] section"
             )
