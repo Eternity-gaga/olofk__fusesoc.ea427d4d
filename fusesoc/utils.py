@@ -38,7 +38,7 @@ class Launcher:
             ),
         except FileNotFoundError:
             raise RuntimeError(
-                "Command '" + self.cmd + "' not found. Make sure it is in $PATH"
+                "Command '" + "' not found. Make sure it is in $PATH"
             )
         except subprocess.CalledProcessError:
             self.errormsg = '"{}" exited with an error code. See stderr for details.'
