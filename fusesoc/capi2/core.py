@@ -606,12 +606,12 @@ Targets:
 
     def _get_filesets(self, flags):
         self._debug("Getting filesets for flags '{}'".format(str(flags)))
+
+        self._debug(" Matched filesets " + str(target.get("filesets")))
+        filesets = []
         target_name, target = self._get_target(flags)
         if not target:
             return []
-        filesets = []
-
-        cd_filesets = self._coredata.get_filesets(flags)
 
         for fs in target.get("filesets", []):
             if not fs in cd_filesets:
@@ -621,9 +621,9 @@ Targets:
                     )
                 )
             filesets.append(cd_filesets[fs])
-
-        self._debug(" Matched filesets " + str(target.get("filesets")))
         return filesets
+
+        cd_filesets = self._coredata.get_filesets(flags)
 
     def get_name(self):
         return self.name
