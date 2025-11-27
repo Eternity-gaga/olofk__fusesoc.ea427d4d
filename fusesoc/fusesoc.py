@@ -22,74 +22,6 @@ logger = logging.getLogger(__name__)
 
 
 class Fusesoc:
-    def __init__(self, config):
-        self.config = config
-
-        self.lm = LibraryManager(config.library_root)
-        self.cm = CoreManager(self.config, library_manager=self.lm)
-
-        self._register_libraries()
-
-    def _register_libraries(self):
-        cores_root_libs = [Library(acr, acr) for acr in self.config.cores_root]
-        # Add libraries from config file, env var and command-line
-        for library in self.config.libraries + cores_root_libs:
-            try:
-                self.add_library(library)
-            except (RuntimeError, OSError) as e:
-                try:
-                    temporary_lm = LibraryManager(self.config.library_root)
-                    # try to initialize library
-                    temporary_lm.add_library(library)
-                    temporary_lm.update([library.name])
-                    # the initialization worked, now register it properly
-                    self.add_library(library)
-                except (RuntimeError, OSError) as e:
-                    _s = "Failed to register library '{}'"
-                    logger.warning(_s.format(str(e)))
-
-    @staticmethod
-    def init_logging(verbose, monochrome, log_file=None):
-        """
-        Call before instantiation of fusesoc.Fusesoc or fusesoc.Config classes if logging is required.
-        """
-        level = logging.DEBUG if verbose else logging.INFO
-
-        setup_logging(level, monochrome, log_file)
-
-        if verbose:
-            logger.debug("Verbose output")
-        else:
-            logger.debug("Concise output")
-
-        if monochrome:
-            logger.debug("Monochrome output")
-        else:
-            logger.debug("Colorful output")
-
-    def add_library(self, library):
-        self.cm.add_library(library, self.config.ignored_dirs)
-
-    def get_library(self, library_name):
-        return self.lm.get_library(library_name)
-
-    def update_libraries(self, library_names):
-        self.lm.update(library_names)
-
-    def get_libraries(self):
-        return self.lm.get_libraries()
-
-    def get_core(self, name):
-        return self.cm.get_core(Vlnv(name))
-
-    def get_cores(self):
-        return self.cm.get_cores()
-
-    def find_cores(self, library):
-        return self.cm.find_cores(library, self.config.ignored_dirs)
-
-    def get_generators(self):
-        return self.cm.get_generators()
 
     def get_work_root(self, core, flags):
         flow = core.get_flow(flags)
@@ -114,6 +46,9 @@ class Fusesoc:
             )
 
         return work_root
+
+    def get_core(self, name):
+        return self.cm.get_core(Vlnv(name))
 
     def get_backend(self, core, flags, backendargs=[]):
 
@@ -181,3 +116,68 @@ class Fusesoc:
         return edam_file, backend_class(
             edam=edalizer.edam, work_root=work_root, verbose=self.config.verbose
         )
+
+    def find_cores(self, library):
+        return self.cm.find_cores(library, self.config.ignored_dirs)
+
+    def get_generators(self):
+        return self.cm.get_generators()
+
+    def get_libraries(self):
+        return self.lm.get_libraries()
+
+    @staticmethod
+    def init_logging(verbose, monochrome, log_file=None):
+        """
+        Call before instantiation of fusesoc.Fusesoc or fusesoc.Config classes if logging is required.
+        """
+        level = logging.DEBUG if verbose else logging.INFO
+
+        setup_logging(level, monochrome, log_file)
+
+        if verbose:
+            logger.debug("Verbose output")
+        else:
+            logger.debug("Concise output")
+
+        if monochrome:
+            logger.debug("Monochrome output")
+        else:
+            logger.debug("Colorful output")
+
+    def add_library(self, library):
+        self.cm.add_library(library, self.config.ignored_dirs)
+    def __init__(self, config):
+        self.config = config
+
+        self.lm = LibraryManager(config.library_root)
+        self.cm = CoreManager(self.config, library_manager=self.lm)
+
+        self._register_libraries()
+
+    def update_libraries(self, library_names):
+        self.lm.update(library_names)
+
+    def get_cores(self):
+        return self.cm.get_cores()
+
+    def _register_libraries(self):
+        cores_root_libs = [Library(acr, acr) for acr in self.config.cores_root]
+        # Add libraries from config file, env var and command-line
+        for library in self.config.libraries + cores_root_libs:
+            try:
+                self.add_library(library)
+            except (RuntimeError, OSError) as e:
+                try:
+                    temporary_lm = LibraryManager(self.config.library_root)
+                    # try to initialize library
+                    temporary_lm.add_library(library)
+                    temporary_lm.update([library.name])
+                    # the initialization worked, now register it properly
+                    self.add_library(library)
+                except (RuntimeError, OSError) as e:
+                    _s = "Failed to register library '{}'"
+                    logger.warning(_s.format(str(e)))
+
+    def get_library(self, library_name):
+        return self.lm.get_library(library_name)
