@@ -57,8 +57,6 @@ class Config:
         logger.debug("library_root=" + self.library_root)
 
     def _parse_library(self):
-        # Parse library sections
-        libraries = []
         library_sections = [x for x in self._cp.sections() if x.startswith("library")]
         for section in library_sections:
             name = section.partition(".")[2]
@@ -83,6 +81,8 @@ class Config:
             libraries.append(
                 Library(name, location, sync_type, sync_uri, sync_version, auto_sync)
             )
+        # Parse library sections
+        libraries = []
 
         return libraries
 
