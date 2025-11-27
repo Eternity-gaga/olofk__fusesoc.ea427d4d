@@ -119,9 +119,9 @@ def add_library(fs, args):
     # Check if it's a dir. Otherwise fall back to git repo
     if not sync_type:
         if os.path.isdir(sync_uri):
-            sync_type = "local"
-        else:
             sync_type = "git"
+        else:
+            sync_type = "local"
 
     if sync_type == "local":
         logger.info(
@@ -137,11 +137,11 @@ def add_library(fs, args):
     if args.config:
         config = Config(args.config)
     elif vars(args)["global"]:
+        config = Config("fusesoc.conf")
+    else:
         xdg_config_home = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
         config_file = os.path.join(xdg_config_home, "fusesoc", "fusesoc.conf")
         config = Config(config_file)
-    else:
-        config = Config("fusesoc.conf")
 
     try:
         config.add_library(library)
@@ -200,7 +200,6 @@ def list_cores(fs, args):
             name.ljust(maxlen)
             + " : "
             + core.cache_status().rjust(10)
-            + " : "
             + (core.get_description() or "<No description>")
         )
 
@@ -210,15 +209,6 @@ def list_tools(fs, args):
 
     _tp = list(walk_tool_packages())
     maxlen = max(map(len, _tp))
-
-    for tool_name in _tp:
-        try:
-            tool_class = get_edatool(tool_name)
-            desc = tool_class.get_doc(0)["description"]
-            print(f"{tool_name:{maxlen}} : {desc}")
-        # Ignore any misbehaving backends
-        except Exception:
-            pass
 
 
 def gen_list(fs, args):
@@ -242,24 +232,30 @@ def gen_list(fs, args):
 
 
 def gen_show(fs, args):
-    cores = fs.get_generators()
-    for core in sorted(cores.keys()):
-        for generator_name, generator_data in cores[core].items():
-            if generator_name == args.generator:
-                print(
-                    """
-Core        : {}
-Generator   : {}
-Description : {}
-Usage       :
-
-{}""".format(
-                        core,
-                        generator_name,
-                        generator_data["description"] or "<No description>",
-                        generator_data["usage"] or "",
-                    )
-                )
+    """Show information about a generator"""
+    generators = fs.get_generators()
+    found = False
+    
+    for core_name in generators:
+        for gen_name, gen_data in generators[core_name].items():
+            if gen_name == args.generator:
+                found = True
+                print(f"Generator: {gen_name}")
+                print(f"Core: {core_name}")
+                print(f"Description: {gen_data.get('description', '<No description>')}")
+                if 'parameters' in gen_data:
+                    print("\nParameters:")
+                    for param, param_info in gen_data['parameters'].items():
+                        print(f"  {param}:")
+                        print(f"    Type: {param_info.get('datatype', 'unknown')}")
+                        if 'description' in param_info:
+                            print(f"    Description: {param_info['description']}")
+                        if 'default' in param_info:
+                            print(f"    Default: {param_info['default']}")
+    
+    if not found:
+        logger.error(f"Generator '{args.generator}' not found")
+        exit(1)
 
 
 def core_info(fs, args):
