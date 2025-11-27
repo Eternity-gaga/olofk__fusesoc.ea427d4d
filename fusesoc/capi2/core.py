@@ -250,11 +250,15 @@ class Core:
 
         return ("flow_options" in target and target["flow_options"]) or {}
 
-    def get_depends(self, flags):  # Add use flags?
-        depends = []
-        self._debug("Getting dependencies for flags {}".format(str(flags)))
-        for fs in self._get_filesets(flags):
-            depends += [Vlnv(d) for d in fs["depend"]]
+    def get_depends(self, flags):
+        """Get dependencies for this core with the given flags"""
+        self._debug("Getting dependencies for flags '{}'".format(str(flags)))
+        target_name, target = self._get_target(flags)
+        if not target:
+            return []
+    
+        depends = target.get("depends", [])
+        self._debug(" Matched dependencies " + str(depends))
         return depends
 
     def get_files(self, flags):
