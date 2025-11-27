@@ -387,7 +387,6 @@ class Edalizer:
     def add_parsed_args(self, backend_class, parsed_args):
         if hasattr(backend_class, "get_flow_options"):
             backend_members = []
-            backend_lists = []
             for k, v in backend_class.get_flow_options().items():
                 if v.get("list"):
                     backend_lists.append(k)
@@ -405,9 +404,6 @@ class Edalizer:
             _opts = backend_class.get_doc(0)
             # Parse arguments
             backend_members = [x["name"] for x in _opts.get("members", [])]
-            backend_lists = [x["name"] for x in _opts.get("lists", [])]
-
-            tool = backend_class.__name__.lower()
             tool_options = self.edam["tool_options"][tool]
 
         for key, value in sorted(parsed_args.items()):
@@ -418,10 +414,8 @@ class Edalizer:
             elif key in backend_lists:
                 if not key in tool_options:
                     tool_options[key] = []
-                tool_options[key] += value.split(" ")
             elif key in self.edam["parameters"]:
                 _param = self.edam["parameters"][key]
-                _param["default"] = value
             else:
                 raise RuntimeError("Unknown parameter " + key)
 
