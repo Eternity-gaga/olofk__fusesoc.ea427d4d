@@ -36,8 +36,12 @@ class CoreDB:
 
     # simplesat doesn't allow ':', '-' or leading '_'
     def _package_name(self, vlnv):
-        _name = f"{vlnv.vendor}_{vlnv.library}_{vlnv.name}".lstrip("_")
-        return _name.replace("-", "__")
+        """Convert VLNV to a package name compatible with simplesat requirements.
+        Replaces forbidden characters (':', '-') with underscores and ensures no leading underscore."""
+        # Join components with underscore and replace any remaining forbidden chars
+        package = '_'.join([vlnv.vendor, vlnv.library, vlnv.name]).replace(':', '_').replace('-', '_')
+        # Strip any leading underscores that might have been created
+        return package.lstrip('_')
 
     def _package_version(self, vlnv):
         return f"{vlnv.version}-{vlnv.revision}"
