@@ -218,7 +218,6 @@ class Core:
         return hooks
 
     def get_tool_options(self, flags):
-        _flags = flags.copy()
 
         self._debug("Getting tool options for flags {}".format(str(_flags)))
 
