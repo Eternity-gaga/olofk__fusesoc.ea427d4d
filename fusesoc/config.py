@@ -173,7 +173,12 @@ class Config:
 
     @property
     def work_root(self):
-        return self._arg_or_val("args_work_root", self._path_from_cfg("work_root"))
+        """Get the work root directory path where build artifacts are stored"""
+        from_cfg = self._path_from_cfg("work_root")
+        if from_cfg is not None:
+            return from_cfg
+
+        return os.path.join(self.build_root, "work")
 
     @work_root.setter
     def work_root(self, val):
