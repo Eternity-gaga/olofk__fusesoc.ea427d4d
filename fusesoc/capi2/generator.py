@@ -39,7 +39,6 @@ class Generator:
                 self.targets[target]["filesets"].append(fileset)
 
     def add_parameter(self, parameter, data={}, targets=["default"]):
-        self.parameters[parameter] = data
 
         for target in targets:
             if not target in self.targets:
