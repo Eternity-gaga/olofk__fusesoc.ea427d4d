@@ -134,7 +134,6 @@ class Core:
 
     def _get_script_names(self, flags):
         target_name, target = self._get_target(flags)
-        hooks = {}
 
         if "hooks" in target:
             cd_scripts = self._coredata.get_scripts(flags)
@@ -153,6 +152,7 @@ class Core:
 
                         cd_scripts[script]["name"] = script
                         hooks[hook].append(cd_scripts[script])
+        hooks = {}
 
         return hooks
 
