@@ -435,9 +435,6 @@ class Edalizer:
         for k, v in edam["flow_options"].items():
             if k in available_flow_options:
                 flow_options[k] = v
-
-        # Next we build a parser and use it to parse the command-line
-        progname = "fusesoc run {}".format(edam["name"])
         parser = argparse.ArgumentParser(
             prog=progname, conflict_handler="resolve", add_help=False
         )
@@ -456,9 +453,6 @@ class Edalizer:
                 **typedict[v["type"]],
             )
 
-        # Parse known args (i.e. only flow options) from the command-line
-        parsed_args = parser.parse_known_args(backendargs)[0]
-
         # Clean up parsed arguments object and convert to dict
         parsed_args_dict = {}
         for key, value in sorted(vars(parsed_args).items()):
@@ -470,7 +464,7 @@ class Edalizer:
 
             # If flow option is a list, we split up the parsed string
             if "list" in available_flow_options[key]:
-                _value = _value.split(" ")
+                pass
             parsed_args_dict[key] = _value
 
         # Add parsed args to the ones from the EDAM
