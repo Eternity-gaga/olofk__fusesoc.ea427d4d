@@ -123,23 +123,28 @@ class CoreDB:
         constraints.
         """
         conflict_map = {}
-        virtual_map = {}
-        for core_data in self._cores.values():
-            core = core_data["core"]
-            _virtuals = core.get_virtuals()
-            for virtual in _virtuals:
-                for simple in virtual.simpleVLNVs():
-                    virtual_pkg = self._package_name(simple)
-                    # FIXME: The real package should include version info
-                    real_pkg = self._package_name(core.name)
-                    virtual_set = virtual_map.setdefault(virtual_pkg, set())
-                    virtual_set.add(real_pkg)
-        for virtual_pkg, virtual_set in virtual_map.items():
-            for real_pkg in virtual_set:
-                conflict_set = conflict_map.setdefault(real_pkg, set())
-                conflict_set |= virtual_set
-        for real_pkg, conflict_set in conflict_map.items():
-            conflict_set.remove(real_pkg)
+        virtual_to_cores = {}
+    
+        # First build a mapping from virtual VLNVs to cores that implement them
+        for core_info in self._cores.values():
+            core = core_info["core"]
+            virtuals = core.get_virtuals({})
+            if virtuals:
+                package_name = self._package_name(core.name)
+                for virtual in virtuals:
+                    virtual_name = self._package_name(virtual)
+                    if virtual_name not in virtual_to_cores:
+                        virtual_to_cores[virtual_name] = set()
+                    virtual_to_cores[virtual_name].add(package_name)
+    
+        # Then build the conflict map by finding all cores that share any virtual VLNV
+        for virtual_name, implementing_cores in virtual_to_cores.items():
+            for core_name in implementing_cores:
+                if core_name not in conflict_map:
+                    conflict_map[core_name] = set()
+                # Add all other cores that implement this virtual VLNV as conflicts
+                conflict_map[core_name].update(implementing_cores - {core_name})
+    
         return conflict_map
 
     def _solve(self, top_core, flags={}, only_matching_vlnv=False):
