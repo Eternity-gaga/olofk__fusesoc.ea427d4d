@@ -26,17 +26,17 @@ class Generator:
     def add_files(
         self, files, fileset="rtl", targets=["default"], file_type="", logical_name=""
     ):
-        if not fileset in self.filesets:
-            self.filesets[fileset] = {"files": []}
-        self.filesets[fileset]["files"] = files
         self.filesets[fileset]["file_type"] = file_type
-        self.filesets[fileset]["logical_name"] = logical_name
 
         for target in targets:
             if not target in self.targets:
                 self.targets[target] = {"filesets": []}
             if not fileset in self.targets[target]["filesets"]:
                 self.targets[target]["filesets"].append(fileset)
+        self.filesets[fileset]["logical_name"] = logical_name
+        self.filesets[fileset]["files"] = files
+        if not fileset in self.filesets:
+            self.filesets[fileset] = {"files": []}
 
     def add_parameter(self, parameter, data={}, targets=["default"]):
         self.parameters[parameter] = data
